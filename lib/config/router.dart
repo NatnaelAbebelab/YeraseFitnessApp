@@ -1,0 +1,224 @@
+import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:yerase/data/user_model.dart';
+import 'package:yerase/presentation/screens/account_activation_screen.dart';
+import 'package:yerase/presentation/screens/age_selector_screen.dart';
+import 'package:yerase/presentation/screens/course_detail_screen.dart';
+import 'package:yerase/presentation/screens/gender_selector_screen.dart';
+import 'package:yerase/presentation/screens/home_screen.dart';
+import 'package:yerase/presentation/screens/login_sceen.dart';
+import 'package:yerase/presentation/screens/meal_plan_screen.dart';
+import 'package:yerase/presentation/screens/my_playlist_screen.dart';
+import 'package:yerase/presentation/screens/my_progress_screen.dart';
+import 'package:yerase/presentation/screens/playlist_detail_screen.dart';
+import 'package:yerase/presentation/screens/playlist_player_screen.dart';
+import 'package:yerase/presentation/screens/playlist_screen.dart';
+import 'package:yerase/presentation/screens/profile_edit_screen.dart';
+import 'package:yerase/presentation/screens/recipe_screen.dart';
+import 'package:yerase/presentation/screens/settings_screen.dart';
+import 'package:yerase/presentation/screens/shopping_cart_screen.dart';
+import 'package:yerase/presentation/screens/splash_screen.dart';
+import 'package:yerase/presentation/screens/todo_screen.dart';
+import 'package:yerase/presentation/screens/weight_selector_screen.dart';
+import '../presentation/screens/change_password_screen.dart';
+import '../presentation/screens/checkout_screen.dart';
+import '../presentation/screens/edit_profile_screen.dart';
+import '../presentation/screens/forgot_password_screen.dart';
+import '../presentation/screens/profile_screen.dart';
+import '../presentation/screens/subscription_detail_screen.dart';
+import '../presentation/screens/transaction_history_screen.dart';
+
+class RouteName {
+  static const String splash = 'splash_screen';
+  static const String signUp = 'signup_screen';
+  static const String login = 'login_screen';
+  static const String forgotPassword = 'forgot_password_screen';
+  static const String genderSelector = 'gender_selector_screen';
+  static const String ageSelector = 'age_selector_screen';
+  static const String weightSelector = 'weight_selector_screen';
+  static const String activation = 'activation_code_screen';
+  static const String home = 'home_screen';
+  static const String courseDetail = 'course_detail_screen';
+  //static const String editProfile = 'edit_profile_screen';
+  static const String settings = 'settings_screen';
+  static const String shoppingCart = 'shopping_cart_screen';
+  static const String checkout = 'checkout_screen';
+  static const String recipe = 'recipe_screen';
+  static const String mealPlan = 'meal_plan_screen';
+  static const String playlist = 'playlist_screen';
+  static const String playlistDetail = 'playlist_detail_screen';
+  static const String playlistPlayer = 'playlist_player_screen';
+  static const String myPlaylist = 'my_playlist_screen';
+  static const String todo = 'todo_screen';
+  static const String myProgress = 'my_progress_screen';
+  static const String profile = 'profile';
+  static const String editProfile = 'editProfile';
+  static const String changePassword = 'changePassword';
+  static const String subscriptionDetail = 'subscriptionDetail';
+  static const String transactionHistory = 'transactionHistory';
+  static const String aboutUs = 'aboutUs';
+}
+
+final goRouter = GoRouter(
+  initialLocation: '/',
+  routes: [
+    GoRoute(
+      path: '/',
+      name: RouteName.splash,
+      builder: (context, state) => SplashScreen(),
+      redirect: (context, state) async {
+        final prefs = await SharedPreferences.getInstance();
+        final bool accountCreated = prefs.getBool('accountCreated') ?? false;
+        if (accountCreated) {
+          return '/home';
+        } else {
+          return '/login';
+        }
+      },
+    ),
+    GoRoute(
+      path: '/login',
+      name: RouteName.login,
+      builder: (context, state) => const LoginSceen(),
+    ),
+    GoRoute(
+      path: '/forgot-password',
+      name: RouteName.forgotPassword,
+      builder: (context, state) => const ForgotPasswordScreen(),
+    ),
+    GoRoute(
+      path: '/genderSelector',
+      name: RouteName.genderSelector,
+      builder: (context, state) => GenderSelectorScreen(
+        userModel: state.extra as UserModel,
+      ),
+    ),
+    GoRoute(
+      path: '/ageSelector',
+      name: RouteName.ageSelector,
+      builder: (context, state) => AgeSelectorScreen(
+        userModel: state.extra as UserModel,
+      ),
+    ),
+    GoRoute(
+      path: '/weightSelector',
+      name: RouteName.weightSelector,
+      builder: (context, state) => WeightSelectorScreen(
+        userModel: state.extra as UserModel,
+      ),
+    ),
+    GoRoute(
+      path: '/activation',
+      name: RouteName.activation,
+      builder: (context, state) {
+        final extra = state.extra as Map<String, dynamic>?;
+        final email = extra?['email'] as String? ?? '';
+        return ActivationCodeScreen(email: email);
+      },
+    ),
+    GoRoute(
+      path: '/home',
+      name: RouteName.home,
+      builder: (context, state) => const HomeScreen(),
+      routes: [
+        GoRoute(
+          path: 'courseDetail',
+          name: RouteName.courseDetail,
+          builder: (context, state) => const CourseDetailScreen(),
+        ),
+        // GoRoute(
+        //   path: 'editProfile',
+        //   name: RouteName.editProfile,
+        //   builder: (context, state) => const ProfileEditScreen(),
+        // ),
+        GoRoute(
+          path: 'settings',
+          name: RouteName.settings,
+          builder: (context, state) => const SettingsScreen(),
+        ),
+        GoRoute(
+          path: 'checkout',
+          name: RouteName.checkout,
+          builder: (context, state) => const CheckoutScreen(),
+        ),
+        GoRoute(
+          path: 'shoppingCart',
+          name: RouteName.shoppingCart,
+          builder: (context, state) => const ShoppingCartScreen(),
+        ),
+        GoRoute(
+          path: 'recipe',
+          name: RouteName.recipe,
+          builder: (context, state) => const RecipeScreen(),
+        ),
+        GoRoute(
+          path: 'mealPlan',
+          name: RouteName.mealPlan,
+          builder: (context, state) => const MealPlanScreen(),
+        ),
+        GoRoute(
+          path: 'playlist',
+          name: RouteName.playlist,
+          builder: (context, state) => const PlaylistScreen(),
+        ),
+        GoRoute(
+          path: 'playlistDetail',
+          name: RouteName.playlistDetail,
+          builder: (context, state) => const PlaylistDetailScreen(),
+        ),
+        GoRoute(
+          path: 'playlistPlayer',
+          name: RouteName.playlistPlayer,
+          builder: (context, state) => const PlaylistPlayerScreen(),
+        ),
+        GoRoute(
+          path: 'myPlaylist',
+          name: RouteName.myPlaylist,
+          builder: (context, state) => const MyPlaylistScreen(),
+        ),
+        GoRoute(
+          path: 'todo',
+          name: RouteName.todo,
+          builder: (context, state) => const TodoScreen(),
+        ),
+        GoRoute(
+          path: 'myProgress',
+          name: RouteName.myProgress,
+          builder: (context, state) => const MyProgressScreen(),
+        ),
+      ],
+    ),
+    GoRoute(
+        name: RouteName.profile,
+        path: '/profile',
+        builder: (context, state) => const ProfileScreen(),
+        routes: [
+          GoRoute(
+            name: RouteName.editProfile,
+            path: 'edit-profile',
+            builder: (context, state) => const EditProfileScreen(),
+          ),
+          GoRoute(
+            name: RouteName.changePassword,
+            path: 'change-password',
+            builder: (context, state) => const ChangePasswordScreen(),
+          ),
+          GoRoute(
+            name: RouteName.subscriptionDetail,
+            path: 'subscription',
+            builder: (context, state) => const SubscriptionDetailScreen(),
+          ),
+          GoRoute(
+            name: RouteName.transactionHistory,
+            path: 'transactions',
+            builder: (context, state) => const TransactionHistoryScreen(),
+          ),
+          // GoRoute(
+          //   name: RouteName.aboutUs, // If you make the 'About Us' a separate screen
+          //   path: 'about-us',
+          //   builder: (context, state) => const AboutUsScreen(), // Create this screen
+          // ),
+        ]
+    ),
+  ],
+);

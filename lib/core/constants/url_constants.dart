@@ -1,0 +1,38 @@
+const backendVersion = 'v1';
+const baseUrl = 'https://dev.yerasefitness.com/api/$backendVersion';
+const domain = 'https://dev.yerasefitness.com';
+
+const loginUrl = '$baseUrl/users/account/sign-in/';
+const signupUrl = '$baseUrl/users/account/create/';
+const resetUrl = '$baseUrl/users/account/reset-password/';
+const updateUserUrl = '$baseUrl/users/account/update-account/';
+const activateUrl = '$baseUrl/users/account/activate/';
+const resendOTPCodeUrl = '$baseUrl/users/account/resend-otp-code/';
+const changePasswordUrl = '$baseUrl/users/account/change-password/';
+const profilePicUrl = '$domain/media/users/profile/';
+const refreshUrl = '$baseUrl/users/token/refresh';
+
+const getCourseUrl = '$baseUrl/users/courses/get-courses/';
+const getCourseCategoryUrl = '$baseUrl/users/courses/get-course-categories/';
+
+const getShopItemsCategories = '$baseUrl/users/shop/get-items-categories/';
+const getShopItem = '$baseUrl/users/shop/get-items/';
+
+const getAllMealPlan = '$baseUrl/users/meal-plans/get-meal-plans/';
+const getMealPlan = '$baseUrl/users/meal-plans/get-meal-plan/'; //.replace(queryParameters: {'id': id});
+
+const getAllAudioBook = '$baseUrl/users/audiobook/get-audio-books/';
+const getAudiobook = '$baseUrl/users/audiobook/get-audio-book/'; //.replace(queryParameters: {'id': id});
+
+const getPackagePlans = '$baseUrl/users/package/get-package-plans/';
+const getPackagePlan = '$baseUrl/users/package/get-package-plan/'; //.replace(queryParameters: {'id': id});
+
+const paymentMethods = '$baseUrl/users/payment-confirmation/get-payment-methods/';
+const subscribePackagePlan = '$baseUrl/users/payment-confirmation/add-package-pc/';
+
+const getMe = '$baseUrl/users/account/get-me/'; // .replace(queryParameters: {'email': email});
+
+const checkSubscription = '$baseUrl/users/subscription/check-subscription/'; // .replace(queryParameters: {'customer' : user id, 'package' : package id}
+const getUserSubscription = '$baseUrl/users/subscription/get-user-subscription/'; // .replace(queryParameters: {'customer' : user id}
+const upgradeSubscription = '$baseUrl/users/subscription/upgrade-subscription/';
+

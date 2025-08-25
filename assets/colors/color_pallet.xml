@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primaryColor" type="material">#FF00FF05</color>
+    <color name="darkColor" type="material">#FF1D1D1D</color>
+    <color name="blurWhiteColor" type="material">#FFBCC1CA</color>
+</resources>
