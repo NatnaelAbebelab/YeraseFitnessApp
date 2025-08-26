@@ -275,13 +275,12 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
                   final sub = subState.subscriptionDetail;
                   final lowerStatus = sub.status.toLowerCase();
 
-                  // Condition to show "pending/new/under_review" message and set flag
                   if ((lowerStatus == "pending" ||
                       lowerStatus == "new" ||
                       lowerStatus == "under_review") &&
                       !_pendingMessageShown) {
                     WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted) { // Check if the widget is still in the tree
+                      if (mounted) {
                         String snackBarMessage =
                             "Your subscription for '${sub.package.name.capitalizeFirstLetter()}' is ${sub.status.toLowerCase()}.";
                         if (lowerStatus == "pending" ||
@@ -298,35 +297,24 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
                           snackBarMessage,
                           isError: false,
                         );
-                        //
-                        // Update state after the frame is built
-                        //
                         setState(() {
                           _pendingMessageShown = true;
                         });
                       }
                     });
                   }
-                  // Condition to reset the flag if status is no longer "pending/new/under_review"
                   else if (!(lowerStatus == "pending" ||
                       lowerStatus == "new" ||
                       lowerStatus == "under_review") &&
                       _pendingMessageShown) {
                     WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted) { // Check if the widget is still in the tree
-                        //
-                        // Update state after the frame is built
-                        //
+                      if (mounted) {
                         setState(() {
                           _pendingMessageShown = false;
                         });
                       }
                     });
                   }
-
-                  //
-                  // --- Rest of your UI building logic ---
-                  //
                   final DateFormat dateFormat = DateFormat('MMM dd, yyyy');
                   return Padding(
                     padding: EdgeInsets.only(
