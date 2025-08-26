@@ -38,9 +38,23 @@ class SubscriptionRepository {
       final Map<String, dynamic> responseData = jsonDecode(response.body);
 
       if (response.statusCode == 200 && responseData['result'] == 'success') {
-        if (responseData['content'] != null) {
-          final subscriptionDetail = SubscriptionDetail.fromJson(responseData['content'] as Map<String, dynamic>);
-          return Right(subscriptionDetail);
+        final dynamic contentData = responseData['content'];
+        if (contentData != null) {
+          Map<String, dynamic>? subscriptionJson;
+          if (contentData is Map<String, dynamic>) {
+            subscriptionJson = contentData;
+          } else if (contentData is List) {
+            if (contentData.isNotEmpty && contentData.first is Map<String, dynamic>) {
+              subscriptionJson = contentData.first as Map<String, dynamic>;
+            }
+          }
+          if (subscriptionJson != null) {
+            final subscriptionDetail = SubscriptionDetail.fromJson(subscriptionJson);
+            return Right(subscriptionDetail);
+          } else {
+            log('[SubscriptionRepository] Subscription content was not in the expected format (Map or List with a Map). Content: $contentData');
+            return Left(Failure("Subscription data is not in the expected format."));
+          }
         } else {
           return Left(Failure("Subscription check successful, but no content found."));
         }

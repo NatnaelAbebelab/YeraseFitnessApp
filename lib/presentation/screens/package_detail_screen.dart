@@ -404,12 +404,7 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
                       fontSize: 20,
                       weight: FontWeight.w600),
                   backgroundColor: Colors.transparent,
-                  elevation: 0,
-                  centerTitle: true,
-                  leading: IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
+                  elevation: 1,
                 ),
                 Expanded(
                   child: SingleChildScrollView(
@@ -444,7 +439,7 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
                           ),
                           const SizedBox(height: 25),
                           _buildInfoCard('Price:',
-                              'Br. ${widget.packagePlan.price.toStringAsFixed(0)}',
+                              'Br.${widget.packagePlan.price.toStringAsFixed(0)}',
                               isPrice: true),
                           const SizedBox(height: 12),
                           _buildInfoCard(
@@ -625,7 +620,7 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
 
   Widget _buildInfoCard(String label, String value, {bool isPrice = false}) {
     return Card(
-      color: ColorName.darkColor?.withOpacity(0.85),
+      color: ColorName.darkColor.withOpacity(0.85),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       elevation: 3,
       shadowColor: Colors.black.withOpacity(0.2),

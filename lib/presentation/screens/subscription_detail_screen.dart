@@ -16,6 +16,7 @@ import '../../gen/assets.gen.dart';
 import '../../utils/number_utils.dart';
 import '../widgets/background_image_widget.dart';
 import '../widgets/confirmation_dialog_bottom_sheet.dart';
+import 'all_packages_screen.dart';
 
 class SubscriptionDetailScreen extends StatefulWidget {
   const SubscriptionDetailScreen({super.key});
@@ -274,12 +275,13 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
                   final sub = subState.subscriptionDetail;
                   final lowerStatus = sub.status.toLowerCase();
 
+                  // Condition to show "pending/new/under_review" message and set flag
                   if ((lowerStatus == "pending" ||
                       lowerStatus == "new" ||
                       lowerStatus == "under_review") &&
                       !_pendingMessageShown) {
                     WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted) {
+                      if (mounted) { // Check if the widget is still in the tree
                         String snackBarMessage =
                             "Your subscription for '${sub.package.name.capitalizeFirstLetter()}' is ${sub.status.toLowerCase()}.";
                         if (lowerStatus == "pending" ||
@@ -296,30 +298,39 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
                           snackBarMessage,
                           isError: false,
                         );
-                        if (mounted) {
-                          setState(() {
-                            _pendingMessageShown = true;
-                          });
-                        }
+                        //
+                        // Update state after the frame is built
+                        //
+                        setState(() {
+                          _pendingMessageShown = true;
+                        });
                       }
                     });
-                  } else if (!(lowerStatus == "pending" ||
+                  }
+                  // Condition to reset the flag if status is no longer "pending/new/under_review"
+                  else if (!(lowerStatus == "pending" ||
                       lowerStatus == "new" ||
                       lowerStatus == "under_review") &&
                       _pendingMessageShown) {
-                    if (mounted) {
-                      setState(() {
-                        _pendingMessageShown = false;
-                      });
-                    }
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) { // Check if the widget is still in the tree
+                        //
+                        // Update state after the frame is built
+                        //
+                        setState(() {
+                          _pendingMessageShown = false;
+                        });
+                      }
+                    });
                   }
 
+                  //
+                  // --- Rest of your UI building logic ---
+                  //
                   final DateFormat dateFormat = DateFormat('MMM dd, yyyy');
                   return Padding(
                     padding: EdgeInsets.only(
-                      top: kToolbarHeight +
-                          MediaQuery.of(context).padding.top +
-                          10,
+                      top: MediaQuery.of(context).padding.top,
                       bottom: MediaQuery.of(context).padding.bottom,
                     ),
                     child: SingleChildScrollView(
@@ -867,8 +878,10 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
                     borderRadius: BorderRadius.circular(30)),
               ),
               onPressed: () {
-                showSnackBar(
-                    context, "Navigate to subscription plans...", isError: false);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const AllPackagesScreen()),
+                );
               },
               child: const Text("Explore Plans"),
             ),
@@ -906,34 +919,6 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
             ),
             onPressed: () {
               _showUpgradeConfirmationDialog(context, sub);
-            },
-          ),
-        ),
-      );
-    }
-
-    if (sub.isConfirmed && sub.isEffectivelyActiveForDisplay) {
-      actionButtons.add(
-        Padding(
-          padding: const EdgeInsets.only(top: 15),
-          child: ElevatedButton.icon(
-            icon: const Icon(Icons.upgrade_outlined),
-            label: const TextWidget(
-                text: "Upgrade Plan",
-                color: ColorName.darkColor,
-                weight: FontWeight.bold,
-                fontSize: 16),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: ColorName.primaryColor,
-              foregroundColor: ColorName.darkColor,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
-              elevation: 2,
-            ),
-            onPressed: () {
-              showSnackBar(context, "Navigate to upgrade plans...",
-                  isError: false);
             },
           ),
         ),

@@ -401,7 +401,7 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
                     text: isCurrentActivePlan ? 'Selected' : 'Get Now',
                     fontSize: 14,
                     weight: FontWeight.w700,
-                    color: isCurrentActivePlan ? Colors.white.withOpacity(0.8) : buttonContentColor,
+                    color: ColorName.darkColor,
                   ),
                 ),
               ],
