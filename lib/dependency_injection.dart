@@ -7,6 +7,7 @@ import 'package:yerase/bloc/course/course_bloc.dart';
 import 'package:yerase/bloc/meal-plans/meal_plans_bloc.dart';
 import 'package:yerase/bloc/package-plan/package_plan_bloc.dart';
 import 'package:yerase/bloc/shop/items/item_bloc.dart';
+import 'package:yerase/bloc/subscription-transaction/transaction_bloc.dart';
 import 'package:yerase/bloc/todo/todo_bloc.dart';
 import 'package:yerase/bloc/package_subscription_bloc/package_subscription_bloc.dart';
 import 'package:yerase/bloc/payment-methods/payment_methods_bloc.dart';
@@ -25,6 +26,7 @@ import 'repositories/meal_plan_repository.dart';
 import 'repositories/audiobook_repository.dart';
 import 'repositories/subscription_repository.dart';
 import 'repositories/profile_repository.dart';
+import 'repositories/subscription_transaction_repository.dart';
 
 final serviceLocator = GetIt.instance;
 
@@ -77,6 +79,10 @@ void registerDependencies() {
         () => ProfileRepository(client: serviceLocator()),
   );
 
+  serviceLocator.registerLazySingleton<TransactionRepository>(
+      () => TransactionRepository(client: serviceLocator()),
+  );
+
   // Blocs registration
   serviceLocator.registerFactory<AuthBloc>(
         () => AuthBloc(authRepository: serviceLocator<AuthRepository>()
@@ -126,6 +132,10 @@ void registerDependencies() {
 
   serviceLocator.registerFactory<ProfileBloc>(
       () => ProfileBloc(profileRepository: serviceLocator<ProfileRepository>())
+  );
+
+  serviceLocator.registerFactory<TransactionBloc>(
+      () => TransactionBloc(transactionRepository: serviceLocator<TransactionRepository>(), userProfileRepository: serviceLocator<UserProfileRepository>())
   );
 }
 

@@ -9,6 +9,10 @@ class LoginUser extends AuthEvent {
   LoginUser({required this.email, required this.password});
 }
 
+class CheckAuthStatus extends AuthEvent {
+  CheckAuthStatus();
+}
+
 class CreateAccount extends AuthEvent {
   final String firstName;
   final String lastName;

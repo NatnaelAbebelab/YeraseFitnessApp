@@ -68,6 +68,11 @@ class UserProfileError extends AuthState {
   UserProfileError({required this.message});
 }
 
+class CheckAuthStatusError extends AuthState {
+  final String message;
+  CheckAuthStatusError({required this.message});
+}
+
 final class LoggedOut extends AuthState {}
 
 class ChangePasswordLoading extends AuthState {}

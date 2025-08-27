@@ -4,7 +4,7 @@ import 'package:responsive_builder/responsive_builder.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yerase/repositories/get_me_repository.dart';
 import 'package:yerase/repositories/package_repository.dart';
-import 'package:yerase/repositories/profile_repository.dart';
+import 'package:yerase/repositories/subscription_transaction_repository.dart';
 
 import 'bloc/auth/auth_bloc.dart';
 import 'bloc/category/category_bloc.dart';
@@ -19,6 +19,7 @@ import 'bloc/payment-methods/payment_methods_bloc.dart';
 import 'bloc/get-me/user_profile_cubit.dart';
 import 'bloc/subscription/subscription_bloc.dart';
 import 'bloc/profile/profile_bloc.dart';
+import 'bloc/subscription-transaction/transaction_bloc.dart';
 import 'config/router.dart';
 import 'config/theme.dart';
 import 'dependency_injection.dart';
@@ -54,7 +55,8 @@ class MainApp extends StatelessWidget {
           BlocProvider(create: (context) => serviceLocator<PaymentMethodsBloc>()),
           BlocProvider<UserProfileCubit>(create: (context) => UserProfileCubit(RepositoryProvider.of<UserProfileRepository>(context))),
           BlocProvider(create: (context) => serviceLocator<SubscriptionBloc>()),
-          BlocProvider(create: (context) => serviceLocator<ProfileBloc>())
+          BlocProvider(create: (context) => serviceLocator<ProfileBloc>()),
+          BlocProvider(create: (context) => serviceLocator<TransactionBloc>())
         ],
         child: ResponsiveApp(
           builder: (context) {

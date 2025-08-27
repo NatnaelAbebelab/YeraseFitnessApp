@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/settings/settings.dart';
 import '../../data/get_me_model.dart';
 import '../../repositories/auth_repository.dart' show AuthRepository;
 import '../../repositories/get_me_repository.dart';
@@ -15,6 +16,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   AuthBloc({required this.authRepository, required this.userProfileRepository, required this.resetPasswordRepository}) : super(AuthStateInitial()) {
     on<LoginUser>(_onLoginUser);
+    on<CheckAuthStatus>(_onCheckAuthStatus);
     on<CreateAccount>(_onCreateAccount);
     on<VerifyActivationCode>(_onVerifyActivationCode);
     on<ResendActivationCode>(_onResendActivationCode);
@@ -30,10 +32,32 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         email: event.email, password: event.password);
     res.fold(
       (l) => emit(LoginFail(reason: l.reason)),
-      (r) => emit(
-        LoginSuccess(userEmail: event.email),
-      ),
+      (r) {
+        emit(
+          LoginSuccess(userEmail: event.email),
+        );
+        add(FetchUserProfile(email: event.email));
+      }
     );
+  }
+
+  void _onCheckAuthStatus(
+      CheckAuthStatus event,
+      Emitter<AuthState> emit,
+      ) async {
+    try {
+      final String? userToken = await Settings.getAccessToken();
+      final String? userEmail = await Settings.getUserEmail();
+
+      if (userToken != null && userEmail != null) {
+        add(FetchUserProfile(email: userEmail));
+      } else {
+        emit(AuthStateInitial());
+      }
+    } catch (e) {
+      log("[AUTH_BLOC] Error during _onCheckAuthStatus: $e");
+      emit(CheckAuthStatusError(message: "Error checking auth status: ${e.toString()}"));
+    }
   }
 
   void _onCreateAccount(CreateAccount event, Emitter<AuthState> emit) async {
@@ -141,12 +165,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       Emitter<AuthState> emit,
       ) async {
     try {
-      // TODO: Call your AuthRepository method to clear local tokens/session
-      // await authRepository.logout();
-      // Example: Clear SharedPreferences
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('userToken'); // Or whatever key you use
-      await prefs.setBool('accountCreated', false); // Or remove it if that's your logic
+      await prefs.remove('userToken');
+      await prefs.setBool('accountCreated', false);
 
       emit(LogoutSuccess());
     } catch (e) {

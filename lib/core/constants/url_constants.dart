@@ -36,3 +36,4 @@ const checkSubscription = '$baseUrl/users/subscription/check-subscription/'; // 
 const getUserSubscription = '$baseUrl/users/subscription/get-user-subscription/'; // .replace(queryParameters: {'customer' : user id}
 const upgradeSubscription = '$baseUrl/users/subscription/upgrade-subscription/';
 
+const getSubscriptionPayments = '$baseUrl/users/payment-confirmation/get-user-package-pcs/'; // .replace(queryParameters: {'id': 25}

@@ -133,7 +133,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     context,
                     icon: Icons.history_outlined,
                     title: 'Transaction History',
-                    subtitle: 'View your package and e-commerce purchases',
+                    subtitle: 'View your subscription and e-commerce payments',
                     onTap: () {
                       context.pushNamed(RouteName.transactionHistory);
                     },
