@@ -4,7 +4,6 @@ import 'package:responsive_builder/responsive_builder.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yerase/repositories/get_me_repository.dart';
 import 'package:yerase/repositories/package_repository.dart';
-import 'package:yerase/repositories/subscription_transaction_repository.dart';
 
 import 'bloc/auth/auth_bloc.dart';
 import 'bloc/category/category_bloc.dart';
