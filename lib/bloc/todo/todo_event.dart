@@ -1,24 +1,32 @@
 part of 'todo_bloc.dart';
 
-sealed class TodoEvent {}
+sealed class TodoEvent {
+  const TodoEvent();
+}
+
+final class LoadTodosEvent extends TodoEvent {}
 
 final class AddTodoEvent extends TodoEvent {
   final TodoModel todo;
-  AddTodoEvent({required this.todo});
-}
-
-final class DeleteTodoEvent extends TodoEvent {
-  final TodoModel todo; // Consider using todoId for deletion
-  DeleteTodoEvent({required this.todo});
+  const AddTodoEvent({required this.todo});
 }
 
 final class UpdateTodoEvent extends TodoEvent {
   final TodoModel updatedTodo;
-  UpdateTodoEvent({required this.updatedTodo}); // Pass the whole updatedTodo
+  const UpdateTodoEvent({required this.updatedTodo});
 }
 
-// New event for toggling completion status
+final class DeleteTodoEvent extends TodoEvent {
+  final TodoModel todo;
+  const DeleteTodoEvent({required this.todo});
+}
+
 final class ToggleTodoCompletionEvent extends TodoEvent {
   final TodoModel todo;
-  ToggleTodoCompletionEvent({required this.todo});
+  const ToggleTodoCompletionEvent({required this.todo});
+}
+
+final class UserChangedEvent extends TodoEvent {
+  final String? email;
+  const UserChangedEvent({required this.email});
 }

@@ -164,14 +164,40 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       LogoutUser event,
       Emitter<AuthState> emit,
       ) async {
+    emit(LogoutInProgress());
+
+    bool localLogoutSuccess = false;
+    String serverLogoutError = "";
+
+    try {
+      final result = await authRepository.logout();
+      result.fold(
+            (failure) {
+          serverLogoutError = failure.reason;
+        },
+            (_) {
+        },
+      );
+    } catch (e) {
+      serverLogoutError = "An unexpected error occurred during server logout: ${e.toString()}";
+    }
+
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('userToken');
       await prefs.setBool('accountCreated', false);
-
-      emit(LogoutSuccess());
+      localLogoutSuccess = true;
     } catch (e) {
-      emit(LogoutFailure(error: "Failed to log out: ${e.toString()}"));
+      localLogoutSuccess = false;
+    }
+
+    if (localLogoutSuccess) {
+      emit(LogoutSuccess());
+      if (serverLogoutError.isNotEmpty) {
+        log("Note: Server logout encountered an issue: $serverLogoutError");
+      }
+    } else {
+      emit(LogoutFailure(error: "Critical error: Failed to clear local user session. $serverLogoutError".trim()));
     }
   }
 }

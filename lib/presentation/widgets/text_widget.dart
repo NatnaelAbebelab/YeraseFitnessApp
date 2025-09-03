@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 enum TextType {
   small,
-  midium,
+  medium,
   large,
 }
 
@@ -22,7 +22,7 @@ class TextWidget extends StatelessWidget {
   const TextWidget({
     super.key,
     required this.text,
-    this.type = TextType.midium,
+    this.type = TextType.medium,
     this.color,
     this.maxLines,
     this.overflow,
@@ -38,7 +38,7 @@ class TextWidget extends StatelessWidget {
   double _getFontType(TextType type) {
     if (type == TextType.small) {
       return 16;
-    } else if (type == TextType.midium) {
+    } else if (type == TextType.medium) {
       return 20;
     } else if (type == TextType.large) {
       return 32;

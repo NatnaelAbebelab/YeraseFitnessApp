@@ -1,5 +1,4 @@
-// data/todo_model.dart
-import 'dart:convert'; // For jsonEncode in toMap if needed, though usually not directly used here
+import 'dart:convert';
 
 class TodoModel {
   final String id;
@@ -36,26 +35,22 @@ class TodoModel {
     );
   }
 
-  // Factory constructor for creating a new TodoModel instance from a map.
   factory TodoModel.fromJson(Map<String, dynamic> json) {
     return TodoModel(
       id: json['id'] as String,
       name: json['name'] as String,
-      // Dates are often stored as ISO 8601 strings in JSON
       createdAt: DateTime.parse(json['createdAt'] as String),
       dueDate: json['dueDate'] != null ? DateTime.parse(json['dueDate'] as String) : null,
-      isCompleted: json['isCompleted'] as bool? ?? false, // Handle potential null if API omits it
+      isCompleted: json['isCompleted'] as bool? ?? false,
       dayOfWeek: json['dayOfWeek'] as String?,
     );
   }
 
-  // Method for converting a TodoModel instance to a map.
   Map<String, dynamic> toMap() {
     return {
-      'id': id, // Usually, you don't send the ID when creating a new item if the backend generates it.
-      // For updates, the ID is often part of the URL. Adjust as needed.
+      'id': id,
       'name': name,
-      'createdAt': createdAt.toIso8601String(), // Store dates as ISO 8601 strings
+      'createdAt': createdAt.toIso8601String(),
       'dueDate': dueDate?.toIso8601String(),
       'isCompleted': isCompleted,
       'dayOfWeek': dayOfWeek,

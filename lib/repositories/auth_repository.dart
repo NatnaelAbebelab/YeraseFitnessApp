@@ -256,4 +256,64 @@ class AuthRepository {
     }
   }
 
+  Future<Either<Failure, Unit>> logout() async {
+    try {
+      final refreshToken = await Settings.getRefreshToken();
+      if (refreshToken == null) {
+        await Settings.clearUserSettings();
+        return Right(unit);
+      }
+
+      final uri = Uri.parse(logoutUrl).replace(queryParameters: {'refresh': refreshToken});
+      final response = await client.post(
+        uri,
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 204 || response.statusCode == 205) {
+        await Settings.clearUserSettings();
+        log("Logout successful and local data cleared.");
+        return Right(unit);
+      } else {
+        String errorMessage = "Logout failed on server.";
+        try {
+          final responseBody = json.decode(response.body);
+          if (responseBody is Map) {
+            if (responseBody['message'] != null) {
+              errorMessage = responseBody['message'].toString();
+            } else if (responseBody['detail'] != null) {
+              errorMessage = responseBody['detail'].toString();
+            } else {
+              var errors = [];
+              responseBody.forEach((key, value) {
+                if (value is List && value.isNotEmpty) {
+                  errors.add(value.join(', '));
+                } else if (value is String) {
+                  errors.add(value);
+                }
+              });
+              if (errors.isNotEmpty) {
+                errorMessage = errors.join(' ');
+              } else if (response.reasonPhrase != null && response.reasonPhrase!.isNotEmpty) {
+                errorMessage = response.reasonPhrase!;
+              }
+            }
+          } else if (response.reasonPhrase != null && response.reasonPhrase!.isNotEmpty) {
+            errorMessage = response.reasonPhrase!;
+          }
+        } catch (e) {
+          if (response.reasonPhrase != null && response.reasonPhrase!.isNotEmpty) {
+            errorMessage = response.reasonPhrase!;
+          }
+        }
+        log("Logout API Error: ${response.statusCode} - $errorMessage");
+        await Settings.clearUserSettings();
+        return Left(Failure('$errorMessage (Status: ${response.statusCode})'));
+      }
+    } catch (e) {
+      log("Logout Exception: $e");
+      await Settings.clearUserSettings();
+      return Left(Failure('An unexpected error occurred during logout: ${e.toString()}'));
+    }
+  }
+
 }

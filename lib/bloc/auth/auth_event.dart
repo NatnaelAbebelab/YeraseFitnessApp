@@ -75,6 +75,8 @@ class RequestChangePassword extends AuthEvent {
   List<Object> get props => [currentPassword, newPassword];
 }
 
+class LogoutRequested extends AuthEvent {}
+
 class LogoutUser extends AuthEvent {
   final bool navigateToLogin;
   LogoutUser({this.navigateToLogin = true});

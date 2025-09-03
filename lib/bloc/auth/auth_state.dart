@@ -87,6 +87,8 @@ class ChangePasswordFailure extends AuthState {
 
 class LogoutSuccess extends AuthState {}
 
+class LogoutInProgress extends AuthState {}
+
 class LogoutFailure extends AuthState {
   final String error;
   LogoutFailure({required this.error});

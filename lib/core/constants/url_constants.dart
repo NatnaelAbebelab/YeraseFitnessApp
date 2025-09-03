@@ -11,6 +11,7 @@ const resendOTPCodeUrl = '$baseUrl/users/account/resend-otp-code/';
 const changePasswordUrl = '$baseUrl/users/account/change-password/';
 const profilePicUrl = '$domain/media/users/profile/';
 const refreshUrl = '$baseUrl/users/token/refresh';
+const logoutUrl = '$baseUrl/users/account/log-out/'; //.replace(queryParameters: {'refresh': token});
 
 const getCourseUrl = '$baseUrl/users/courses/get-courses/';
 const getCourseCategoryUrl = '$baseUrl/users/courses/get-course-categories/';

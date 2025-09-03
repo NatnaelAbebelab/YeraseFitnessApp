@@ -110,8 +110,11 @@ void registerDependencies() {
         () => AudioBookBloc(repository: serviceLocator<AudioBookRepository>()),
   );
 
+  // serviceLocator.registerFactory<TodoBloc>(
+  //       () => TodoBloc(toDoRepository: serviceLocator<TodoRepository>()),
+  // );
   serviceLocator.registerFactory<TodoBloc>(
-        () => TodoBloc(toDoRepository: serviceLocator<TodoRepository>()),
+        () => TodoBloc(), // TodoBloc constructor no longer takes TodoRepository
   );
 
   serviceLocator.registerFactory<PackagePlanBloc>(

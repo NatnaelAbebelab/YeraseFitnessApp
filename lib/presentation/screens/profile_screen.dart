@@ -11,6 +11,7 @@ import 'package:yerase/presentation/widgets/background_image_widget.dart';
 import '../../bloc/profile/profile_bloc.dart';
 import '../../core/constants/url_constants.dart';
 import '../../data/get_me_model.dart';
+import '../widgets/confirmation_dialog_bottom_sheet.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -277,31 +278,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _showLogoutConfirmationDialog(BuildContext context) {
-    showDialog(
+    showReusableConfirmationBottomSheet(
       context: context,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          backgroundColor: ColorName.darkColor,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.0)),
-          title: const TextWidget(text: 'Log Out', color: Colors.white, fontSize: 18, weight: FontWeight.w600),
-          content: const TextWidget(text: 'Are you sure you want to log out?', color: Colors.white70),
-          actions: <Widget>[
-            TextButton(
-              child: const TextWidget(text: 'Cancel', color: Colors.white70),
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-              },
-            ),
-            TextButton(
-              child: const TextWidget(text: 'Log Out', color: Colors.redAccent, weight: FontWeight.bold),
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-                context.read<AuthBloc>().add(LogoutUser());
-              },
-            ),
-          ],
-        );
-      },
+      iconData: Icons.logout_rounded,
+      iconColor: Colors.redAccent,
+      title: 'Log Out',
+      description: 'Are you sure you want to log out?',
+      backgroundColor: ColorName.darkColor,
+      actions: [
+        BottomSheetAction(
+          text: 'CANCEL',
+          onPressed: () {
+          },
+          isPrimary: false,
+        ),
+        BottomSheetAction(
+          text: 'LOG OUT',
+          onPressed: () {
+            context.read<AuthBloc>().add(LogoutUser());
+          },
+          isPrimary: true,
+        ),
+      ],
     );
   }
 }

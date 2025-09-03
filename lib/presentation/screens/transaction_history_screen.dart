@@ -130,7 +130,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen>
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const TextWidget(text: "Waiting for user profile to load transactions...", color: Colors.white70, textAlign: TextAlign.center),
+                    const TextWidget(text: "Loading transactions...", color: Colors.white70, textAlign: TextAlign.center),
                     const SizedBox(height: 20),
                     const CircularProgressIndicator(color: ColorName.primaryColor),
                   ],
