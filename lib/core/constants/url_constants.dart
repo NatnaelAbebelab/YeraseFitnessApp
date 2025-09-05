@@ -15,6 +15,9 @@ const logoutUrl = '$baseUrl/users/account/log-out/'; //.replace(queryParameters:
 
 const getCourseUrl = '$baseUrl/users/courses/get-courses/';
 const getCourseCategoryUrl = '$baseUrl/users/courses/get-course-categories/';
+const getCourseDetailUrl = '$baseUrl/users/courses/get-course/'; //.replace(queryParameters: {'id': id});
+const getCourseThumbnailUrl = '$domain/media/course/thumbnail/';
+const getLessonThumbnailUrl = '$domain/media/course/lesson/';
 
 const getShopItemsCategories = '$baseUrl/users/shop/get-items-categories/';
 const getShopItem = '$baseUrl/users/shop/get-items/';

@@ -8,6 +8,7 @@ import 'package:yerase/repositories/package_repository.dart';
 import 'bloc/auth/auth_bloc.dart';
 import 'bloc/category/category_bloc.dart';
 import 'bloc/course/course_bloc.dart';
+import 'bloc/course/course_detail_bloc.dart';
 import 'bloc/shop/items/item_bloc.dart';
 import 'bloc/meal-plans/meal_plans_bloc.dart';
 import 'bloc/audiobooks/audiobook_bloc.dart';
@@ -44,6 +45,7 @@ class MainApp extends StatelessWidget {
         providers: [
           BlocProvider(create: (context) => serviceLocator<AuthBloc>()),
           BlocProvider(create: (context) => serviceLocator<CourseBloc>()),
+          BlocProvider(create: (context) => serviceLocator<CourseDetailBloc>()),
           BlocProvider(create: (context) => serviceLocator<CategoryBloc>()),
           BlocProvider(create: (context) => serviceLocator<ShopItemBloc>()),
           BlocProvider(create: (context) => serviceLocator<MealPlanBloc>()),

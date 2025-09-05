@@ -5,7 +5,7 @@ import 'package:yerase/gen/colors.gen.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
 
 class CourseCardWidget extends StatelessWidget {
-  final String imagpath;
+  final String imagePath;
   final String title;
   final String description;
   final int duration;
@@ -14,7 +14,7 @@ class CourseCardWidget extends StatelessWidget {
 
   const CourseCardWidget({
     super.key,
-    required this.imagpath,
+    required this.imagePath,
     required this.title,
     required this.description,
     required this.duration,
@@ -51,7 +51,7 @@ class CourseCardWidget extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               children: [
                 CachedNetworkImage(
-                  imageUrl: imagpath,
+                  imageUrl: imagePath,
                   height: 200,
                   width: 190,
                   fit: BoxFit.cover,

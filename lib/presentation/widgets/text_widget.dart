@@ -19,6 +19,8 @@ class TextWidget extends StatelessWidget {
   final Color? decorationColor;
   final double? decorationThickness;
   final double? lineHeight;
+  final List<Shadow>? shadows;
+
   const TextWidget({
     super.key,
     required this.text,
@@ -32,7 +34,8 @@ class TextWidget extends StatelessWidget {
     this.addShadow, TextDecoration? decoration,
     this.decorationColor,
     this.decorationThickness,
-    this.lineHeight
+    this.lineHeight,
+    this.shadows = const [],
   });
 
   double _getFontType(TextType type) {

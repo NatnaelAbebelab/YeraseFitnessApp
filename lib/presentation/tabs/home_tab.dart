@@ -8,12 +8,14 @@ import 'package:yerase/core/utils/show_snackbar.dart';
 import 'package:yerase/gen/assets.gen.dart';
 import 'package:yerase/gen/colors.gen.dart';
 import 'package:yerase/presentation/widgets/audio_book_card_list.dart';
-import 'package:yerase/presentation/widgets/course_card_widget.dart';
+import 'package:go_router/go_router.dart';
 import 'package:yerase/presentation/widgets/packages_list.dart';
 import 'package:yerase/presentation/widgets/meal_plans_list_widget.dart';
 import 'package:yerase/presentation/widgets/text_field_widget.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
+import '../../config/router.dart';
 import '../../data/faq_data.dart';
+import '../widgets/course_card_widgets.dart';
 import '../widgets/home_tab_to_do_list.dart';
 import '../widgets/shop_items_card_list.dart';
 
@@ -142,15 +144,27 @@ class _HomeTabState extends State<HomeTab> {
                     scrollDirection: Axis.horizontal,
                     itemCount: state.courses.length,
                     itemBuilder: (context, index) {
-                      return CourseCardWidget(
-                        imagpath:
-                        'https://dev.yerasefitness.com/media/course/thumbnail/${state.courses[index].thumbnail}',
+                      // return CourseCardWidget(
+                      //   imagePath:
+                      //   'https://dev.yerasefitness.com/media/course/thumbnail/${state.courses[index].thumbnail}',
+                      //   title: state.courses[index].title,
+                      //   description: state.courses[index].description,
+                      //   duration: state.courses[index].duration,
+                      //   onTab: () {
+                      //     //
+                      //   },
+                      // );
+                      return CourseCardWidgets(
+                        imagePath: 'https://dev.yerasefitness.com/media/course/thumbnail/${state.courses[index].thumbnail}',
                         title: state.courses[index].title,
-                        description: state.courses[index].description,
-                        duration: state.courses[index].duration,
+                        categoryName: state.courses[index].categoryName, // Use category_name from your response
+                        durationInMinutes: state.courses[index].totalDuration,  // Assuming total_duration is the correct field for duration
+                        overview: state.courses[index].overview,    // Use overview from your response
+                        lessonCount: state.courses[index].lessonCount,
                         onTab: () {
                           //
                         },
+                        // isCourse: ... // set this based on your logic
                       );
                     },
                   ),
@@ -193,7 +207,7 @@ class _HomeTabState extends State<HomeTab> {
                     ),
                     text: 'Courses',
                     onPressed: () {
-                      //
+                      context.pushNamed(RouteName.courses);
                     },
                   ),
                   _buildFilterButton(

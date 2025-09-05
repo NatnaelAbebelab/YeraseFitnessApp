@@ -22,6 +22,7 @@ import 'package:yerase/presentation/screens/todo_screen.dart';
 import 'package:yerase/presentation/screens/weight_selector_screen.dart';
 import '../presentation/screens/change_password_screen.dart';
 import '../presentation/screens/checkout_screen.dart';
+import '../presentation/screens/course_list_screen.dart';
 import '../presentation/screens/edit_profile_screen.dart';
 import '../presentation/screens/forgot_password_screen.dart';
 import '../presentation/screens/profile_screen.dart';
@@ -57,6 +58,7 @@ class RouteName {
   static const String subscriptionDetail = 'subscriptionDetail';
   static const String transactionHistory = 'transactionHistory';
   static const String aboutUs = 'aboutUs';
+  static const String courses = 'courses';
 }
 
 final goRouter = GoRouter(
@@ -122,9 +124,13 @@ final goRouter = GoRouter(
       builder: (context, state) => const HomeScreen(),
       routes: [
         GoRoute(
-          path: 'courseDetail',
+          path: 'courseDetail', // No path parameter for courseId here
           name: RouteName.courseDetail,
-          builder: (context, state) => const CourseDetailScreen(),
+          builder: (context, state) {
+            // Extract courseId from the 'extra' field
+            final String courseId = state.extra as String? ?? '0'; // Cast and provide fallback
+            return CourseDetailScreen(courseId: courseId);
+          },
         ),
         // GoRoute(
         //   path: 'editProfile',
@@ -219,6 +225,38 @@ final goRouter = GoRouter(
           //   builder: (context, state) => const AboutUsScreen(), // Create this screen
           // ),
         ]
+    ),
+    GoRoute(
+        name: RouteName.courses,
+        path: '/courses',
+        builder: (context, state) => const CourseListScreen(),
+        // routes: [
+        //   GoRoute(
+        //     name: RouteName.editProfile,
+        //     path: 'edit-profile',
+        //     builder: (context, state) => const EditProfileScreen(),
+        //   ),
+        //   GoRoute(
+        //     name: RouteName.changePassword,
+        //     path: 'change-password',
+        //     builder: (context, state) => const ChangePasswordScreen(),
+        //   ),
+        //   GoRoute(
+        //     name: RouteName.subscriptionDetail,
+        //     path: 'subscription',
+        //     builder: (context, state) => const SubscriptionDetailScreen(),
+        //   ),
+        //   GoRoute(
+        //     name: RouteName.transactionHistory,
+        //     path: 'transactions',
+        //     builder: (context, state) => const TransactionHistoryScreen(),
+        //   ),
+        //   // GoRoute(
+        //   //   name: RouteName.aboutUs, // If you make the 'About Us' a separate screen
+        //   //   path: 'about-us',
+        //   //   builder: (context, state) => const AboutUsScreen(), // Create this screen
+        //   // ),
+        // ]
     ),
   ],
 );

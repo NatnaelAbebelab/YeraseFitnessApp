@@ -19,6 +19,7 @@ import 'package:yerase/repositories/get_me_repository.dart';
 import 'package:yerase/repositories/reset_password_repository.dart';
 import 'package:yerase/repositories/todo_repository.dart';
 import 'package:yerase/repositories/package_repository.dart';
+import 'bloc/course/course_detail_bloc.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/course_repository.dart';
 import 'repositories/shop_repository.dart';
@@ -92,6 +93,10 @@ void registerDependencies() {
 
   serviceLocator.registerFactory<CourseBloc>(
         () => CourseBloc(courseRepository: serviceLocator<CourseRepository>()),
+  );
+
+  serviceLocator.registerFactory<CourseDetailBloc>(
+        () => CourseDetailBloc(courseRepository: serviceLocator<CourseRepository>()),
   );
 
   serviceLocator.registerFactory<CategoryBloc>(

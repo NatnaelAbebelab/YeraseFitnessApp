@@ -111,7 +111,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
               child: Row(
                 children: [
                   CourseCardWidget(
-                    imagpath: Assets.images.playlist1.path,
+                    imagePath: Assets.images.playlist1.path,
                     title: 'Mindfulness',
                     description: 'exercise for everyone',
                     duration: 7,
@@ -120,7 +120,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
                     },
                   ),
                   CourseCardWidget(
-                    imagpath: Assets.images.playlist2.path,
+                    imagePath: Assets.images.playlist2.path,
                     title: 'Breathing exercise',
                     description: '5 steps process to practice your breath',
                     duration: 7,
