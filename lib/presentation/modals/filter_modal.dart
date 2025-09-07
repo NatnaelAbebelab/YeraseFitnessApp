@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-// Make sure FilterOptions is accessible, e.g., defined here, in course_list_screen, or a shared model file
-// For this example, assuming it's imported or defined in course_list_screen and then re-imported here.
 import 'package:yerase/presentation/screens/course_list_screen.dart' show FilterOptions;
 import 'package:yerase/presentation/widgets/text_widget.dart';
 import 'package:yerase/gen/colors.gen.dart';
@@ -49,8 +47,7 @@ class _FilterModalState extends State<FilterModal> {
 
   @override
   Widget build(BuildContext context) {
-    // Determine text/icon colors based on the dark background of the modal
-    final Color onDarkColor = Colors.white; // Text and icons on dark background
+    final Color onDarkColor = Colors.white;
     final Color onDarkMutedColor = Colors.white70;
 
 
@@ -61,42 +58,39 @@ class _FilterModalState extends State<FilterModal> {
         expand: false,
         builder: (_, controller) {
           return Container(
-            // 3. make filter background use Color backgroundColor = ColorName.darkColor
             decoration: BoxDecoration(
-              color: ColorName.darkColor, // Using your dark color for modal background
+              color: ColorName.darkColor,
               borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(24), // Consistent with your other modal
+                topLeft: Radius.circular(24),
                 topRight: Radius.circular(24),
               ),
-              // No shadow needed if it's already dark and against a potentially dark background
             ),
             child: Column(
               children: [
-                Padding( // Handle
+                Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12.0),
                   child: Container(
                     width: 40,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: Colors.grey[700], // Handle color on dark background
+                      color: Colors.grey[700],
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
                 ),
-                Padding( // Title
+                Padding(
                   padding: const EdgeInsets.only(bottom: 12.0),
                   child: TextWidget(
                     text: 'Filters',
-                    fontSize: 22, // Your other modal title size
+                    fontSize: 22,
                     weight: FontWeight.bold,
-                    color: onDarkColor, // Text on dark background
+                    color: onDarkColor,
                   ),
                 ),
-                // Using a lighter divider on dark background
                 Expanded(
                   child: ListView(
                     controller: controller,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16), // Your other modal padding
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                     children: [
                       _buildFilterSectionTitle('Category', onDarkMutedColor),
                       Wrap(
@@ -115,10 +109,10 @@ class _FilterModalState extends State<FilterModal> {
                                 );
                               });
                             },
-                            backgroundColor: Colors.grey.shade800, // Darker chip background
-                            selectedColor: ColorName.primaryColor, // Selected chip background
+                            backgroundColor: Colors.grey.shade800,
+                            selectedColor: ColorName.primaryColor,
                             labelStyle: TextStyle(
-                                color: isSelected ? ColorName.darkColor : onDarkMutedColor, // Text color
+                                color: isSelected ? ColorName.darkColor : onDarkMutedColor,
                                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal
                             ),
                             checkmarkColor: ColorName.darkColor,
@@ -166,7 +160,7 @@ class _FilterModalState extends State<FilterModal> {
                         },
                         activeColor: ColorName.primaryColor,
                         inactiveTrackColor: Colors.grey.shade700,
-                        tileColor: Colors.transparent, // Ensure it blends with dark background
+                        tileColor: Colors.transparent,
                         contentPadding: EdgeInsets.zero,
                       ),
                       const SizedBox(height: 24),
@@ -204,7 +198,7 @@ class _FilterModalState extends State<FilterModal> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 16.0), // Standard padding
+                  padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 16.0),
                   child: Row(
                     children: [
                       Expanded(
@@ -218,7 +212,7 @@ class _FilterModalState extends State<FilterModal> {
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             side: BorderSide(color: Colors.white70.withOpacity(0.5)),
-                            foregroundColor: onDarkMutedColor, // Text on dark background
+                            foregroundColor: onDarkMutedColor,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
                           child: const Text('Reset', style: TextStyle(fontWeight: FontWeight.bold)),
@@ -232,8 +226,8 @@ class _FilterModalState extends State<FilterModal> {
                             Navigator.pop(context);
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: ColorName.primaryColor, // Button background
-                            foregroundColor: ColorName.darkColor, // Button text color
+                            backgroundColor: ColorName.primaryColor,
+                            foregroundColor: ColorName.darkColor,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
@@ -254,7 +248,7 @@ class _FilterModalState extends State<FilterModal> {
       padding: const EdgeInsets.only(bottom: 12.0, top: 8.0),
       child: TextWidget(
         text: title,
-        fontSize: 16, // Your section title size
+        fontSize: 16,
         weight: FontWeight.w600,
         color: textColor,
       ),

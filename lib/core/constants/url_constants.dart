@@ -24,6 +24,8 @@ const getShopItem = '$baseUrl/users/shop/get-items/';
 
 const getAllMealPlan = '$baseUrl/users/meal-plans/get-meal-plans/';
 const getMealPlan = '$baseUrl/users/meal-plans/get-meal-plan/'; //.replace(queryParameters: {'id': id});
+const getMealPlanThumbnailUrl = '$domain/media/meal/plan/';
+const getRecipeThumbnailUrl = '$domain/media/meal/recipe-thumbnail/';
 
 const getAllAudioBook = '$baseUrl/users/audiobook/get-audio-books/';
 const getAudiobook = '$baseUrl/users/audiobook/get-audio-book/'; //.replace(queryParameters: {'id': id});

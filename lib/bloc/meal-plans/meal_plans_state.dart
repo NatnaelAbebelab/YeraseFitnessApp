@@ -2,7 +2,6 @@ import '../../data/meal_plan_model.dart';
 
 import 'package:equatable/equatable.dart';
 
-// Assuming you have your MealPlan model imported
 
 abstract class MealPlanState extends Equatable {
   const MealPlanState();

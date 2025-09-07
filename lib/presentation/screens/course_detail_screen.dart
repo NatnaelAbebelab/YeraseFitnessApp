@@ -2,29 +2,25 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-// import 'package:responsive_builder/responsive_builder.dart'; // Keep if you use it
-// import 'package:yerase/gen/assets.gen.dart'; // Keep if you use it
 import 'package:yerase/gen/colors.gen.dart';
 import 'package:yerase/presentation/widgets/background_image_widget.dart';
-// import 'package:yerase/presentation/widgets/course_video_widget.dart'; // Keep if you use it
 import 'package:yerase/presentation/widgets/text_widget.dart';
 import 'package:yerase/utils/string_utils.dart';
 
-// BLoC Imports
 import '../../bloc/auth/auth_bloc.dart';
 import '../../bloc/subscription/subscription_bloc.dart';
 import '../../bloc/course/course_detail_bloc.dart';
 
-// Data Models
+import '../../config/router.dart';
 import '../../core/settings/settings.dart';
-// ***** Import CourseDetail and your original Course model *****
-import '../../data/course_detail_model.dart'; // Your CourseDetail model (with CourseInfo, CategoryModel)
-import '../../data/course_model.dart';      // Your original Course model (for UI compatibility via toCourse())
+import '../../data/course_detail_model.dart';
+import '../../data/course_model.dart';
 import '../../data/lessons_model.dart';
+import '../../data/meal_plan_model.dart';
 import '../../data/subscription_models.dart';
 
-// Widgets
 import '../widgets/button_widget.dart';
+import '../widgets/course_related_meal_plans.dart';
 import '../widgets/lesson_accordion_item.dart';
 import '../widgets/vimeo_player_placeholder.dart';
 import '../../core/constants/url_constants.dart';
@@ -47,11 +43,8 @@ class CourseDetailScreen extends StatefulWidget {
 class _CourseDetailScreenState extends State<CourseDetailScreen> {
   final ScrollController _scrollController = ScrollController();
   bool _showAppBarTitle = false;
-
-  // --- State Variables ---
-  // This '_course' will be of the ORIGINAL Course model type, populated by _courseDetailObject.toCourse()
+  bool _canShowMealPlans = false;
   Course? _course;
-  // This will hold the rich CourseDetail object from the BLoC
   CourseDetail? _courseDetailObject;
 
   UserCourseAccessStatus _userAccessStatus = UserCourseAccessStatus.fullAccess;
@@ -69,7 +62,6 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   String _subscriptionBlocError = '';
 
   bool _isCourseBlocLoading = true;
-  // Temp holder for the rich CourseDetail object
   CourseDetail? _tempCourseDetailFromBloc;
   String _courseBlocError = '';
 
@@ -93,7 +85,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
       _isAuthLogicProcessing = true;
       _errorMessageForUI = "Verifying user session...";
       _tempActiveSubscriptionDetailFromBloc = null;
-      _tempCourseDetailFromBloc = null; // Holds the CourseDetail object
+      _tempCourseDetailFromBloc = null;
       _subscriptionBlocError = '';
       _courseBlocError = '';
       _isSubscriptionBlocLoading = true;
@@ -140,7 +132,6 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
 
   void _dispatchSubscriptionAndCourseFetches(String userId) {
     if (!mounted) return;
-    // Check using the ID from the CourseDetail object if available
     if (_fetchedDataForUserId == userId &&
         _courseDetailObject?.id == widget.courseId &&
         !_isSubscriptionBlocLoading && !_isCourseBlocLoading) {
@@ -159,7 +150,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
       if (!_isLoadingScreen) _isLoadingScreen = true;
       _errorMessageForUI = "Loading details...";
       _tempActiveSubscriptionDetailFromBloc = null;
-      _tempCourseDetailFromBloc = null; // For CourseDetail type
+      _tempCourseDetailFromBloc = null;
       _subscriptionBlocError = '';
       _courseBlocError = '';
     });
@@ -210,7 +201,6 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     if (_tempActiveSubscriptionDetailFromBloc == null) {
       log("[CourseDetailScreen] Decision: No active/confirmed subscription OR subscription error. Error: '$_subscriptionBlocError'", name: "CourseDetailScreen");
       _userAccessStatus = UserCourseAccessStatus.noSubscription;
-      // Customize message specifically for no subscription found, if _subscriptionBlocError indicates that
       if (_subscriptionBlocError.toLowerCase().contains("no active subscription") || _subscriptionBlocError.toLowerCase().contains("not subscribed")) {
         _errorMessageForUI = "No subscription found. Please subscribe to access courses.";
       } else {
@@ -247,6 +237,18 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         if (packageCoversCourses) {
           _userAccessStatus = UserCourseAccessStatus.fullAccess;
           _errorMessageForUI = '';
+
+          if (_course != null && _course!.lessons.isNotEmpty) {
+            final firstLesson = _course!.lessons.first;
+            if (!firstLesson.isLocked) {
+              _expandedLessonIndex = 0;
+            } else {
+              _expandedLessonIndex = -1;
+            }
+          } else {
+            _expandedLessonIndex = -1;
+          }
+
           if (_course == null && _courseBlocError.isNotEmpty) {
             _errorMessageForUI = "Access to courses granted, but these course details failed: $_courseBlocError";
           } else if (_course == null && _courseBlocError.isEmpty && _courseDetailObject == null) {
@@ -262,14 +264,13 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           }
         }
       } else {
-        // Subscription exists BUT is NOT active/confirmed
         _userAccessStatus = UserCourseAccessStatus.subscribedNoCourseAccess;
         final subStatusLower = _tempActiveSubscriptionDetailFromBloc!.status.toLowerCase();
         final packageName = _tempActiveSubscriptionDetailFromBloc!.package.name;
 
         if (subStatusLower == 'new' || subStatusLower == 'pending') {
           _errorMessageForUI = "Your subscription payment for the '${capitalizeWords(packageName)}' package is currently under review. Access to lessons will be available once your payment is confirmed.";
-        } else { // Generic message for other non-active statuses like 'expired', 'cancelled'
+        } else {
           _errorMessageForUI = "Your subscription for the '${capitalizeWords(packageName)}' package is currently '${capitalizeWords(subStatusLower)}'. Access to courses requires an active and confirmed subscription.";
         }
 
@@ -280,6 +281,27 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         }
       }
     }
+
+    _canShowMealPlans = false;
+    if (_userAccessStatus == UserCourseAccessStatus.fullAccess &&
+        _tempActiveSubscriptionDetailFromBloc != null) {
+      bool packageCoversMealPlans = _tempActiveSubscriptionDetailFromBloc!.package.entity.any(
+              (e) {
+            final entityLower = e.trim().toLowerCase();
+            if (entityLower == 'meal plan' || entityLower == 'mealplan' || entityLower == 'meal plans') return true;
+            if (entityLower.contains(',')) {
+              return entityLower.split(',').map((s) => s.trim().toLowerCase()).any(
+                      (splitEntity) => splitEntity == 'meal plan' || splitEntity == 'mealplan' || splitEntity == 'meal plans'
+              );
+            }
+            return false;
+          }
+      );
+      if (packageCoversMealPlans) {
+        _canShowMealPlans = true;
+      }
+    }
+
     setState(() => _isLoadingScreen = false);
   }
 
@@ -335,7 +357,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                   _fetchedDataForUserId = null; _isAuthLogicProcessing = false; _isLoadingScreen = false;
                   _userAccessStatus = UserCourseAccessStatus.noSubscription;
                   _errorMessageForUI = "Please login.";
-                  _courseDetailObject = null; _tempCourseDetailFromBloc = null; _course = null; // Clear all course data
+                  _courseDetailObject = null; _tempCourseDetailFromBloc = null; _course = null;
                   _tempActiveSubscriptionDetailFromBloc = null; _isUserProfileFetchAttempted = false;
                 });
               }
@@ -366,15 +388,12 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
             _isSubscriptionBlocLoading = state is SubscriptionLoading;
 
             if (state is UserSubscriptionLoaded) {
-              // ALWAYS store the subscription detail if it's loaded.
               _tempActiveSubscriptionDetailFromBloc = state.subscriptionDetail;
 
-              // THEN, set the error message based on status, but keep the detail object.
               final statusLower = state.subscriptionDetail.status.toLowerCase();
               if (statusLower == 'confirmed' || statusLower == 'active' || statusLower == 'approved') {
-                _subscriptionBlocError = ''; // No error if active/confirmed
+                _subscriptionBlocError = '';
               } else {
-                // For other statuses (new, pending, expired, etc.), set an informative error message.
                 _subscriptionBlocError = "Subscription (Package: ${state.subscriptionDetail.package.name}) is $statusLower.";
               }
             } else if (state is NotSubscribed) {
@@ -397,8 +416,8 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
             log("CourseDetailBloc State: $state", name: "CourseDetailScreen");
             _isCourseBlocLoading = state is CourseDetailLoading;
 
-            if (state is CourseDetailLoaded) { // Ensure this state name matches your BLoC
-              _tempCourseDetailFromBloc = state.courseDetail; // Expects CourseDetail object
+            if (state is CourseDetailLoaded) {
+              _tempCourseDetailFromBloc = state.courseDetail;
               _courseBlocError = '';
             } else if (state is CourseDetailError) {
               _tempCourseDetailFromBloc = null;
@@ -413,15 +432,9 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           },
         ),
       ],
-      // The child is your existing UI structure, which will use '_course' (original Course model type)
       child: _buildMainUI(context),
     );
   }
-
-  // ===========================================================================
-  // UI Building Methods - THESE SHOULD REMAIN UNCHANGED (as per your request)
-  // They will use the '_course' variable (of the original Course model type)
-  // ===========================================================================
 
   Widget _buildMainUI(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
@@ -442,7 +455,6 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
       );
     }
 
-    // This check uses '_course', which is populated by _courseDetailObject.toCourse()
     if (_course == null) {
       return Scaffold(
         extendBodyBehindAppBar: true,
@@ -469,12 +481,11 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
       );
     }
 
-    // This uses '_course.lessons', assuming your original Course model has 'lessons'
-    // and the toCourse() method populates it correctly.
     final List<Lesson> lessonsToDisplay = _course!.lessons.isNotEmpty
         ? _course!.lessons
-        : _course!.lessons; // This line seems redundant, check your original logic here.
-    // Likely just: final List<Lesson> lessonsToDisplay = _course!.lessons;
+        : _course!.lessons;
+
+    final List<MealPlan> courseMealPlans = _courseDetailObject!.mealPlans;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -582,6 +593,12 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                   _buildLessonsOrPrompt(lessonsToDisplay),
                 ),
               ),
+              if (_canShowMealPlans &&
+                  _userAccessStatus == UserCourseAccessStatus.fullAccess &&
+                  courseMealPlans.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: MealPlansSectionWidget(mealPlans: courseMealPlans),
+                ),
               SliverToBoxAdapter(child: const SizedBox(height: 30)),
             ],
           ),
@@ -625,70 +642,79 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: ExpansionPanelList(
-              elevation: 0,
-              expandedHeaderPadding: EdgeInsets.zero,
-              dividerColor: Colors.transparent,
-              animationDuration: const Duration(milliseconds: 300),
-              expansionCallback: (int index, bool isExpanded) {
-                setState(() {
-                  _expandedLessonIndex = _expandedLessonIndex == index ? -1 : index;
-                });
-              },
-              children: lessons.asMap().entries.map<ExpansionPanel>((entry) {
-                int idx = entry.key;
-                Lesson lesson = entry.value;
-                bool isActuallyLocked = lesson.isLocked; // Assuming your Lesson model has isLocked
+            child: Theme(
+              data: Theme.of(context).copyWith(
+                splashColor: Colors.transparent,
+                highlightColor: Colors.transparent,
+              ),
+              child: ExpansionPanelList(
+                elevation: 0,
+                expandedHeaderPadding: EdgeInsets.zero,
+                dividerColor: Colors.transparent,
+                animationDuration: const Duration(milliseconds: 300),
+                expandIconColor: ColorName.primaryColor,
+                expansionCallback: (int index, bool isExpanded) {
+                  setState(() {
+                    _expandedLessonIndex = _expandedLessonIndex == index ? -1 : index;
+                  });
+                },
+                children: lessons.asMap().entries.map<ExpansionPanel>((entry) {
+                  int idx = entry.key;
+                  Lesson lesson = entry.value;
+                  bool isActuallyLocked = lesson.isLocked;
 
-                return ExpansionPanel(
-                  canTapOnHeader: !isActuallyLocked,
-                  backgroundColor: Colors.transparent,
-                  headerBuilder: (BuildContext context, bool isExpanded) {
-                    return ListTile(
-                      contentPadding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 0),
-                      title: TextWidget(
-                          text: lesson.title,
-                          color: isActuallyLocked ? Colors.white54 : Colors.white,
-                          fontSize: 18,
-                          weight: FontWeight.w600
-                      ),
-                      leading: Icon(
-                        isActuallyLocked ? Icons.lock_outline : Icons.play_circle_outline,
-                        color: isActuallyLocked ? Colors.white54 : ColorName.primaryColor.withOpacity(0.8),
-                        size: 28,
-                      ),
-                      subtitle: TextWidget(
-                          text: _formatDuration(lesson.durationInMinutes),
-                          color: isActuallyLocked ? Colors.white38 : Colors.white70,
-                          fontSize: 13
-                      ),
-                      onTap: isActuallyLocked ? () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: TextWidget(text: "'${lesson.title}' is locked.", color: ColorName.darkColor), backgroundColor: ColorName.primaryColor),
-                        );
-                      } : null,
-                    );
-                  },
-                  body: isActuallyLocked
-                      ? Container(
-                    padding: const EdgeInsets.all(16.0),
-                    alignment: Alignment.center,
-                    child: TextWidget(text: "This lesson is locked.", color: Colors.white70),
-                  )
-                      : LessonAccordionItem(lesson: lesson), // Make sure LessonAccordionItem handles the lesson
-                  isExpanded: !isActuallyLocked && _expandedLessonIndex == idx,
-                );
-              }).toList(),
+                  return ExpansionPanel(
+                    canTapOnHeader: !isActuallyLocked,
+                    backgroundColor: Colors.transparent,
+                    headerBuilder: (BuildContext context, bool isExpanded) {
+                      return ListTile(
+                        contentPadding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 0),
+                        title: TextWidget(
+                            text: lesson.title,
+                            color: isActuallyLocked ? Colors.white54 : Colors.white,
+                            fontSize: 18,
+                            weight: FontWeight.w600
+                        ),
+                        leading: Icon(
+                          isActuallyLocked ? Icons.lock_outline : Icons.play_circle_outline,
+                          color: isActuallyLocked ? Colors.white54 : ColorName.primaryColor.withOpacity(0.8),
+                          size: 28,
+                        ),
+                        subtitle: TextWidget(
+                            text: _formatDuration(lesson.durationInMinutes),
+                            color: isActuallyLocked ? Colors.white38 : Colors.white70,
+                            fontSize: 13
+                        ),
+                        onTap: isActuallyLocked ? () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: TextWidget(text: "'${lesson.title}' is locked.", color: ColorName.darkColor), backgroundColor: ColorName.primaryColor),
+                          );
+                        } : null,
+                      );
+                    },
+                    body: isActuallyLocked
+                        ? Container(
+                      padding: const EdgeInsets.all(16.0),
+                      alignment: Alignment.center,
+                      child: TextWidget(text: "This lesson is locked.", color: Colors.white70),
+                    )
+                        : LessonAccordionItem(lesson: lesson),
+                    isExpanded: !isActuallyLocked && _expandedLessonIndex == idx,
+                  );
+                }).toList(),
+              ),
             ),
           ),
         ];
 
       case UserCourseAccessStatus.subscribedNoCourseAccess:
-      // For 'subscribedNoCourseAccess', the _errorMessageForUI is set by _processDataAndDetermineAccess.
-      // We decide whether to show an "Upgrade" button or no button.
+        String title;
+        String buttonText;
+        VoidCallback onPressedAction;
+
         bool isReviewStatus = _tempActiveSubscriptionDetailFromBloc?.status.toLowerCase() == 'new' ||
             _tempActiveSubscriptionDetailFromBloc?.status.toLowerCase() == 'pending';
-        bool packageDoesNotCoverCourse = !isReviewStatus && // Only if not in review
+        bool packageDoesNotCoverCourse = !isReviewStatus &&
             _tempActiveSubscriptionDetailFromBloc != null &&
             !_tempActiveSubscriptionDetailFromBloc!.package.entity.any((e) {
               final entityLower = e.trim().toLowerCase();
@@ -700,40 +726,54 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               return false;
             });
 
+        if (isReviewStatus) {
+          title = "Subscription Under Review";
+          buttonText = "Check Status";
+          onPressedAction = () {
+            log("User clicked 'Check Status' for pending course access. Navigating to subscription details.", name: "CourseDetailScreen");
+            context.pushNamed(RouteName.subscriptionDetail);
+          };
+        } else if (packageDoesNotCoverCourse) {
+          title = "Upgrade Required";
+          buttonText = "Upgrade Package";
+          onPressedAction = () {
+            log("User clicked 'Upgrade Package' for course access. Navigating to subscription details.", name: "CourseDetailScreen");
+            context.pushNamed(RouteName.subscriptionDetail);
+          };
+        } else {
+          title = "Subscription Issue";
+          buttonText = "View Subscription";
+          onPressedAction = () {
+            log("User clicked 'View Subscription' for course access due to other status. Navigating to subscription details.", name: "CourseDetailScreen");
+            context.pushNamed(RouteName.subscriptionDetail);
+          };
+        }
+
         return [_buildSubscriptionPrompt(
-          title: isReviewStatus
-              ? "Subscription Under Review"
-              : packageDoesNotCoverCourse
-              ? "Upgrade Required"
-              : "Access Issue", // Fallback title
-          message: _errorMessageForUI, // Use the detailed message from the processing logic
-          buttonText: packageDoesNotCoverCourse ? "Upgrade Package" : null, // Only show button if upgrade is the action
-          onPressed: packageDoesNotCoverCourse ? () {
-            context.pushNamed('subscription-plans');
-          } : null,
+          title: title,
+          message: _errorMessageForUI,
+          buttonText: buttonText,
+          onPressed: onPressedAction,
         )];
 
       case UserCourseAccessStatus.noSubscription:
-      // For 'noSubscription', _errorMessageForUI is set. Always show "View Subscription Plans".
         return [_buildSubscriptionPrompt(
           title: "Subscription Required",
-          message: _errorMessageForUI, // Use the detailed message
+          message: _errorMessageForUI,
           buttonText: "View Subscription Plans",
           onPressed: () {
-            context.pushNamed('subscription-plans');
+            context.pushNamed(RouteName.packages);
           },
         )];
 
-      default:
-        return [Padding(padding: const EdgeInsets.all(16.0), child: Center(child: TextWidget(text: "An unexpected error occurred determining access.", color: Colors.white70)))];
-    }
+      }
   }
 
   Widget _buildSubscriptionPrompt({
     required String title,
     required String message,
-    String? buttonText, // Nullable
-    VoidCallback? onPressed, // Nullable
+    String? buttonText,
+    VoidCallback? onPressed,
   }) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
@@ -757,12 +797,12 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           ),
           const SizedBox(height: 10),
           TextWidget(
-            text: message, // This will now display the detailed error message
+            text: message,
             color: Colors.white70,
             fontSize: 15,
             textAlign: TextAlign.center,
           ),
-          if (buttonText != null && onPressed != null) ...[ // Conditionally display button
+          if (buttonText != null && onPressed != null) ...[
             const SizedBox(height: 24),
             ButtonWidget(
               onPressed: onPressed,
@@ -779,5 +819,5 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
       ),
     );
   }
-} // End of _CourseDetailScreenState class
+}
 

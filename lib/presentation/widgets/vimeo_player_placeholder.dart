@@ -1,7 +1,5 @@
-// File: presentation/widgets/vimeo_player_placeholder.dart
-
+import 'dart:developer';
 import 'package:flutter/material.dart';
-// This is the import for the actual package's VimeoPlayer
 import 'package:vimeo_player_flutter/vimeo_player_flutter.dart';
 import 'package:yerase/gen/colors.gen.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
@@ -9,8 +7,6 @@ import 'package:yerase/presentation/widgets/text_widget.dart';
 class VimeoPlayerPlaceholder extends StatefulWidget {
   final String videoUrlOrId;
   final bool isMiniPlayer;
-  // initialAutoPlay is now effectively ignored by the package's player if it's always autoplay=0
-  // We'll keep it to control the visibility of our custom button
   final bool showOverlayPlayButtonInitially;
 
 
@@ -18,7 +14,7 @@ class VimeoPlayerPlaceholder extends StatefulWidget {
     super.key,
     required this.videoUrlOrId,
     this.isMiniPlayer = false,
-    this.showOverlayPlayButtonInitially = true, // Default to showing our button
+    this.showOverlayPlayButtonInitially = true,
   });
 
   @override
@@ -27,7 +23,7 @@ class VimeoPlayerPlaceholder extends StatefulWidget {
 
 class _VimeoPlayerPlaceholderState extends State<VimeoPlayerPlaceholder> {
   String _videoId = '';
-  bool _showCustomPlayButton = true; // Manages visibility of our overlay button
+  bool _showCustomPlayButton = true;
   bool _hasError = false;
   String _errorMessage = '';
 
@@ -44,7 +40,6 @@ class _VimeoPlayerPlaceholderState extends State<VimeoPlayerPlaceholder> {
     if (widget.videoUrlOrId != oldWidget.videoUrlOrId ||
         widget.showOverlayPlayButtonInitially != oldWidget.showOverlayPlayButtonInitially) {
       _updateVideoState();
-      // Only show custom button if requested AND no error
       bool newShowButtonState = widget.showOverlayPlayButtonInitially && !_hasError;
       if (newShowButtonState != _showCustomPlayButton) {
         setState(() {
@@ -64,13 +59,11 @@ class _VimeoPlayerPlaceholderState extends State<VimeoPlayerPlaceholder> {
       newErrorMessage = "Invalid Vimeo Video Link";
     }
 
-    // Check if state actually needs to change to avoid unnecessary rebuilds from here
     if (newVideoId != _videoId || newHasError != _hasError || newErrorMessage != _errorMessage) {
       setState(() {
         _videoId = newVideoId;
         _hasError = newHasError;
         _errorMessage = newErrorMessage;
-        // If an error occurs, always hide the custom play button because the player won't work
         if (_hasError) {
           _showCustomPlayButton = false;
         }
@@ -80,7 +73,6 @@ class _VimeoPlayerPlaceholderState extends State<VimeoPlayerPlaceholder> {
 
 
   String _extractVideoId(String urlOrId) {
-    // ...(same extraction logic as before)...
     if (urlOrId.contains('vimeo.com')) {
       Uri uri = Uri.parse(urlOrId);
       if (uri.pathSegments.isNotEmpty) {
@@ -89,12 +81,11 @@ class _VimeoPlayerPlaceholderState extends State<VimeoPlayerPlaceholder> {
       }
     }
     if (int.tryParse(urlOrId) != null) return urlOrId;
-    print("VimeoPlayerPlaceholder: Could not extract valid Video ID from '$urlOrId'");
+    log("VimeoPlayerPlaceholder: Could not extract valid Video ID from '$urlOrId'");
     return '0';
   }
 
   void _handlePlayButtonPressed() {
-    // This button now only hides itself. The user will then click the Vimeo player's button.
     if (!_hasError) {
       setState(() {
         _showCustomPlayButton = false;
@@ -118,14 +109,12 @@ class _VimeoPlayerPlaceholderState extends State<VimeoPlayerPlaceholder> {
               color: Colors.black,
               borderRadius: widget.isMiniPlayer ? BorderRadius.circular(8) : BorderRadius.zero,
             ),
-            // The VimeoPlayer FROM THE PACKAGE vimeo_player_flutter
-            // It does NOT have an `autoPlay` parameter.
             child: VimeoPlayer(
-              key: ValueKey(_videoId), // Add a key to help Flutter rebuild if videoId changes
+              key: ValueKey(_videoId),
               videoId: _videoId,
             ),
           ),
-          if (_showCustomPlayButton) // Only show if true and no error
+          if (_showCustomPlayButton)
             GestureDetector(
               onTap: _handlePlayButtonPressed,
               child: Container(
@@ -147,7 +136,6 @@ class _VimeoPlayerPlaceholderState extends State<VimeoPlayerPlaceholder> {
   }
 
   Widget _buildErrorPlaceholder(String message) {
-    // ...(same error placeholder as before)...
     return AspectRatio(
       aspectRatio: 16 / 9,
       child: Container(

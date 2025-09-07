@@ -14,6 +14,7 @@ import 'package:yerase/presentation/widgets/meal_plans_list_widget.dart';
 import 'package:yerase/presentation/widgets/text_field_widget.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
 import '../../config/router.dart';
+import '../../core/constants/url_constants.dart';
 import '../../data/faq_data.dart';
 import '../widgets/course_card_widgets.dart';
 import '../widgets/home_tab_to_do_list.dart';
@@ -144,27 +145,16 @@ class _HomeTabState extends State<HomeTab> {
                     scrollDirection: Axis.horizontal,
                     itemCount: state.courses.length,
                     itemBuilder: (context, index) {
-                      // return CourseCardWidget(
-                      //   imagePath:
-                      //   'https://dev.yerasefitness.com/media/course/thumbnail/${state.courses[index].thumbnail}',
-                      //   title: state.courses[index].title,
-                      //   description: state.courses[index].description,
-                      //   duration: state.courses[index].duration,
-                      //   onTab: () {
-                      //     //
-                      //   },
-                      // );
                       return CourseCardWidgets(
-                        imagePath: 'https://dev.yerasefitness.com/media/course/thumbnail/${state.courses[index].thumbnail}',
+                        imagePath: getCourseThumbnailUrl + state.courses[index].thumbnail,
                         title: state.courses[index].title,
-                        categoryName: state.courses[index].categoryName, // Use category_name from your response
-                        durationInMinutes: state.courses[index].totalDuration,  // Assuming total_duration is the correct field for duration
-                        overview: state.courses[index].overview,    // Use overview from your response
+                        categoryName: state.courses[index].categoryName,
+                        durationInMinutes: state.courses[index].totalDuration,
+                        overview: state.courses[index].overview,
                         lessonCount: state.courses[index].lessonCount,
                         onTab: () {
                           //
                         },
-                        // isCourse: ... // set this based on your logic
                       );
                     },
                   ),
@@ -218,7 +208,7 @@ class _HomeTabState extends State<HomeTab> {
                     ),
                     text: 'Meal Plans',
                     onPressed: () {
-                      //
+                      context.pushNamed(RouteName.mealplans);
                     },
                   ),
                   _buildFilterButton(

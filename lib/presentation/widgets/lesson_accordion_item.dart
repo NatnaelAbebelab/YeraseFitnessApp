@@ -2,20 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:yerase/gen/colors.gen.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
 import '../../data/lessons_model.dart';
-import 'vimeo_player_placeholder.dart'; // Your Vimeo player
+import 'vimeo_player_placeholder.dart';
 
 class LessonAccordionItem extends StatelessWidget {
   final Lesson lesson;
-  final bool isExpanded; // To control initial expansion or interaction
+  final bool isExpanded;
 
   const LessonAccordionItem({
     super.key,
     required this.lesson,
-    this.isExpanded = false, // Not used directly here if ExpansionTile handles it
+    this.isExpanded = false,
   });
 
   String _formatDuration(int totalMinutes) {
-    if (totalMinutes < 0) return 'N/A';
+    if (totalMinutes < 0) return '0';
     final hours = totalMinutes ~/ 60;
     final minutes = totalMinutes % 60;
     if (hours > 0) return '${hours}h ${minutes}m';
@@ -27,7 +27,7 @@ class LessonAccordionItem extends StatelessWidget {
     return Card(
       elevation: 2.0,
       margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 0),
-      color: ColorName.darkColor.withOpacity(0.3), // Slightly transparent card
+      color: ColorName.darkColor.withOpacity(0.3),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -53,9 +53,9 @@ class LessonAccordionItem extends StatelessWidget {
                   )
               )
             else
-              VimeoPlayerPlaceholder( // NEW - Use the correct class name
-                videoUrlOrId: lesson.videoId, // Or lesson.videoUrl
-                showOverlayPlayButtonInitially: true, // Or false based on your preference
+              VimeoPlayerPlaceholder(
+                videoUrlOrId: lesson.videoId,
+                showOverlayPlayButtonInitially: true,
                 // isMiniPlayer: ...
               ),
             const SizedBox(height: 12),

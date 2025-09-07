@@ -7,19 +7,20 @@ import 'package:yerase/presentation/screens/course_detail_screen.dart';
 import 'package:yerase/presentation/screens/gender_selector_screen.dart';
 import 'package:yerase/presentation/screens/home_screen.dart';
 import 'package:yerase/presentation/screens/login_sceen.dart';
-import 'package:yerase/presentation/screens/meal_plan_screen.dart';
+import 'package:yerase/presentation/screens/meal_plan_detail_screen.dart';
+import 'package:yerase/presentation/screens/meal_plan_list_screen.dart';
 import 'package:yerase/presentation/screens/my_playlist_screen.dart';
 import 'package:yerase/presentation/screens/my_progress_screen.dart';
 import 'package:yerase/presentation/screens/playlist_detail_screen.dart';
 import 'package:yerase/presentation/screens/playlist_player_screen.dart';
 import 'package:yerase/presentation/screens/playlist_screen.dart';
-import 'package:yerase/presentation/screens/profile_edit_screen.dart';
 import 'package:yerase/presentation/screens/recipe_screen.dart';
 import 'package:yerase/presentation/screens/settings_screen.dart';
 import 'package:yerase/presentation/screens/shopping_cart_screen.dart';
 import 'package:yerase/presentation/screens/splash_screen.dart';
 import 'package:yerase/presentation/screens/todo_screen.dart';
 import 'package:yerase/presentation/screens/weight_selector_screen.dart';
+import '../presentation/screens/all_packages_screen.dart';
 import '../presentation/screens/change_password_screen.dart';
 import '../presentation/screens/checkout_screen.dart';
 import '../presentation/screens/course_list_screen.dart';
@@ -46,6 +47,7 @@ class RouteName {
   static const String checkout = 'checkout_screen';
   static const String recipe = 'recipe_screen';
   static const String mealPlan = 'meal_plan_screen';
+  static const String mealPlanDetail = 'meal_plan_detail_screen';
   static const String playlist = 'playlist_screen';
   static const String playlistDetail = 'playlist_detail_screen';
   static const String playlistPlayer = 'playlist_player_screen';
@@ -55,10 +57,12 @@ class RouteName {
   static const String profile = 'profile';
   static const String editProfile = 'editProfile';
   static const String changePassword = 'changePassword';
+  static const String packages = 'packages';
   static const String subscriptionDetail = 'subscriptionDetail';
   static const String transactionHistory = 'transactionHistory';
   static const String aboutUs = 'aboutUs';
   static const String courses = 'courses';
+  static const String mealplans = 'mealplans';
 }
 
 final goRouter = GoRouter(
@@ -157,11 +161,11 @@ final goRouter = GoRouter(
           name: RouteName.recipe,
           builder: (context, state) => const RecipeScreen(),
         ),
-        GoRoute(
-          path: 'mealPlan',
-          name: RouteName.mealPlan,
-          builder: (context, state) => const MealPlanScreen(),
-        ),
+        // GoRoute(
+        //   path: 'mealPlan',
+        //   name: RouteName.mealPlan,
+        //   builder: (context, state) => const MealPlanScreen(),
+        // ),
         GoRoute(
           path: 'playlist',
           name: RouteName.playlist,
@@ -257,6 +261,78 @@ final goRouter = GoRouter(
         //   //   builder: (context, state) => const AboutUsScreen(), // Create this screen
         //   // ),
         // ]
+    ),
+    GoRoute(
+      name: RouteName.mealplans,
+      path: '/meal-plans',
+      builder: (context, state) => const MealPlanListScreen(),
+      routes: [
+        GoRoute(
+          path: 'mealPlanDetail', // No path parameter for courseId here
+          name: RouteName.mealPlanDetail,
+          builder: (context, state) {
+            // Extract courseId from the 'extra' field
+            final String mealPlanId = state.extra as String? ?? '0'; // Cast and provide fallback
+            return MealPlanDetailScreen(mealPlanId: mealPlanId);
+          },
+        ),
+        // GoRoute(
+        //   name: RouteName.changePassword,
+        //   path: 'change-password',
+        //   builder: (context, state) => const ChangePasswordScreen(),
+        // ),
+        // GoRoute(
+        //   name: RouteName.subscriptionDetail,
+        //   path: 'subscription',
+        //   builder: (context, state) => const SubscriptionDetailScreen(),
+        // ),
+        // GoRoute(
+        //   name: RouteName.transactionHistory,
+        //   path: 'transactions',
+        //   builder: (context, state) => const TransactionHistoryScreen(),
+        // ),
+        // // GoRoute(
+        // //   name: RouteName.aboutUs, // If you make the 'About Us' a separate screen
+        // //   path: 'about-us',
+        // //   builder: (context, state) => const AboutUsScreen(), // Create this screen
+        // // ),
+      ]
+    ),
+    GoRoute(
+        name: RouteName.packages,
+        path: '/package-plans',
+        builder: (context, state) => const AllPackagesScreen(),
+        routes: [
+          // GoRoute(
+          //   path: 'packagePlans', // No path parameter for courseId here
+          //   name: RouteName.mealPlanDetail,
+          //   builder: (context, state) {
+          //     // Extract courseId from the 'extra' field
+          //     final String mealPlanId = state.extra as String? ?? '0'; // Cast and provide fallback
+          //     return MealPlanDetailScreen(mealPlanId: mealPlanId);
+          //   },
+          // ),
+          // GoRoute(
+          //   name: RouteName.changePassword,
+          //   path: 'change-password',
+          //   builder: (context, state) => const ChangePasswordScreen(),
+          // ),
+          // GoRoute(
+          //   name: RouteName.subscriptionDetail,
+          //   path: 'subscription',
+          //   builder: (context, state) => const SubscriptionDetailScreen(),
+          // ),
+          // GoRoute(
+          //   name: RouteName.transactionHistory,
+          //   path: 'transactions',
+          //   builder: (context, state) => const TransactionHistoryScreen(),
+          // ),
+          // // GoRoute(
+          // //   name: RouteName.aboutUs, // If you make the 'About Us' a separate screen
+          // //   path: 'about-us',
+          // //   builder: (context, state) => const AboutUsScreen(), // Create this screen
+          // // ),
+        ]
     ),
   ],
 );
