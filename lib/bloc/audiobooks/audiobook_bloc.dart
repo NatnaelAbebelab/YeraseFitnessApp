@@ -131,36 +131,51 @@ class AudioBookBloc extends Bloc<AudioBookEvent, AudioBookState> {
         log("[AudioBookBloc] Error loading audiobooks: ${failure.reason}", name: "AudioBookBloc");
         if (!emit.isDone) {
           emit(AudioBookError(failure.reason));
+        } else {
+          log("[AudioBookBloc] Emitter was done. Could not emit AudioBookError.", name: "AudioBookBloc");
         }
       },
           (audioBooks) async {
         log("[AudioBookBloc] Audiobooks list fetched. Count: ${audioBooks.length}", name: "AudioBookBloc");
 
         if (emit.isDone) {
-          log("[AudioBookBloc] Emitter became done before processing fetched audiobooks.", name: "AudioBookBloc");
+          log("[AudioBookBloc] Emitter became done just before processing fetched audiobooks within fold. Cannot emit new state.", name: "AudioBookBloc");
           return;
         }
 
-        AudioBookLoaded newState;
+        AudioBookLoaded resultingState;
+
         if (previousLoadedState != null) {
+          final currentlyPlayingIdBeforeStop = _currentlyPlayingAudiobookId;
+          final currentlyPlayingTypeBeforeStop = _currentlyPlayingSourceType;
+
           final stillActiveBook = audioBooks.firstWhereOrNull(
                   (b) => b.id == previousLoadedState?.activeAudioId);
 
-          if (stillActiveBook == null ||
-              (_currentlyPlayingSourceType == AudioSourceType.full && stillActiveBook.audio.isEmpty) ||
-              (_currentlyPlayingSourceType == AudioSourceType.sliced && stillActiveBook.slicedAudio.isEmpty)) {
+          bool resetActiveAudio = false;
 
-            if (_currentlyPlayingAudiobookId == previousLoadedState.activeAudioId) {
-              log("[AudioBookBloc] Active audiobook removed or source unavailable after refresh. Stopping player.", name: "AudioBookBloc");
+          if (stillActiveBook == null ||
+              (currentlyPlayingTypeBeforeStop == AudioSourceType.full && (stillActiveBook.audio.isEmpty)) ||
+              (currentlyPlayingTypeBeforeStop == AudioSourceType.sliced && (stillActiveBook.slicedAudio.isEmpty))) {
+
+            resetActiveAudio = true;
+
+            if (currentlyPlayingIdBeforeStop != null && currentlyPlayingIdBeforeStop == previousLoadedState.activeAudioId) {
+              log("[AudioBookBloc] Active audiobook (ID: $currentlyPlayingIdBeforeStop) removed or its source became unavailable after refresh. Stopping player.", name: "AudioBookBloc");
               await _audioPlayer.stop();
               _currentlyPlayingAudiobookId = null;
               _currentlyPlayingSourceType = null;
+              log("[AudioBookBloc] Player stopped. _currentlyPlayingAudiobookId is now null.", name: "AudioBookBloc");
+
               if (emit.isDone) {
-                log("[AudioBookBloc] Emitter became done after _audioPlayer.stop(). Cannot emit state.", name: "AudioBookBloc");
-                return;
+                log("[AudioBookBloc] WARNING: Emitter became done AFTER _audioPlayer.stop() but before final state construction. State might not reflect UI if a new event came in.", name: "AudioBookBloc");
               }
             }
-            newState = previousLoadedState.copyWith(
+          }
+
+          if (resetActiveAudio) {
+            log("[AudioBookBloc] Resetting active audio due to unavailability or removal (Path 1).", name: "AudioBookBloc");
+            resultingState = previousLoadedState.copyWith(
               audioBooks: audioBooks,
               activeAudioId: null, clearActiveAudioId: true,
               activeAudiobookObject: null, clearActiveAudiobookObject: true,
@@ -172,18 +187,37 @@ class AudioBookBloc extends Bloc<AudioBookEvent, AudioBookState> {
               activeAudioSourceType: null, clearActiveAudioSourceType: true,
               playbackError: null, clearPlaybackError: true,
             );
+          } else if (stillActiveBook != null) {
+            log("[AudioBookBloc] Active audio (ID: ${stillActiveBook.id}) still available. Updating list and object.", name: "AudioBookBloc");
+            resultingState = previousLoadedState.copyWith(
+                audioBooks: audioBooks,
+                activeAudiobookObject: stillActiveBook
+            );
           } else {
-            newState = previousLoadedState.copyWith(audioBooks: audioBooks, activeAudiobookObject: stillActiveBook);
+            log("[AudioBookBloc] Previously active book (ID: ${previousLoadedState.activeAudioId}, but not playing) is no longer available. Resetting active fields (Path 2).", name: "AudioBookBloc");
+            resultingState = previousLoadedState.copyWith(
+              audioBooks: audioBooks,
+              activeAudioId: null, clearActiveAudioId: true,
+              activeAudiobookObject: null, clearActiveAudiobookObject: true,
+              playbackStatus: PlaybackUiStatus.initial,
+              currentPosition: Duration.zero, clearCurrentPosition: true,
+              totalDuration: Duration.zero, clearTotalDuration: true,
+              currentTimedText: const [], clearCurrentTimedText: true,
+              currentHighlightedSegmentIndex: null, clearCurrentHighlightedSegmentIndex: true,
+              activeAudioSourceType: null, clearActiveAudioSourceType: true,
+              playbackError: null, clearPlaybackError: true,
+            );
           }
         } else {
-          newState = AudioBookLoaded(audioBooks: audioBooks);
+          log("[AudioBookBloc] No previous loaded state. Creating new AudioBookLoaded.", name: "AudioBookBloc");
+          resultingState = AudioBookLoaded(audioBooks: audioBooks);
         }
 
         if (!emit.isDone) {
-          log("[AudioBookBloc] Emitting final AudioBookLoaded state. ActiveID: ${newState.activeAudioId}", name: "AudioBookBloc");
-          emit(newState);
+          log("[AudioBookBloc] Emitting final AudioBookLoaded state. ActiveID: ${resultingState.activeAudioId}, NumBooks: ${resultingState.audioBooks.length}", name: "AudioBookBloc");
+          emit(resultingState);
         } else {
-          log("[AudioBookBloc] Emitter was done before emitting final AudioBookLoaded state.", name: "AudioBookBloc");
+          log("[AudioBookBloc] Emitter was already done before final emit attempt in success callback. State NOT emitted.", name: "AudioBookBloc");
         }
       },
     );
@@ -305,8 +339,6 @@ class AudioBookBloc extends Bloc<AudioBookEvent, AudioBookState> {
         currentHighlightedSegmentIndex: null, clearCurrentHighlightedSegmentIndex: true,
         playbackError: null, clearPlaybackError: true,
       ));
-
-      // TODO: Fetch and parse timed text if applicable (outside scope of this fix)
 
       try {
         _currentlyPlayingAudiobookId = selectedAudiobookId;

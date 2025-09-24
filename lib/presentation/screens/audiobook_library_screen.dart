@@ -91,7 +91,6 @@ class _AudiobookLibraryViewState extends State<_AudiobookLibraryView> {
       return;
     }
 
-    log("----------------------------------------------------------", name: "AudiobookLibraryScreen");
     log("[AudiobookLibScreen] Initiating data fetching sequence. Current AccessStatus: $_accessStatus", name: "AudiobookLibraryScreen");
     _isScreenInitialized = true;
     _subscriptionPromptShown = false;
