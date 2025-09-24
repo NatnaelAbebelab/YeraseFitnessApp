@@ -525,11 +525,18 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
         if (state is PlaylistOperationSuccess) {
           String message = state.successMessage;
           if (state.successMessage.toLowerCase().contains("created successfully")) {
-            message = "Playlist created and audio added!";
+            message = "Playlist is created and audio is added successfully!";
+            app_snackbar.showSnackBar(context, message, isError: false);
           } else if (state.successMessage.toLowerCase().contains("audio added")) {
-            message = "Audio added to playlist!";
+            message = "Audio is added to playlist successfully!";
+            app_snackbar.showSnackBar(context, message, isError: false);
+          } else if (state.successMessage.toLowerCase().contains("removed successfully")) {
+            message = "Audio is removed from playlist successfully!";
+            app_snackbar.showSnackBar(context, message, isError: false);
+          } else if (state.successMessage.toLowerCase().contains("deleted successfully")) {
+            message = "Playlist is deleted successfully!";
+            app_snackbar.showSnackBar(context, message, isError: false);
           }
-          app_snackbar.showSnackBar(context, message, isError: false);
         } else if (state is PlaylistDeletionSuccess) {
           app_snackbar.showSnackBar(context, state.successMessage, isError: false);
         } else if (state is PlaylistFailure) {

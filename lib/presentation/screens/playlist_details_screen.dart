@@ -470,6 +470,7 @@ class _PlaylistDetailsScreenState extends State<PlaylistDetailsScreen> {
                         } else if (playlistState is PlaylistOperationSuccess && playlistState.successMessage.isNotEmpty) {
                           if (playlistState.successMessage.toLowerCase().contains("removed") || playlistState.successMessage.toLowerCase().contains("deleted")) {
                             app_snackbar.showSnackBar(context, playlistState.successMessage, isError: false);
+                            context.read<PlaylistBloc>().add(LoadPlaylistDetails(widget.playlistId));
                           }
                         }
                       },
@@ -497,18 +498,18 @@ class _PlaylistDetailsScreenState extends State<PlaylistDetailsScreen> {
                                           padding: const EdgeInsets.all(20.0),
                                           margin: const EdgeInsets.all(20.0),
                                           decoration: BoxDecoration(
-                                            color: Theme.of(context).cardColor.withOpacity(0.85),
+                                            color: ColorName.darkColor.withOpacity(0.75),
                                             borderRadius: BorderRadius.circular(12),
                                           ),
                                           child: Column(
                                             mainAxisAlignment: MainAxisAlignment.center,
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
-                                              Icon(Icons.music_off_outlined, size: 70, color: Theme.of(context).hintColor),
+                                              Icon(Icons.music_off_outlined, size: 70, color: ColorName.primaryColor),
                                               const SizedBox(height: 20),
-                                              Text('This playlist is empty.', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold), textAlign: TextAlign.center),
+                                              Text('This playlist is empty.', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold, color: Colors.white.withOpacity(0.9)), textAlign: TextAlign.center),
                                               const SizedBox(height: 12),
-                                              Text('Pull down to refresh.', style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
+                                              Text('Pull down to refresh.', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.white.withOpacity(0.7)), textAlign: TextAlign.center),
                                             ],
                                           ),
                                         ),

@@ -1,10 +1,10 @@
-// lib/bloc/playlist/playlist_bloc.dart
 import 'dart:async';
 import 'dart:developer';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yerase/repositories/playlist_repository.dart';
 import 'package:yerase/data/playlist_model.dart';
+import 'package:yerase/utils/string_utils.dart';
 
 part 'playlist_event.dart';
 part 'playlist_state.dart';
@@ -31,17 +31,14 @@ class PlaylistBloc extends Bloc<PlaylistEvent, PlaylistState> {
       LoadUserPlaylists event,
       Emitter<PlaylistState> emit,
       ) async {
-    // Determine if a full-screen loading indicator is appropriate
     final bool showFullScreenLoading = event.isInitialLoad || (state is! UserPlaylistsLoaded);
 
     if (showFullScreenLoading) {
       emit(const PlaylistLoading(loadingMessage: 'Loading playlists...'));
     }
-    // If it's a refresh of an existing list, you might emit a modified UserPlaylistsLoaded state
-    // with an `isLoading` flag, but for simplicity, a full load is handled here.
 
     final failureOrPlaylists = await _playlistRepository.getUserPlaylists(
-      page: 1, // As per requirement, page is always 1
+      page: 1,
       pageSize: initialPageSize,
     );
 
@@ -66,12 +63,8 @@ class PlaylistBloc extends Bloc<PlaylistEvent, PlaylistState> {
       final newPageSize = currentState.currentPageSize + pageSizeIncrement;
       log('[PlaylistBloc] Loading more playlists. Current page_size: ${currentState.currentPageSize}, Requesting new page_size: $newPageSize');
 
-      // Optionally, emit a state indicating loading more data without clearing existing items
-      // For example: emit(currentState.copyWith(isLoadingMore: true));
-      // This would require adding `isLoadingMore` to the UserPlaylistsLoaded state.
-
       final failureOrNewPlaylists = await _playlistRepository.getUserPlaylists(
-        page: 1, // Page is always 1
+        page: 1,
         pageSize: newPageSize,
       );
 
@@ -81,10 +74,8 @@ class PlaylistBloc extends Bloc<PlaylistEvent, PlaylistState> {
               emit(PlaylistFailure('${failure.reason} (Could not load more playlists)'));
         },
             (newPlaylists) {
-          // Since the API returns all items up to the new page_size,
-          // newPlaylists is the complete, updated list.
           emit(UserPlaylistsLoaded(
-            playlists: newPlaylists, // Replace current list with the newly fetched complete list
+            playlists: newPlaylists,
             hasReachedMax: newPlaylists.length < newPageSize,
             currentPageSize: newPageSize,
             isLoadingMore: false,
@@ -93,7 +84,6 @@ class PlaylistBloc extends Bloc<PlaylistEvent, PlaylistState> {
       );
     } else if (currentState is UserPlaylistsLoaded && currentState.hasReachedMax) {
       log('[PlaylistBloc] Already reached maximum playlists.');
-      // No need to do anything, or you could emit a specific "no more items" state if desired.
     }
   }
 
@@ -122,8 +112,8 @@ class PlaylistBloc extends Bloc<PlaylistEvent, PlaylistState> {
     failureOrPlaylist.fold(
           (failure) => emit(PlaylistFailure(failure.reason)),
           (playlist) {
-        emit(PlaylistOperationSuccess(playlist, successMessage: 'Playlist "${playlist.name}" created successfully!'));
-        add(const LoadUserPlaylists(isInitialLoad: true)); // Refresh the entire list
+        emit(PlaylistOperationSuccess(playlist, successMessage: 'Playlist "${capitalizeWords(playlist.name)}" created successfully!'));
+        add(const LoadUserPlaylists(isInitialLoad: true));
       },
     );
   }
@@ -134,23 +124,22 @@ class PlaylistBloc extends Bloc<PlaylistEvent, PlaylistState> {
       ) async {
     emit(const PlaylistLoading(loadingMessage: 'Adding audio...'));
 
-    // Construct the complete list of audio IDs to send to the repository
     final List<String> updatedAudioIds = List<String>.from(event.currentAudioIdsInPlaylist);
     if (!updatedAudioIds.contains(event.audioIdToAdd)) {
       updatedAudioIds.add(event.audioIdToAdd);
-    } // else: audio already in the list, API might handle this gracefully or repository might
+    }
 
     final failureOrPlaylist = await _playlistRepository.addAudioToPlaylist(
       playlistId: event.playlistId,
       currentPlaylistName: event.currentPlaylistName,
-      updatedAudioIds: updatedAudioIds, // Send the full, updated list
+      updatedAudioIds: updatedAudioIds,
     );
 
     failureOrPlaylist.fold(
           (failure) => emit(PlaylistFailure(failure.reason)),
           (playlist) {
-        emit(PlaylistOperationSuccess(playlist, successMessage: 'Audio added to "${playlist.name}".'));
-        add(const LoadUserPlaylists(isInitialLoad: true)); // Refresh the entire list
+        emit(PlaylistOperationSuccess(playlist, successMessage: 'Audio added to "${capitalizeWords(playlist.name)}".'));
+        add(const LoadUserPlaylists(isInitialLoad: true));
       },
     );
   }
@@ -168,14 +157,13 @@ class PlaylistBloc extends Bloc<PlaylistEvent, PlaylistState> {
     failureOrPlaylist.fold(
           (failure) {
         emit(PlaylistFailure(failure.reason));
-        // If the repository indicates a refresh is needed (e.g., due to a 204 response without content)
         if (failure.reason.toLowerCase().contains("refresh")) {
           add(const LoadUserPlaylists(isInitialLoad: true));
         }
       },
           (playlist) {
-        emit(PlaylistOperationSuccess(playlist, successMessage: 'Audio removed from "${playlist.name}".'));
-        add(const LoadUserPlaylists(isInitialLoad: true)); // Refresh the entire list
+        emit(PlaylistOperationSuccess(playlist, successMessage: 'Audio removed from "${capitalizeWords(playlist.name)}".'));
+        add(const LoadUserPlaylists(isInitialLoad: true));
       },
     );
   }
@@ -189,12 +177,12 @@ class PlaylistBloc extends Bloc<PlaylistEvent, PlaylistState> {
 
     failureOrSuccess.fold(
           (failure) => emit(PlaylistFailure(failure.reason)),
-          (_) { // Success is Unit
+          (_) {
         emit(PlaylistDeletionSuccess(
           playlistId: event.playlistId,
           successMessage: 'Playlist deleted successfully.',
         ));
-        add(const LoadUserPlaylists(isInitialLoad: true)); // Refresh the entire list
+        add(const LoadUserPlaylists(isInitialLoad: true));
       },
     );
   }
