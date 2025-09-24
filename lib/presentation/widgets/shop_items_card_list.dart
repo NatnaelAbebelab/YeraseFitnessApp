@@ -1,19 +1,16 @@
 import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:yerase/presentation/widgets/shop_item_card.dart'; // Your ShopItemCard widget
-
-import '../../bloc/shop/items/item_bloc.dart'; // Adjust import paths
-import '../../bloc/shop/items/item_event.dart'; // Adjust import paths
-import '../../bloc/shop/items/item_state.dart'; // Adjust import paths// '
+import 'package:yerase/presentation/widgets/shop_item_card.dart';
+import '../../bloc/shop/items/item_bloc.dart';
+import '../../bloc/shop/items/item_event.dart';
+import '../../bloc/shop/items/item_state.dart';
 
 class ShopItemListHorizontalScroll extends StatelessWidget {
   const ShopItemListHorizontalScroll({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // Trigger loading shop items only if state is initial
     final state = context.watch<ShopItemBloc>().state;
     if (state is ShopItemInitial) {
       context.read<ShopItemBloc>().add(LoadShopItems());
@@ -24,7 +21,6 @@ class ShopItemListHorizontalScroll extends StatelessWidget {
       child: BlocConsumer<ShopItemBloc, ShopItemState>(
         listener: (context, state) {
           if (state is ShopItemError) {
-            // You can show a Snackbar or dialog here
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(state.message)),
             );

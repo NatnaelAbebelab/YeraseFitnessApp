@@ -61,3 +61,11 @@ class Category {
     );
   }
 }
+
+class TimedTextSegment {
+  final String text;
+  final Duration startTime;
+  final Duration endTime;
+
+  TimedTextSegment({required this.text, required this.startTime, required this.endTime});
+}

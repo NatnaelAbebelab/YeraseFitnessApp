@@ -13,6 +13,7 @@ import 'bloc/shop/items/item_bloc.dart';
 import 'bloc/meal-plans/meal_plans_bloc.dart';
 import 'bloc/meal-plans/meal_plan_detail_bloc.dart';
 import 'bloc/audiobooks/audiobook_bloc.dart';
+import 'bloc/audiobooks/playlist_bloc.dart';
 import 'bloc/todo/todo_bloc.dart';
 import 'bloc/package-plan/package_plan_bloc.dart';
 import 'bloc/package_subscription_bloc/package_subscription_bloc.dart';
@@ -52,6 +53,7 @@ class MainApp extends StatelessWidget {
           BlocProvider(create: (context) => serviceLocator<MealPlanBloc>()),
           BlocProvider(create: (context) => serviceLocator<MealPlanDetailBloc>()),
           BlocProvider(create: (context) => serviceLocator<AudioBookBloc>()),
+          BlocProvider(create: (context) => serviceLocator<PlaylistBloc>()),
           BlocProvider(create: (context) => serviceLocator<TodoBloc>()),
           BlocProvider(create: (context) => serviceLocator<PackagePlanBloc>()),
           BlocProvider(create: (context) => serviceLocator<PackageSubscriptionBloc>()),

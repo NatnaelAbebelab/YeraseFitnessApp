@@ -1,14 +1,13 @@
 import 'dart:core';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_builder/responsive_builder.dart';
-import 'package:yerase/bloc/meal-plans/meal_plans_bloc.dart';  // Adjust import to your bloc
+import 'package:yerase/bloc/meal-plans/meal_plans_bloc.dart';
+import 'package:yerase/core/constants/url_constants.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:yerase/utils/string_utils.dart';
-import 'package:yerase/gen/colors.gen.dart'; // Your color definitions
-
+import 'package:yerase/gen/colors.gen.dart';
 import '../../bloc/meal-plans/meal_plans_state.dart';
 
 class RecipesWidget extends StatelessWidget {
@@ -61,8 +60,7 @@ class RecipesWidget extends StatelessWidget {
                       final mealPlan = mealPlans[index];
                       return _buildMealPlanCard(
                         context: context,
-                        imageUrl:
-                        'https://dev.yerasefitness.com/media/meal/plan/${mealPlan.thumbnail}',
+                        imageUrl: getMealPlanThumbnailUrl + mealPlan.thumbnail,
                         text: mealPlan.name,
                         recipeCount: mealPlan.recipeCount,
                         overview: mealPlan.overview,
@@ -104,11 +102,10 @@ class RecipesWidget extends StatelessWidget {
         elevation: 5,
         clipBehavior: Clip.antiAlias,
         child: Container(
-          color: Colors.white, // consistent background
+          color: Colors.white,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Image section
               Stack(
                 children: [
                   SizedBox(
@@ -133,31 +130,30 @@ class RecipesWidget extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                       decoration: BoxDecoration(
-                        color: ColorName.primaryColor.withOpacity(0.75),
+                        color: ColorName.primaryColor,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        course.toUpperCase(),
+                        capitalizeWords(course),
                         style: const TextStyle(
-                          color: Colors.black,
-                          fontWeight: FontWeight.w400,
-                          fontSize: 11,
-                          letterSpacing: 1.1,
+                          color: ColorName.darkColor,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w500,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ),
                 ],
               ),
 
-              // Main text content
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Title
                       Text(
                         capitalizeWords(text),
                         style: const TextStyle(
@@ -169,7 +165,6 @@ class RecipesWidget extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 3),
-                      // Overview
                       Text(
                         overview.capitalizeFirstLetter(),
                         style: const TextStyle(
@@ -180,8 +175,7 @@ class RecipesWidget extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const Spacer(), // Pushes the recipe row to the bottom
-                      // Recipe count
+                      const Spacer(),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [

@@ -219,7 +219,7 @@ class _HomeTabState extends State<HomeTab> {
                     ),
                     text: 'Audiobooks',
                     onPressed: () {
-                      //
+                      context.pushNamed(RouteName.audioBooks);
                     },
                   ),
                   _buildFilterButton(

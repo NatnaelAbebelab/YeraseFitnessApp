@@ -21,11 +21,15 @@ import 'package:yerase/presentation/screens/splash_screen.dart';
 import 'package:yerase/presentation/screens/todo_screen.dart';
 import 'package:yerase/presentation/screens/weight_selector_screen.dart';
 import '../presentation/screens/all_packages_screen.dart';
+import '../presentation/screens/audio_player_screen.dart';
+import '../presentation/screens/audiobook_library_screen.dart';
 import '../presentation/screens/change_password_screen.dart';
 import '../presentation/screens/checkout_screen.dart';
 import '../presentation/screens/course_list_screen.dart';
 import '../presentation/screens/edit_profile_screen.dart';
 import '../presentation/screens/forgot_password_screen.dart';
+import '../presentation/screens/my_playlists_screen.dart';
+import '../presentation/screens/playlist_details_screen.dart';
 import '../presentation/screens/profile_screen.dart';
 import '../presentation/screens/subscription_detail_screen.dart';
 import '../presentation/screens/transaction_history_screen.dart';
@@ -48,10 +52,14 @@ class RouteName {
   static const String recipe = 'recipe_screen';
   static const String mealPlan = 'meal_plan_screen';
   static const String mealPlanDetail = 'meal_plan_detail_screen';
+  static const String audioBooks = 'audiobook_library_screen';
+  static const String audioPlayer = 'audio_player_screen';
   static const String playlist = 'playlist_screen';
+  static const String playlists = 'my_playlists_screen';
   static const String playlistDetail = 'playlist_detail_screen';
   static const String playlistPlayer = 'playlist_player_screen';
   static const String myPlaylist = 'my_playlist_screen';
+  static const String playlistDetails = 'playlist_details_screen';
   static const String todo = 'todo_screen';
   static const String myProgress = 'my_progress_screen';
   static const String profile = 'profile';
@@ -322,6 +330,50 @@ final goRouter = GoRouter(
           //   path: 'subscription',
           //   builder: (context, state) => const SubscriptionDetailScreen(),
           // ),
+          // GoRoute(
+          //   name: RouteName.transactionHistory,
+          //   path: 'transactions',
+          //   builder: (context, state) => const TransactionHistoryScreen(),
+          // ),
+          // // GoRoute(
+          // //   name: RouteName.aboutUs, // If you make the 'About Us' a separate screen
+          // //   path: 'about-us',
+          // //   builder: (context, state) => const AboutUsScreen(), // Create this screen
+          // // ),
+        ]
+    ),
+    GoRoute(
+        name: RouteName.audioBooks,
+        path: '/audiobooks',
+        builder: (context, state) => const AudiobookLibraryScreen(),
+        routes: [
+          GoRoute(
+            path: 'player', // No path parameter for courseId here
+            name: RouteName.audioPlayer,
+            builder: (context, state) => const AudioPlayerScreen(),
+          ),
+          GoRoute(
+            name: RouteName.playlists,
+            path: '/playlists',
+            builder: (context, state) => const MyPlaylistsScreen(),
+          ),
+          GoRoute(
+            name: RouteName.playlistDetails,
+            path: 'playlistDetails/:playlistId', // Full path will be /audiobooks/details/:playlistId
+            builder: (context, GoRouterState state) {
+              final String playlistId = state.pathParameters['playlistId']!;
+              final String? initialPlaylistName;
+              if (state.extra is Map<String, dynamic>) {
+                initialPlaylistName = (state.extra as Map<String, dynamic>)['initialPlaylistName'] as String?;
+              } else {
+                initialPlaylistName = null;
+              }
+              return PlaylistDetailsScreen(
+                playlistId: playlistId,
+                initialPlaylistName: initialPlaylistName,
+              );
+            },
+          ),
           // GoRoute(
           //   name: RouteName.transactionHistory,
           //   path: 'transactions',

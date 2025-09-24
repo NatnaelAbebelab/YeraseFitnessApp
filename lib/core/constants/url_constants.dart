@@ -29,6 +29,16 @@ const getRecipeThumbnailUrl = '$domain/media/meal/recipe-thumbnail/';
 
 const getAllAudioBook = '$baseUrl/users/audiobook/get-audio-books/';
 const getAudiobook = '$baseUrl/users/audiobook/get-audio-book/'; //.replace(queryParameters: {'id': id});
+const getAudiobookThumbnailUrl = '$domain/media/audiobook/thumbnail/';
+const getAudiobookSlicedAudio = '$domain/media/audiobook/audiobook-sliced-audio/';
+const getAudiobookFullAudio = '$domain/media/audiobook/audiobook-audio/';
+
+const createPlaylists = '$baseUrl/users/audiobook/add-update-playlist/';
+const addAudiosToPlaylist = '$baseUrl/users/audiobook/add-audio-playlist/';
+const removeAudiosFromPlaylist = '$baseUrl/users/audiobook/remove-audio-playlist/'; //.replace(queryParameters: {'id': id, 'audio': audio});
+const getAllPlaylists = '$baseUrl/users/audiobook/get-user-playlists/';
+const getPlaylist = '$baseUrl/users/audiobook/get-user-playlist/'; //.replace(queryParameters: {'id': id});
+const deletePlaylists = '$baseUrl/users/audiobook/delete-playlist/'; //.replace(queryParameters: {'id': id});
 
 const getPackagePlans = '$baseUrl/users/package/get-package-plans/';
 const getPackagePlan = '$baseUrl/users/package/get-package-plan/'; //.replace(queryParameters: {'id': id});

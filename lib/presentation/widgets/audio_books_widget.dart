@@ -8,8 +8,8 @@ class AudioBookCardWidget extends StatelessWidget {
   final String category;
   final String overview;
   final String slicedAudioUrl;
-  final bool isPlaying; // True if this audio is actively playing AND not buffering
-  final bool isBuffering; // True if this audio is currently buffering
+  final bool isPlaying;
+  final bool isBuffering;
   final VoidCallback onPlayPauseTapped;
 
   const AudioBookCardWidget({
@@ -48,7 +48,6 @@ class AudioBookCardWidget extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Row(
         children: [
-          // Thumbnail + centered play/pause button
           SizedBox(
             width: 100,
             height: cardHeight,
@@ -97,7 +96,6 @@ class AudioBookCardWidget extends StatelessWidget {
                     ),
                   ),
                 ),
-                // Play/Pause/Loading Button Overlay
                 GestureDetector(
                   onTap: isBuffering ? null : onPlayPauseTapped,
                   child: CircleAvatar(
@@ -123,7 +121,6 @@ class AudioBookCardWidget extends StatelessWidget {
             ),
           ),
 
-          // Title, category tag, and overview text
           Expanded(
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 8.0),
@@ -135,22 +132,22 @@ class AudioBookCardWidget extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: primaryColor.withOpacity(0.55),
+                      color: ColorName.primaryColor,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
-                      capitalizeWords(category), // From string_utils.dart
+                      capitalizeWords(category),
                       style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w400,
+                        color: ColorName.darkColor,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w500,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   Text(
-                    capitalizeWords(title), // From string_utils.dart
+                    capitalizeWords(title),
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
@@ -160,7 +157,7 @@ class AudioBookCardWidget extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
-                    overview.capitalizeFirstLetter(), // From string_utils.dart
+                    overview.capitalizeFirstLetter(),
                     style: TextStyle(
                       fontSize: 11,
                       color: Colors.grey[700],

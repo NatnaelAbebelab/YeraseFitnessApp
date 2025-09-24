@@ -419,7 +419,6 @@ class _MealPlanDetailScreenState extends State<MealPlanDetailScreen> {
     );
   }
 
-
   Widget _buildMainUI(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double headerImageHeight = screenWidth * 0.55;

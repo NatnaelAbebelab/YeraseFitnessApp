@@ -5,7 +5,8 @@ import '../../gen/assets.gen.dart';
 
 class BackgroundImageWidget extends StatelessWidget {
   final double? height;
-  const BackgroundImageWidget({super.key, this.height});
+  final double? opacity;
+  const BackgroundImageWidget({super.key, this.height, this.opacity});
 
   @override
   Widget build(BuildContext context) {

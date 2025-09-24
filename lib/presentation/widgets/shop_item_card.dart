@@ -1,7 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:yerase/gen/colors.gen.dart'; // Your color definitions
-import 'package:yerase/presentation/widgets/text_widget.dart'; // Your custom TextWidget
+import 'package:yerase/gen/colors.gen.dart';
+import 'package:yerase/presentation/widgets/text_widget.dart';
 import 'package:yerase/utils/string_utils.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -50,7 +50,6 @@ class ShopItemCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Image with category tag overlay
             Stack(
               children: [
                 CachedNetworkImage(
@@ -81,15 +80,15 @@ class ShopItemCard extends StatelessWidget {
                     padding:
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: ColorName.primaryColor.withOpacity(0.75),
+                      color: ColorName.primaryColor,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       capitalizeWords(category),
                       style: const TextStyle(
-                        color: Colors.black,
+                        color: ColorName.darkColor,
                         fontSize: 10,
-                        fontWeight: FontWeight.w400,
+                        fontWeight: FontWeight.w500,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -99,7 +98,7 @@ class ShopItemCard extends StatelessWidget {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(10, 10, 10, 0), // No bottom padding
+              padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -124,23 +123,18 @@ class ShopItemCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      // Price widget
                       TextWidget(
                         text: '\Br.$price',
                         fontSize: 14,
                         weight: FontWeight.w700,
                         color: ColorName.primaryColor,
                       ),
-
-                      // Vertical divider (with horizontal margin for spacing)
                       Container(
                         width: 1,
                         height: 16,
                         color: Colors.grey[400],
                         margin: const EdgeInsets.symmetric(horizontal: 8),
                       ),
-
-                      // Quantity widget
                       TextWidget(
                         text: 'Sold: $totalPurchasedCount',
                         fontSize: 11,

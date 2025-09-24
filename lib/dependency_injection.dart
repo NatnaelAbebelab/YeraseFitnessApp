@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:http_interceptor/http_interceptor.dart';
 import 'package:yerase/bloc/audiobooks/audiobook_bloc.dart';
+import 'package:yerase/bloc/audiobooks/playlist_bloc.dart';
 import 'package:yerase/bloc/auth/auth_bloc.dart';
 import 'package:yerase/bloc/category/category_bloc.dart';
 import 'package:yerase/bloc/course/course_bloc.dart';
@@ -29,6 +30,7 @@ import 'repositories/audiobook_repository.dart';
 import 'repositories/subscription_repository.dart';
 import 'repositories/profile_repository.dart';
 import 'repositories/subscription_transaction_repository.dart';
+import 'repositories/playlist_repository.dart';
 
 final serviceLocator = GetIt.instance;
 
@@ -83,6 +85,10 @@ void registerDependencies() {
 
   serviceLocator.registerLazySingleton<TransactionRepository>(
       () => TransactionRepository(client: serviceLocator()),
+  );
+
+  serviceLocator.registerLazySingleton<PlaylistRepository>(
+        () => PlaylistRepository(client: serviceLocator()),
   );
 
   // Blocs registration
@@ -149,6 +155,10 @@ void registerDependencies() {
 
   serviceLocator.registerFactory<TransactionBloc>(
       () => TransactionBloc(transactionRepository: serviceLocator<TransactionRepository>(), userProfileRepository: serviceLocator<UserProfileRepository>())
+  );
+
+  serviceLocator.registerFactory<PlaylistBloc>(
+          () => PlaylistBloc(playlistRepository: serviceLocator<PlaylistRepository>())
   );
 }
 

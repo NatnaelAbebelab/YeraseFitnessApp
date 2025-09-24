@@ -32,6 +32,8 @@ dependencies:
   just_audio: ^0.9.33
   mime: ^1.0.5
   vimeo_player_flutter: ^0.1.0
+  json_serializable: ^6.7.1
+  json_annotation: ^4.8.1
 dev_dependencies:
   flutter_test:
     sdk: flutter

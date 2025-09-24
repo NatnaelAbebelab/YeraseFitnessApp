@@ -223,6 +223,7 @@ Future<void> showReusableConfirmationBottomSheet({
   Color? descriptionColor,
   required List<BottomSheetAction> actions,
   Color backgroundColor = ColorName.darkColor,
+  Widget? descriptionWidget,
 }) {
   return showModalBottomSheet<void>(
     context: context,
