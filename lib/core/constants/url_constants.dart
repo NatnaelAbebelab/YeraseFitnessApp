@@ -29,6 +29,7 @@ const addToCart = '$baseUrl/users/shop/add-to-cart/';
 const addToWishlist = '$baseUrl/users/shop/add-to-wishlist/'; //.replace(queryParameters: {'id': id});
 const removeFromWishlist = '$baseUrl/users/shop/delete-wishlist-item/'; //.replace(queryParameters: {'id': id});
 const submitReviewUrl = '$baseUrl/users/shop/add-item-review/';
+const getWishlists = '$baseUrl/users/shop/get-wishlist-items/';
 
 const getAllMealPlan = '$baseUrl/users/meal-plans/get-meal-plans/';
 const getMealPlan = '$baseUrl/users/meal-plans/get-meal-plan/'; //.replace(queryParameters: {'id': id});

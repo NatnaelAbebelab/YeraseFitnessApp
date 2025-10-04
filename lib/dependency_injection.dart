@@ -8,6 +8,7 @@ import 'package:yerase/bloc/course/course_bloc.dart';
 import 'package:yerase/bloc/meal-plans/meal_plans_bloc.dart';
 import 'package:yerase/bloc/package-plan/package_plan_bloc.dart';
 import 'package:yerase/bloc/shop/items/item_bloc.dart';
+import 'package:yerase/bloc/shop/wishlist/wishlist_bloc.dart';
 import 'package:yerase/bloc/subscription-transaction/transaction_bloc.dart';
 import 'package:yerase/bloc/todo/todo_bloc.dart';
 import 'package:yerase/bloc/package_subscription_bloc/package_subscription_bloc.dart';
@@ -122,6 +123,10 @@ void registerDependencies() {
 
   serviceLocator.registerFactory<ShopItemDetailBloc>(
         () => ShopItemDetailBloc(shopRepository: serviceLocator<ShopRepository>()),
+  );
+
+  serviceLocator.registerFactory<WishlistBloc>(
+        () => WishlistBloc(shopRepository: serviceLocator<ShopRepository>()),
   );
 
   serviceLocator.registerFactory<MealPlanBloc>(

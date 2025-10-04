@@ -7,6 +7,7 @@ import 'package:yerase/core/constants/url_constants.dart';
 import '../data/shop_item_detail_model.dart';
 import '../data/shop_item_model.dart';
 import '../data/shop_item_category_model.dart';
+import '../data/wishlist_item_model.dart';
 
 class ShopRepository {
   final InterceptedClient client;
@@ -411,6 +412,65 @@ class ShopRepository {
     } catch (e, stackTrace) {
       log('Exception in submitReview: $e', error: e, stackTrace: stackTrace, name: "ShopRepository.submitReview");
       return Left(Failure('An unexpected error occurred: ${e.toString()}'));
+    }
+  }
+
+  Future<Either<Failure, List<WishlistItem>>> getWishlistItems() async {
+    // This uses the 'getWishlists' constant from your url_constants.dart file
+    final uri = Uri.parse(getWishlists);
+    log("Fetching wishlist items from: $uri", name: "ShopRepository.getWishlistItems");
+
+    try {
+      final response = await client.get(uri);
+      log("Wishlist API Status: ${response.statusCode}", name: "ShopRepository.getWishlistItems");
+
+      if (response.statusCode == 200) {
+        final decodedJson = jsonDecode(response.body) as Map<String, dynamic>;
+
+        if (decodedJson['result'] == 'success') {
+          final content = decodedJson['content'] as Map<String, dynamic>?;
+
+          // Check if content and items list exist
+          if (content != null && content['items'] is List) {
+            final itemsList = content['items'] as List;
+
+            // Use a try-catch block for robust parsing
+            try {
+              final List<WishlistItem> wishlistItems = itemsList
+                  .map((itemJson) => WishlistItem.fromJson(itemJson as Map<String, dynamic>))
+                  .toList();
+              log("Successfully parsed ${wishlistItems.length} wishlist items.", name: "ShopRepository.getWishlistItems");
+              return Right(wishlistItems);
+            } catch (e, s) {
+              log('Failed to parse wishlist items.', error: e, stackTrace: s, name: 'ShopRepository.getWishlistItems');
+              return Left(Failure('Error parsing wishlist data.'));
+            }
+          } else {
+            // Handle cases where 'items' key is missing or not a list (e.g., empty wishlist)
+            log("Wishlist is empty (no valid 'items' array in content).", name: "ShopRepository.getWishlistItems");
+            return Right([]); // Return an empty list for an empty wishlist
+          }
+        } else {
+          // The API call was successful, but the business logic failed
+          final message = decodedJson['message'] as String? ?? 'API indicated failure for wishlist.';
+          return Left(Failure(message));
+        }
+      } else {
+        // Handle non-200 HTTP status codes
+        String errorMessage = 'Failed to load wishlist: status code ${response.statusCode}';
+        try {
+          final errorData = jsonDecode(response.body) as Map<String, dynamic>;
+          if (errorData.containsKey('message')) {
+            errorMessage = errorData['message'] as String;
+          }
+        } catch (_) {
+          // Could not parse the error body, use the default message
+        }
+        return Left(Failure(errorMessage));
+      }
+    } catch (e, stackTrace) {
+      log('Exception in getWishlistItems: $e', error: e, stackTrace: stackTrace, name: "ShopRepository.getWishlistItems");
+      return Left(Failure('Failed to process wishlist request: $e'));
     }
   }
 }

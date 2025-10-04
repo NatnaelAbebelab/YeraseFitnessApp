@@ -22,6 +22,7 @@ import 'package:yerase/presentation/screens/shopping_cart_screen.dart';
 import 'package:yerase/presentation/screens/splash_screen.dart';
 import 'package:yerase/presentation/screens/todo_screen.dart';
 import 'package:yerase/presentation/screens/weight_selector_screen.dart';
+import 'package:yerase/presentation/screens/wishlist_screen.dart';
 import '../bloc/shop/items/item_detail_bloc.dart';
 import '../dependency_injection.dart';
 import '../presentation/screens/all_packages_screen.dart';
@@ -79,6 +80,7 @@ class RouteName {
   static const String mealplans = 'mealplans';
   static const String items = 'shop_items_list_screen';
   static const String itemsDetail = 'shop_item_detail_screen';
+  static const String wishlistScreen = 'wishlist_screen';
 }
 
 final goRouter = GoRouter(
@@ -414,6 +416,11 @@ final goRouter = GoRouter(
               child: ShopItemDetailScreen(itemId: itemId),
             );
           },
+        ),
+        GoRoute(
+          path: 'wishlist',
+          name: RouteName.wishlistScreen,
+          builder: (context, state) => const WishlistScreen(),
         ),
       ],
     )
