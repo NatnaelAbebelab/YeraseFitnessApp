@@ -1,4 +1,6 @@
-class ShopItemCategoryModel {
+import 'package:equatable/equatable.dart';
+
+class ShopItemCategoryModel extends Equatable {
   final String id;
   final String measurementName;
   final String name;
@@ -8,7 +10,7 @@ class ShopItemCategoryModel {
   final String icon;
   final int itemCount;
 
-  ShopItemCategoryModel({
+  const ShopItemCategoryModel({
     required this.id,
     required this.measurementName,
     required this.name,
@@ -28,9 +30,7 @@ class ShopItemCategoryModel {
       color: json['color'] as String? ?? '',
       measurement: json['measurement'] as String? ?? '',
       icon: json['icon'] as String? ?? '',
-      itemCount: json['item_count'] is int
-          ? json['item_count'] as int
-          : int.tryParse(json['item_count'].toString()) ?? 0,
+      itemCount: _parseInt(json['item_count']) ?? 0,
     );
   }
 
@@ -46,4 +46,23 @@ class ShopItemCategoryModel {
       'item_count': itemCount,
     };
   }
+
+  static int? _parseInt(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is String) return int.tryParse(value);
+    return int.tryParse(value.toString());
+  }
+
+  @override
+  List<Object?> get props => [
+    id,
+    measurementName,
+    name,
+    description,
+    color,
+    measurement,
+    icon,
+    itemCount,
+  ];
 }

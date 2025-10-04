@@ -91,7 +91,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                   ),
                 ),
               ),
-              if (!canInteractWithPlaylists) ...[
+              if (canInteractWithPlaylists) ...[
                 ListTile(
                   leading: const Icon(Icons.playlist_add_rounded, color: ColorName.primaryColor),
                   title: const Text('Add to Playlist', style: TextStyle(color: Colors.white)),

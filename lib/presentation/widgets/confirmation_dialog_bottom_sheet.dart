@@ -116,6 +116,10 @@ class ReusableConfirmationBottomSheet extends StatelessWidget {
                 height: 1.5,
               ),
             ),
+            SizedBox(height: descriptionWidget != null ? 16 : 28),
+          ],
+          if (descriptionWidget != null) ...[
+            descriptionWidget!,
             const SizedBox(height: 28),
           ],
           if (description == null || description!.isEmpty)
@@ -241,6 +245,7 @@ Future<void> showReusableConfirmationBottomSheet({
         descriptionColor: descriptionColor,
         actions: actions,
         backgroundColor: backgroundColor,
+        descriptionWidget: descriptionWidget,
       );
     },
   );

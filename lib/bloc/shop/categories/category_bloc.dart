@@ -1,12 +1,17 @@
+import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../repositories/shop_repository.dart'; // your ShopRepository
+import '../../../core/exceptions/failure.dart';
+import '../../../data/shop_item_category_model.dart';
+import '../../../repositories/ecommerce_repository.dart';
 import 'categories_event.dart';
 import 'category_state.dart';
 
 class ShopCategoryBloc extends Bloc<ShopCategoryEvent, ShopCategoryState> {
-  final ShopRepository shopRepository;
+  final ShopRepository _shopRepository;
 
-  ShopCategoryBloc({required this.shopRepository}) : super(ShopCategoryInitial()) {
+  ShopCategoryBloc({required ShopRepository shopRepository})
+      : _shopRepository = shopRepository,
+        super(ShopCategoryInitial()) {
     on<LoadShopCategories>(_onLoadShopCategories);
   }
 
@@ -15,9 +20,10 @@ class ShopCategoryBloc extends Bloc<ShopCategoryEvent, ShopCategoryState> {
       Emitter<ShopCategoryState> emit,
       ) async {
     emit(ShopCategoryLoading());
-    final result = await shopRepository.getShopCategories();
+    final Either<Failure, List<ShopItemCategoryModel>> failureOrCategories =
+    await _shopRepository.getShopCategories();
 
-    result.fold(
+    failureOrCategories.fold(
           (failure) => emit(ShopCategoryError(failure.reason)),
           (categories) => emit(ShopCategoryLoaded(categories)),
     );

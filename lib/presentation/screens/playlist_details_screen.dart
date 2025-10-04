@@ -449,6 +449,13 @@ class _PlaylistDetailsScreenState extends State<PlaylistDetailsScreen> {
             color: Colors.white,
             fontSize: 20,
             weight: FontWeight.bold),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back to Library',
+          onPressed: () {
+            context.goNamed(RouteName.audioBooks);
+          },
+        ),
         backgroundColor: ColorName.darkColor.withOpacity(0.85),
         elevation: 2,
         iconTheme: const IconThemeData(color: Colors.white),

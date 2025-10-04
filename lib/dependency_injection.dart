@@ -22,9 +22,11 @@ import 'package:yerase/repositories/todo_repository.dart';
 import 'package:yerase/repositories/package_repository.dart';
 import 'bloc/course/course_detail_bloc.dart';
 import 'bloc/meal-plans/meal_plan_detail_bloc.dart';
+import 'bloc/shop/categories/category_bloc.dart';
+import 'bloc/shop/items/item_detail_bloc.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/course_repository.dart';
-import 'repositories/shop_repository.dart';
+import 'repositories/ecommerce_repository.dart';
 import 'repositories/meal_plan_repository.dart';
 import 'repositories/audiobook_repository.dart';
 import 'repositories/subscription_repository.dart';
@@ -110,8 +112,16 @@ void registerDependencies() {
         () => CategoryBloc(courseRepository: serviceLocator<CourseRepository>()),
   );
 
+  serviceLocator.registerFactory<ShopCategoryBloc>(
+        () => ShopCategoryBloc(shopRepository: serviceLocator<ShopRepository>()),
+  );
+
   serviceLocator.registerFactory<ShopItemBloc>(
         () => ShopItemBloc(shopRepository: serviceLocator<ShopRepository>()),
+  );
+
+  serviceLocator.registerFactory<ShopItemDetailBloc>(
+        () => ShopItemDetailBloc(shopRepository: serviceLocator<ShopRepository>()),
   );
 
   serviceLocator.registerFactory<MealPlanBloc>(

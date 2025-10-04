@@ -280,6 +280,12 @@ class _AudiobookLibraryViewState extends State<_AudiobookLibraryView> {
         title: const TextWidget(text: 'Audiobook Library', color: Colors.white, fontSize: 20, weight: FontWeight.bold),
         backgroundColor: ColorName.darkColor.withOpacity(0.85),
         elevation: 2,
+        leading: GoRouter.of(context).canPop()
+            ? IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.goNamed(RouteName.home),
+        )
+            : null,
       ),
       backgroundColor: Colors.transparent,
       body: MultiBlocListener(

@@ -230,6 +230,7 @@ class _HomeTabState extends State<HomeTab> {
                     ),
                     text: 'E-commerce',
                     onPressed: () {
+                      context.pushNamed(RouteName.items);
                     },
                   )
                 ],
@@ -266,7 +267,7 @@ class _HomeTabState extends State<HomeTab> {
                 ),
               ],
             ),
-            const SizedBox(height: 50),
+            const SizedBox(height: 15),
             const ShopItemListHorizontalScroll(),
             const PackagesList(),
             const RecipesWidget(),

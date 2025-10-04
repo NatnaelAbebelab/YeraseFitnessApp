@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yerase/data/user_model.dart';
@@ -20,6 +22,8 @@ import 'package:yerase/presentation/screens/shopping_cart_screen.dart';
 import 'package:yerase/presentation/screens/splash_screen.dart';
 import 'package:yerase/presentation/screens/todo_screen.dart';
 import 'package:yerase/presentation/screens/weight_selector_screen.dart';
+import '../bloc/shop/items/item_detail_bloc.dart';
+import '../dependency_injection.dart';
 import '../presentation/screens/all_packages_screen.dart';
 import '../presentation/screens/audio_player_screen.dart';
 import '../presentation/screens/audiobook_library_screen.dart';
@@ -31,6 +35,8 @@ import '../presentation/screens/forgot_password_screen.dart';
 import '../presentation/screens/my_playlists_screen.dart';
 import '../presentation/screens/playlist_details_screen.dart';
 import '../presentation/screens/profile_screen.dart';
+import '../presentation/screens/shop_item_detail_screen.dart';
+import '../presentation/screens/shop_items_list_screen.dart';
 import '../presentation/screens/subscription_detail_screen.dart';
 import '../presentation/screens/transaction_history_screen.dart';
 
@@ -71,6 +77,8 @@ class RouteName {
   static const String aboutUs = 'aboutUs';
   static const String courses = 'courses';
   static const String mealplans = 'mealplans';
+  static const String items = 'shop_items_list_screen';
+  static const String itemsDetail = 'shop_item_detail_screen';
 }
 
 final goRouter = GoRouter(
@@ -386,5 +394,28 @@ final goRouter = GoRouter(
           // // ),
         ]
     ),
+    GoRoute(
+      name: RouteName.items,
+      path: '/shop',
+      builder: (context, state) => const ShopItemListScreen(),
+      routes: [
+        GoRoute(
+          path: 'item/:itemId',
+          name: RouteName.itemsDetail,
+          builder: (context, state) {
+            final String itemId = state.pathParameters['itemId'] ?? '';
+            if (itemId.isEmpty) {
+              return const Scaffold(body: Center(child: Text("Error: Item ID is missing.")));
+            }
+
+            // This setup is PERFECT
+            return BlocProvider(
+              create: (context) => serviceLocator<ShopItemDetailBloc>(),
+              child: ShopItemDetailScreen(itemId: itemId),
+            );
+          },
+        ),
+      ],
+    )
   ],
 );

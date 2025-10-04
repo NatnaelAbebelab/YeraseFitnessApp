@@ -1,22 +1,20 @@
-import 'dart:developer'; // For log messages
+import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:yerase/presentation/widgets/course_card_widgets.dart'; // Your Course Card
-import 'package:yerase/presentation/widgets/text_widget.dart'; // Your Text Widget
-import 'package:yerase/gen/colors.gen.dart'; // Your Colors
+import 'package:yerase/presentation/widgets/course_card_widgets.dart';
+import 'package:yerase/presentation/widgets/text_widget.dart';
+import 'package:yerase/gen/colors.gen.dart';
 import 'package:go_router/go_router.dart';
-
 import '../../bloc/category/category_bloc.dart';
 import '../../bloc/course/course_bloc.dart';
-import '../../config/router.dart'; // Your App Router
-import '../../core/constants/url_constants.dart'; // Your URL constants (especially 'domain')
+import '../../config/router.dart';
+import '../../core/constants/url_constants.dart';
 import '../../core/utils/show_snackbar.dart' as app_snackbar;
-import '../../data/course_model.dart'; // Your Course data model
-import '../../data/category_model.dart'; // Your Category data model
-import '../modals/filter_modal.dart'; // Your Filter Modal
-import '../widgets/background_image_widget.dart'; // Your Background Image Widget
+import '../../data/course_model.dart';
+import '../../data/category_model.dart';
+import '../modals/filter_modal.dart';
+import '../widgets/background_image_widget.dart';
 
-// FilterOptions class (as defined by you previously)
 class FilterOptions {
   String? selectedCategory;
   RangeValues? selectedDurationRange;
@@ -68,13 +66,11 @@ class _CourseListScreenState extends State<CourseListScreen> {
   List<CategoryModel> _availableFilterCategories = [];
   FilterOptions _activeFilters = FilterOptions();
 
-  // These constants should align with how CourseBloc is instantiated
-  // or its default constructor values for initialPageSize and loadMorePageSizeIncrement.
   final int _uiInitialPageSize = 10;
   final int _uiLoadMoreIncrement = 10;
 
   final List<String> _staticLanguages = ["English","Amharic"];
-  bool _isUiLoadingMore = false; // Manages the visibility of the "loading more" spinner
+  bool _isUiLoadingMore = false;
 
   @override
   void initState() {
@@ -89,8 +85,8 @@ class _CourseListScreenState extends State<CourseListScreen> {
 
     log("CourseListScreen: Fetching initial data. PageSizeConfig (initial): $_uiInitialPageSize", name: "CourseListScreen");
     context.read<CourseBloc>().add(FetchCourses(
-      page: 1, // API always expects page 1 for this pagination type
-      pageSizeConfig: _uiInitialPageSize, // This is the initial number of items
+      page: 1,
+      pageSizeConfig: _uiInitialPageSize,
       isInitialFetch: true,
       categoryId: _getCategoryIdFromName(_activeFilters.selectedCategory),
       minDuration: _activeFilters.selectedDurationRange?.start.round(),
@@ -109,19 +105,17 @@ class _CourseListScreenState extends State<CourseListScreen> {
 
   void _onScroll() {
     if (!mounted) return;
-    // App bar title visibility logic
     if (_scrollController.offset > 70 && !_showAppBarTitle) {
       setState(() => _showAppBarTitle = true);
     } else if (_scrollController.offset <= 70 && _showAppBarTitle) {
       setState(() => _showAppBarTitle = false);
     }
 
-    // "Load more" on scroll logic
     final courseBloc = context.read<CourseBloc>();
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 300 && // Near bottom
-        courseBloc.canCurrentlyLoadMore && // BLoC indicates more data might be available
-        courseBloc.state is! CourseLoading && // BLoC is not in a general loading state
-        !_isUiLoadingMore) { // UI is not already trying to load more
+    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 300 &&
+        courseBloc.canCurrentlyLoadMore &&
+        courseBloc.state is! CourseLoading &&
+        !_isUiLoadingMore) {
       log("CourseListScreen: Scroll triggered load more.", name: "CourseListScreen");
       _triggerLoadMoreCourses();
     }
@@ -142,23 +136,21 @@ class _CourseListScreenState extends State<CourseListScreen> {
     if (languageName == null || languageName.isEmpty) {
       return null;
     }
-    // Convert the full language name to lowercase as per your API requirement
     return languageName.toLowerCase();
   }
 
   void _triggerLoadMoreCourses() {
     if (!mounted) return;
     final courseBloc = context.read<CourseBloc>();
-    // Double-check if we can load more and if a "load more" isn't already in progress by the UI
     if (courseBloc.canCurrentlyLoadMore && !_isUiLoadingMore) {
       setState(() {
-        _isUiLoadingMore = true; // Show the UI spinner at the bottom
+        _isUiLoadingMore = true;
       });
       log("CourseListScreen: Triggering 'load more'. PageSizeIncrement: $_uiLoadMoreIncrement", name: "CourseListScreen");
       courseBloc.add(FetchCourses(
-        page: 1, // API always expects page 1
-        pageSizeConfig: _uiLoadMoreIncrement, // This is the *increment* amount
-        isInitialFetch: false, // Signal to BLoC this is a "load more" action
+        page: 1,
+        pageSizeConfig: _uiLoadMoreIncrement,
+        isInitialFetch: false,
         categoryId: _getCategoryIdFromName(_activeFilters.selectedCategory),
         minDuration: _activeFilters.selectedDurationRange?.start.round(),
         maxDuration: _activeFilters.selectedDurationRange?.end.round(),
@@ -177,9 +169,9 @@ class _CourseListScreenState extends State<CourseListScreen> {
     });
     log("CourseListScreen: Applying filters. PageSizeConfig (initial): $_uiInitialPageSize", name: "CourseListScreen");
     context.read<CourseBloc>().add(FetchCourses(
-      page: 1, // API always expects page 1
-      pageSizeConfig: _uiInitialPageSize, // Reset to initial batch size for new filters
-      isInitialFetch: true, // Signal to BLoC this is a new fetch/filter
+      page: 1,
+      pageSizeConfig: _uiInitialPageSize,
+      isInitialFetch: true,
       categoryId: _getCategoryIdFromName(_activeFilters.selectedCategory),
       minDuration: _activeFilters.selectedDurationRange?.start.round(),
       maxDuration: _activeFilters.selectedDurationRange?.end.round(),
@@ -249,8 +241,6 @@ class _CourseListScreenState extends State<CourseListScreen> {
         BlocListener<CourseBloc, CourseState>(
           listener: (context, courseState) {
             if (!mounted) return;
-            // When a new data state (Loaded or Error) comes from CourseBloc,
-            // reset the UI "loading more" flag if it was active.
             if (_isUiLoadingMore && (courseState is CourseLoaded || courseState is CourseError)) {
               log("CourseListScreen: CourseBloc finished a load more attempt. Resetting _isUiLoadingMore.", name: "CourseListScreen");
               setState(() {
@@ -297,7 +287,7 @@ class _CourseListScreenState extends State<CourseListScreen> {
                   context.read<CategoryBloc>().add(GetFilterCategories());
                   log("CourseListScreen: RefreshIndicator triggered. PageSizeConfig (initial): $_uiInitialPageSize", name: "CourseListScreen");
                   context.read<CourseBloc>().add(FetchCourses(
-                    page: 1, // API always expects page 1
+                    page: 1,
                     pageSizeConfig: _uiInitialPageSize,
                     isInitialFetch: true,
                     categoryId: _getCategoryIdFromName(_activeFilters.selectedCategory),
@@ -318,18 +308,11 @@ class _CourseListScreenState extends State<CourseListScreen> {
                   if (courseState is CourseInitial) {
                     showPageLoader = true;
                   } else if (courseState is CourseLoading) {
-                    // Show full page loader if BLoC is loading and we have no courses from a previous successful state.
-                    // This relies on the BLoC emitting CourseLoading primarily for initial/filter fetches.
-                    // If _isUiLoadingMore is true, it means a "load more" is happening, so don't show full page loader.
                     if (!_isUiLoadingMore) {
-                      // Check if the _loadedCoursesInternal in the BLoC is empty.
-                      // We can't access it directly, so we infer.
-                      // If the current state in the BLoC before this loading state was NOT CourseLoaded with items,
-                      // then this CourseLoading is for an initial display.
                       final blocCurrentState = context.read<CourseBloc>().state;
                       if (blocCurrentState is CourseLoaded && blocCurrentState.courses.isEmpty) {
                         showPageLoader = true;
-                      } else if (blocCurrentState is! CourseLoaded) { // Catches CourseInitial leading to CourseLoading
+                      } else if (blocCurrentState is! CourseLoaded) {
                         showPageLoader = true;
                       }
                     }
@@ -338,7 +321,6 @@ class _CourseListScreenState extends State<CourseListScreen> {
                   if (courseState is CourseLoaded) {
                     coursesToDisplay = courseState.courses;
                   }
-                  // Note: If courseState is CourseError, coursesToDisplay will be empty if the error occurred on an initial fetch.
 
                   return CustomScrollView(
                     controller: _scrollController,
@@ -384,11 +366,11 @@ class _CourseListScreenState extends State<CourseListScreen> {
                         ),
                       ),
 
-                      if (showPageLoader && coursesToDisplay.isEmpty) // Show loader if it's an initial type load and no courses yet
+                      if (showPageLoader && coursesToDisplay.isEmpty)
                         const SliverFillRemaining(
                           child: Center(child: CircularProgressIndicator(color: ColorName.primaryColor)),
                         )
-                      else if (courseState is CourseError && coursesToDisplay.isEmpty) // Error occurred on initial fetch
+                      else if (courseState is CourseError && coursesToDisplay.isEmpty)
                         SliverFillRemaining(
                           child: Center(
                             child: Padding(
@@ -400,7 +382,7 @@ class _CourseListScreenState extends State<CourseListScreen> {
                             ),
                           ),
                         )
-                      else if (coursesToDisplay.isEmpty && courseState is! CourseLoading && !_isUiLoadingMore) // No courses, not loading (initial or UI)
+                      else if (coursesToDisplay.isEmpty && courseState is! CourseLoading && !_isUiLoadingMore)
                           SliverFillRemaining(
                             child: Center(
                               child: Padding(
@@ -414,7 +396,7 @@ class _CourseListScreenState extends State<CourseListScreen> {
                               ),
                             ),
                           )
-                        else // Display courses (even if _isUiLoadingMore is true, we show existing courses)
+                        else
                           SliverPadding(
                             padding: const EdgeInsets.all(12.0),
                             sliver: SliverGrid(
@@ -430,7 +412,7 @@ class _CourseListScreenState extends State<CourseListScreen> {
                                   return CourseCardWidgets(
                                     imagePath: course.thumbnail.startsWith('http')
                                         ? course.thumbnail
-                                        : '$domain/media/course/thumbnail/${course.thumbnail}', // Ensure 'domain' is defined
+                                        : '$domain/media/course/thumbnail/${course.thumbnail}',
                                     title: course.title,
                                     categoryName: course.categoryName,
                                     durationInMinutes: course.totalDuration,
@@ -446,19 +428,16 @@ class _CourseListScreenState extends State<CourseListScreen> {
                             ),
                           ),
 
-                      // Load More UI (Button or Spinner or End of List Text)
                       SliverToBoxAdapter(
                         child: Builder(
                             builder: (sliverContext) {
                               final courseBlocInstance = sliverContext.read<CourseBloc>();
-                              // Show "Load More" button if BLoC can load more, courses are present, BLoC isn't in general loading, and UI isn't already loading more.
                               bool canShowLoadMoreButton = courseBlocInstance.canCurrentlyLoadMore &&
                                   coursesToDisplay.isNotEmpty &&
                                   courseState is! CourseLoading &&
                                   !_isUiLoadingMore;
 
                               if (_isUiLoadingMore && coursesToDisplay.isNotEmpty) {
-                                // Show spinner at the bottom if UI triggered "load more" and there are items.
                                 return const Center(
                                   child: Padding(
                                     padding: EdgeInsets.all(16.0),
@@ -475,20 +454,17 @@ class _CourseListScreenState extends State<CourseListScreen> {
                                         text: 'Load More',
                                         color: ColorName.darkColor,
                                         weight: FontWeight.w600,
-                                        fontSize: 14, // <--- ADD THIS LINE to set the font size
+                                        fontSize: 14,
                                       ),
                                       onPressed: _triggerLoadMoreCourses,
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: ColorName.primaryColor,
                                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                                        // You could also define a specific text style here if TextWidget wasn't used,
-                                        // but since TextWidget likely handles its own styling, setting it directly is cleaner.
                                       ),
                                     ),
                                   ),
                                 );
                               } else if (coursesToDisplay.isNotEmpty && !courseBlocInstance.canCurrentlyLoadMore) {
-                                // Reached the end of the list, and there are courses displayed.
                                 return SizedBox(
                                   height: 40,
                                   child: Center(
@@ -500,7 +476,6 @@ class _CourseListScreenState extends State<CourseListScreen> {
                                   ),
                                 );
                               }
-                              // Default spacing if none of the above conditions are met (e.g., empty list and can't load more)
                               return const SizedBox(height: 30);
                             }
                         ),

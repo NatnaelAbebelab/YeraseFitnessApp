@@ -1,10 +1,8 @@
 import 'dart:convert';
-
 import 'package:dartz/dartz.dart';
 import 'package:http_interceptor/http_interceptor.dart';
 import 'package:yerase/core/exceptions/failure.dart';
 import 'package:yerase/core/constants/url_constants.dart';
-
 import '../data/audiobook_model.dart';
 
 class AudioBookRepository {
@@ -12,7 +10,6 @@ class AudioBookRepository {
 
   AudioBookRepository({required this.client});
 
-  /// Fetch all audiobooks
   Future<Either<Failure, List<AudioBook>>> getAllAudioBooks() async {
     try {
       final response = await client.get(Uri.parse(getAllAudioBook));
@@ -40,10 +37,8 @@ class AudioBookRepository {
     }
   }
 
-  /// Fetch single audiobook by id
   Future<Either<Failure, AudioBook>> getAudioBookById(String id) async {
     try {
-      // Construct Uri with query parameters
       final uri = Uri.parse(getAudiobook).replace(queryParameters: {'id': id});
       final response = await client.get(uri);
 
