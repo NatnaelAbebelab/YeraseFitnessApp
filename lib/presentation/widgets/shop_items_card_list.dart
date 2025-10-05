@@ -50,7 +50,7 @@ class ShopItemListHorizontalScroll extends StatelessWidget {
             }
             return SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
               child: Row(
                 children: itemsToDisplay.asMap().entries.map((entry) {
                   final index = entry.key;

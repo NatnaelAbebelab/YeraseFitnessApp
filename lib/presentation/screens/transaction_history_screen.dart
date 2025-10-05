@@ -1,13 +1,16 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:yerase/core/utils/show_snackbar.dart' as app_snackbar;
 import 'package:yerase/gen/colors.gen.dart';
 import 'package:yerase/presentation/widgets/background_image_widget.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
 import 'package:yerase/utils/convert_date_format.dart';
 import 'package:yerase/utils/string_utils.dart';
+import '../../bloc/ecommerce-transaction/ecommerce_payment_bloc.dart';
 import '../../bloc/subscription-transaction/transaction_bloc.dart';
+import '../../data/ecommerce_payment_model.dart';
 import '../../data/package_payment_confirmation_model.dart';
 
 class TransactionHistoryScreen extends StatefulWidget {
@@ -22,11 +25,13 @@ class TransactionHistoryScreen extends StatefulWidget {
 class _TransactionHistoryScreenState extends State<TransactionHistoryScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  int? _userId;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    _tabController.addListener(_handleTabSelection);
     log('[TransactionHistoryScreen] initState: Requesting TransactionBloc to fetch user profile.');
     context.read<TransactionBloc>().add(const FetchUserProfileForTransaction());
   }
@@ -37,38 +42,47 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen>
     super.dispose();
   }
 
+  void _handleTabSelection() {
+    if (_tabController.indexIsChanging || _userId == null) return;
+
+    final targetIndex = _tabController.index;
+
+    if (targetIndex == 0) {
+      if (context.read<TransactionBloc>().state is! PackagePaymentHistoryLoaded &&
+          context.read<TransactionBloc>().state is! TransactionLoading) {
+        log('[TransactionHistoryScreen] Fetching package history for tab 0.');
+        context.read<TransactionBloc>().add(FetchPackagePaymentHistory(userId: _userId!));
+      }
+    } else if (targetIndex == 1) {
+      if (context.read<EcommercePaymentBloc>().state is! EcommercePaymentLoaded &&
+          context.read<EcommercePaymentBloc>().state is! EcommercePaymentLoading) {
+        log('[TransactionHistoryScreen] Fetching e-commerce history for tab 1.');
+        context.read<EcommercePaymentBloc>().add(FetchEcommercePayments(userId: _userId!));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<TransactionBloc, TransactionState>(
-      listener: (context, transactionState) {
-        log('[TransactionHistoryScreen] TransactionBloc state changed to: $transactionState');
+      listener: (context, state) {
+        if (state is UserProfileForTransactionLoaded) {
+          log('[TransactionHistoryScreen] Profile loaded. User ID: ${state.userProfile.userId}');
+          _userId = state.userProfile.userId as int?;
 
-        if (transactionState is UserProfileForTransactionLoaded) {
-          log('[TransactionHistoryScreen] Profile loaded via TransactionBloc. User ID: ${transactionState.userProfile.userId}');
-          final userProfile = transactionState.userProfile;
-          final userId = userProfile.userId as int?;
-
-          if (userId != null) {
-            final currentTxsState = context.read<TransactionBloc>().state;
-            if (currentTxsState is! PackagePaymentHistoryLoaded && currentTxsState is! TransactionLoading) {
-              log('[TransactionHistoryScreen] Dispatching FetchPackagePaymentHistory with userId from TransactionBloc''s profile.');
-              context.read<TransactionBloc>().add(
-                FetchPackagePaymentHistory(userId: userId),
-              );
-            } else if (currentTxsState is PackagePaymentHistoryLoaded && currentTxsState.transactions.isEmpty) {
-              log('[TransactionHistoryScreen] Transactions loaded but empty, allowing re-dispatch of FetchPackagePaymentHistory.');
-              context.read<TransactionBloc>().add(
-                FetchPackagePaymentHistory(userId: userId),
-              );
-            }
+          if (_userId != null) {
+            log('[TransactionHistoryScreen] Dispatching initial fetch for package history.');
+            context.read<TransactionBloc>().add(FetchPackagePaymentHistory(userId: _userId!));
           } else {
-            log('[TransactionHistoryScreen] User ID is null in profile from TransactionBloc.');
-            app_snackbar.showSnackBar(context, "User ID not found. Cannot fetch transaction history.",isError: true);
+            app_snackbar.showSnackBar(context, "User ID not found.", isError: true);
           }
-        } else if (transactionState is UserProfileForTransactionError) {
-          app_snackbar.showSnackBar(context, "Error loading user data: ${transactionState.message}", isError: true);
+        } else if (state is UserProfileForTransactionError) {
+          app_snackbar.showSnackBar(context, "Error loading user data: ${state.message}", isError: true);
         }
       },
+      listenWhen: (prev, current) =>
+      current is UserProfileForTransactionLoaded ||
+          current is UserProfileForTransactionError,
       child: Scaffold(
         extendBodyBehindAppBar: true,
         backgroundColor: ColorName.darkColor,
@@ -79,7 +93,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen>
             fontSize: 20,
             weight: FontWeight.w600,
           ),
-          backgroundColor: Colors.transparent,
+          backgroundColor: ColorName.darkColor.withOpacity(0.85),
           elevation: 1,
           bottom: TabBar(
             controller: _tabController,
@@ -250,8 +264,46 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen>
   }
 
   Widget _buildEcommercePaymentsTab() {
-    return const Center(
-      child: TextWidget(text: "E-commerce transaction history will be listed here.", color: Colors.white70),
+    return BlocBuilder<EcommercePaymentBloc, EcommercePaymentState>(
+      builder: (context, state) {
+        if (state is EcommercePaymentLoading) {
+          return const Center(child: CircularProgressIndicator(color: ColorName.primaryColor));
+        }
+
+        if (state is EcommercePaymentLoaded) {
+          final transactions = state.transactions;
+          if (transactions.isEmpty) {
+            return _buildEmptyState('No e-commerce payments found.', () {
+              if (_userId != null) {
+                context.read<EcommercePaymentBloc>().add(FetchEcommercePayments(userId: _userId!));
+              }
+            });
+          }
+          return RefreshIndicator(
+            onRefresh: () async {
+              if (_userId != null) {
+                context.read<EcommercePaymentBloc>().add(FetchEcommercePayments(userId: _userId!));
+              }
+            },
+            color: ColorName.primaryColor,
+            child: ListView.builder(
+              padding: EdgeInsets.only(top: kToolbarHeight + kTextTabBarHeight + 20, left: 16, right: 16, bottom: 20),
+              itemCount: transactions.length,
+              itemBuilder: (context, index) => _buildEcommerceTransactionCard(transactions[index]),
+            ),
+          );
+        }
+
+        if (state is EcommercePaymentError) {
+          return _buildErrorState(state.message, () {
+            if (_userId != null) {
+              context.read<EcommercePaymentBloc>().add(FetchEcommercePayments(userId: _userId!));
+            }
+          });
+        }
+
+        return const Center(child: TextWidget(text: "Select tab to load data.", color: Colors.white70));
+      },
     );
   }
 
@@ -337,6 +389,119 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen>
             _buildDetailRow(
                 label: 'Package Duration:',
                 value: '${transaction.package.duration} days'),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(String message, VoidCallback onRefresh) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          TextWidget(text: message, color: Colors.white70, fontSize: 16),
+          const SizedBox(height: 16),
+          ElevatedButton.icon(
+            icon: const Icon(Icons.refresh, size: 18),
+            label: const TextWidget(text: "Try Refresh", fontSize: 14, color: Colors.black87),
+            style: ElevatedButton.styleFrom(backgroundColor: ColorName.primaryColor.withOpacity(0.8)),
+            onPressed: onRefresh,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorState(String message, VoidCallback onRetry) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            TextWidget(text: 'Error: $message', color: Colors.redAccent, fontSize: 16, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: onRetry,
+              style: ElevatedButton.styleFrom(backgroundColor: ColorName.primaryColor),
+              child: const TextWidget(text: 'Retry', color: Colors.black),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEcommerceTransactionCard(EcommercePayment transaction) {
+    Color statusColor;
+    String statusText = transaction.status.capitalizeFirstLetter();
+
+    switch (transaction.status.toLowerCase()) {
+      case 'confirmed':
+      case 'completed':
+      case 'approved':
+          statusColor = Colors.greenAccent.shade700;
+          break;
+      case 'pending':
+        statusColor = Colors.orangeAccent.shade700;
+        break;
+      case 'rejected':
+      case 'failed':
+          statusColor = Colors.redAccent.shade400;
+          break;
+      case 'new':
+        statusColor = Colors.blueAccent.shade400;
+      default: statusColor = Colors.grey.shade600;
+    }
+
+    final totalItems = transaction.quantity.fold(0, (prev, element) => prev + element);
+    final formattedPrice = NumberFormat("#,##0.00", "en_US").format(double.tryParse(transaction.totalPrice) ?? 0);
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16.0),
+      color: ColorName.darkColor.withOpacity(0.85),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: Colors.white.withOpacity(0.1)),
+      ),
+      elevation: 2,
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: TextWidget(text: 'Order ID: #${transaction.orderId}', fontSize: 17, weight: FontWeight.bold, color: ColorName.primaryColor),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(color: statusColor, borderRadius: BorderRadius.circular(20)),
+                  child: TextWidget(text: statusText, fontSize: 11, weight: FontWeight.bold, color: Colors.white),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            _buildDetailRow(label: 'Total Price:', value: 'ETB $formattedPrice'),
+            const SizedBox(height: 6),
+            _buildDetailRow(label: 'Total Items:', value: '$totalItems'),
+            const SizedBox(height: 6),
+            _buildDetailRow(label: 'Date:', value: DateUtil.formatYyyyMmDdToLongMonthDayYear(transaction.createdAt)),
+            if (transaction.itemsDetail.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              const Divider(color: Colors.white24, height: 1),
+              const SizedBox(height: 10),
+              const TextWidget(text: 'Items Purchased:', color: Colors.white70, weight: FontWeight.w600),
+              const SizedBox(height: 8),
+              ...transaction.itemsDetail.map((item) => Padding(
+                padding: const EdgeInsets.only(bottom: 4.0),
+                child: TextWidget(text: '• ${item.name.capitalizeFirstLetter()}', color: Colors.white.withOpacity(0.9), fontSize: 14),
+              )),
+            ]
           ],
         ),
       ),

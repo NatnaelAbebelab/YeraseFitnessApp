@@ -22,7 +22,9 @@ import 'package:yerase/repositories/reset_password_repository.dart';
 import 'package:yerase/repositories/todo_repository.dart';
 import 'package:yerase/repositories/package_repository.dart';
 import 'bloc/course/course_detail_bloc.dart';
+import 'bloc/ecommerce-transaction/ecommerce_payment_bloc.dart';
 import 'bloc/meal-plans/meal_plan_detail_bloc.dart';
+import 'bloc/shop/cart/cart_bloc.dart';
 import 'bloc/shop/categories/category_bloc.dart';
 import 'bloc/shop/items/item_detail_bloc.dart';
 import 'repositories/auth_repository.dart';
@@ -129,6 +131,10 @@ void registerDependencies() {
         () => WishlistBloc(shopRepository: serviceLocator<ShopRepository>()),
   );
 
+  serviceLocator.registerFactory<CartBloc>(
+        () => CartBloc(shopRepository: serviceLocator<ShopRepository>()),
+  );
+
   serviceLocator.registerFactory<MealPlanBloc>(
         () => MealPlanBloc(mealPlanRepository: serviceLocator<MealPlanRepository>()),
   );
@@ -170,6 +176,10 @@ void registerDependencies() {
 
   serviceLocator.registerFactory<TransactionBloc>(
       () => TransactionBloc(transactionRepository: serviceLocator<TransactionRepository>(), userProfileRepository: serviceLocator<UserProfileRepository>())
+  );
+
+  serviceLocator.registerFactory<EcommercePaymentBloc>(
+          () => EcommercePaymentBloc(transactionRepository: serviceLocator<TransactionRepository>())
   );
 
   serviceLocator.registerFactory<PlaylistBloc>(

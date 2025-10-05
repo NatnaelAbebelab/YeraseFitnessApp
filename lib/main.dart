@@ -9,6 +9,8 @@ import 'bloc/auth/auth_bloc.dart';
 import 'bloc/category/category_bloc.dart';
 import 'bloc/course/course_bloc.dart';
 import 'bloc/course/course_detail_bloc.dart';
+import 'bloc/ecommerce-transaction/ecommerce_payment_bloc.dart';
+import 'bloc/shop/cart/cart_bloc.dart';
 import 'bloc/shop/categories/category_bloc.dart';
 import 'bloc/shop/items/item_bloc.dart';
 import 'bloc/meal-plans/meal_plans_bloc.dart';
@@ -54,6 +56,7 @@ class MainApp extends StatelessWidget {
           BlocProvider(create: (context) => serviceLocator<ShopCategoryBloc>()),
           BlocProvider(create: (context) => serviceLocator<ShopItemBloc>()),
           BlocProvider(create: (context) => serviceLocator<WishlistBloc>()),
+          BlocProvider(create: (context) => serviceLocator<CartBloc>()),
           BlocProvider(create: (context) => serviceLocator<MealPlanBloc>()),
           BlocProvider(create: (context) => serviceLocator<MealPlanDetailBloc>()),
           BlocProvider(create: (context) => serviceLocator<AudioBookBloc>()),
@@ -65,7 +68,8 @@ class MainApp extends StatelessWidget {
           BlocProvider<UserProfileCubit>(create: (context) => UserProfileCubit(RepositoryProvider.of<UserProfileRepository>(context))),
           BlocProvider(create: (context) => serviceLocator<SubscriptionBloc>()),
           BlocProvider(create: (context) => serviceLocator<ProfileBloc>()),
-          BlocProvider(create: (context) => serviceLocator<TransactionBloc>())
+          BlocProvider(create: (context) => serviceLocator<TransactionBloc>()),
+          BlocProvider(create: (context) => serviceLocator<EcommercePaymentBloc>()),
         ],
         child: ResponsiveApp(
           builder: (context) {

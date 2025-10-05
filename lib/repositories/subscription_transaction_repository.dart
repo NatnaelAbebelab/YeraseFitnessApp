@@ -8,6 +8,7 @@ import 'package:http_interceptor/http_interceptor.dart';
 import 'package:yerase/core/constants/url_constants.dart';
 import 'package:yerase/data/package_payment_confirmation_model.dart';
 import '../core/exceptions/failure.dart';
+import '../data/ecommerce_payment_model.dart';
 
 class TransactionRepository {
   final InterceptedClient client;
@@ -85,6 +86,46 @@ class TransactionRepository {
           error: e, stackTrace: stackTrace);
       return Left(
           Failure('An unexpected error occurred: ${e.toString()}'));
+    }
+  }
+
+  Future<Either<Failure, List<EcommercePayment>>> getEcommercePaymentHistory(int userId) async {
+    final uri = Uri.parse(getEcommercePayments).replace(queryParameters: {
+      'id': userId.toString(),
+    });
+
+    log('[TransactionRepository] Getting e-commerce payment history for user $userId: $uri');
+
+    try {
+      final response = await client.get(uri);
+
+      log('[TransactionRepository] GetEcommercePaymentHistory Status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final responseData = jsonDecode(response.body) as Map<String, dynamic>;
+
+        if (responseData['result'] == 'success') {
+          if (responseData['content'] != null && responseData['content'] is List) {
+            final List<dynamic> contentList = responseData['content'] as List;
+            final List<EcommercePayment> transactions = contentList
+                .map((item) => EcommercePayment.fromJson(item as Map<String, dynamic>))
+                .toList();
+            return Right(transactions);
+          } else {
+            log('[TransactionRepository] E-commerce history success but content is missing or not a list.');
+            return Right([]);
+          }
+        } else {
+          final String message = responseData['message'] as String? ?? 'Failed to fetch e-commerce payments: Server indicated failure.';
+          return Left(Failure(message));
+        }
+      } else {
+        final String message = 'Failed to fetch e-commerce payments. Status: ${response.statusCode}';
+        return Left(Failure(message));
+      }
+    } catch (e, stackTrace) {
+      log('[TransactionRepository] Unexpected error getting e-commerce payment history: $e', error: e, stackTrace: stackTrace);
+      return Left(Failure('An unexpected error occurred: ${e.toString()}'));
     }
   }
 }

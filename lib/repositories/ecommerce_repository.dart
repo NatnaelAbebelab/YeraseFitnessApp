@@ -1,9 +1,13 @@
 import 'dart:convert';
 import 'dart:developer';
+import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:http_interceptor/http_interceptor.dart';
+import 'package:http_interceptor/http_interceptor.dart' as http;
 import 'package:yerase/core/exceptions/failure.dart';
 import 'package:yerase/core/constants/url_constants.dart';
+import 'package:yerase/core/settings/settings.dart';
+import '../data/cart_model.dart';
 import '../data/shop_item_detail_model.dart';
 import '../data/shop_item_model.dart';
 import '../data/shop_item_category_model.dart';
@@ -416,7 +420,6 @@ class ShopRepository {
   }
 
   Future<Either<Failure, List<WishlistItem>>> getWishlistItems() async {
-    // This uses the 'getWishlists' constant from your url_constants.dart file
     final uri = Uri.parse(getWishlists);
     log("Fetching wishlist items from: $uri", name: "ShopRepository.getWishlistItems");
 
@@ -430,11 +433,9 @@ class ShopRepository {
         if (decodedJson['result'] == 'success') {
           final content = decodedJson['content'] as Map<String, dynamic>?;
 
-          // Check if content and items list exist
           if (content != null && content['items'] is List) {
             final itemsList = content['items'] as List;
 
-            // Use a try-catch block for robust parsing
             try {
               final List<WishlistItem> wishlistItems = itemsList
                   .map((itemJson) => WishlistItem.fromJson(itemJson as Map<String, dynamic>))
@@ -446,17 +447,14 @@ class ShopRepository {
               return Left(Failure('Error parsing wishlist data.'));
             }
           } else {
-            // Handle cases where 'items' key is missing or not a list (e.g., empty wishlist)
             log("Wishlist is empty (no valid 'items' array in content).", name: "ShopRepository.getWishlistItems");
-            return Right([]); // Return an empty list for an empty wishlist
+            return Right([]);
           }
         } else {
-          // The API call was successful, but the business logic failed
           final message = decodedJson['message'] as String? ?? 'API indicated failure for wishlist.';
           return Left(Failure(message));
         }
       } else {
-        // Handle non-200 HTTP status codes
         String errorMessage = 'Failed to load wishlist: status code ${response.statusCode}';
         try {
           final errorData = jsonDecode(response.body) as Map<String, dynamic>;
@@ -464,13 +462,138 @@ class ShopRepository {
             errorMessage = errorData['message'] as String;
           }
         } catch (_) {
-          // Could not parse the error body, use the default message
         }
         return Left(Failure(errorMessage));
       }
     } catch (e, stackTrace) {
       log('Exception in getWishlistItems: $e', error: e, stackTrace: stackTrace, name: "ShopRepository.getWishlistItems");
       return Left(Failure('Failed to process wishlist request: $e'));
+    }
+  }
+
+  Future<Either<Failure, Cart>> getCartItems() async {
+    final uri = Uri.parse(getCartItemsUrl);
+    log("Fetching cart items from: $uri", name: "ShopRepository.getCartItems");
+
+    try {
+      final response = await client.get(uri);
+      log("Cart API Status: ${response.statusCode}", name: "ShopRepository.getCartItems");
+
+      if (response.statusCode == 200) {
+        final decodedJson = jsonDecode(response.body) as Map<String, dynamic>;
+
+        if (decodedJson['result'] == 'success' && decodedJson['content'] != null) {
+          final cart = Cart.fromJson(decodedJson['content'] as Map<String, dynamic>);
+          log("Successfully parsed ${cart.items.length} cart items.", name: "ShopRepository.getCartItems");
+          return Right(cart);
+        } else {
+          if (decodedJson['message']?.toLowerCase().contains('cart is empty') == true) {
+            return Right(Cart(items: [], totalPrice: 0.0));
+          }
+          final message = decodedJson['message'] as String? ?? 'API failed to fetch cart items.';
+          return Left(Failure(message));
+        }
+      } else {
+        String errorMessage = 'Failed to load cart. Status: ${response.statusCode}';
+        return Left(Failure(errorMessage));
+      }
+    } catch (e, s) {
+      log('Exception in getCartItems: $e', error: e, stackTrace: s, name: "ShopRepository.getCartItems");
+      return Left(Failure('Failed to process cart request: $e'));
+    }
+  }
+
+  Future<Either<Failure, String>> removeItemFromCart(String itemId) async {
+    final uri = Uri.parse(removeFromCart).replace(queryParameters: {'id': itemId});
+    log("Removing item $itemId from cart. URI: $uri", name: "ShopRepository.removeItemFromCart");
+
+    try {
+      final response = await client.delete(uri);
+      log("Remove from Cart API Status: ${response.statusCode}", name: "ShopRepository.removeItemFromCart");
+
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        final responseData = jsonDecode(response.body) as Map<String, dynamic>;
+        final message = responseData['message'] as String? ?? 'Item removed successfully.';
+        if (responseData['result'] == 'success') {
+          return Right(message);
+        } else {
+          return Left(Failure(responseData['message'] ?? "Failed to remove item."));
+        }
+      } else {
+        return Left(Failure('Failed to remove item. API Error: ${response.statusCode}'));
+      }
+    } catch (e, s) {
+      log('Exception in removeItemFromCart: $e', error: e, stackTrace: s, name: "ShopRepository.removeItemFromCart");
+      return Left(Failure('An exception occurred: $e'));
+    }
+  }
+
+  Future<Either<Failure, String>> confirmPayment({
+    required String phone,
+    required String paymentMethodId,
+    required File proofImage,
+  }) async {
+    final String? email = await Settings.getUserEmail();
+
+    if (email == null || email.isEmpty) {
+      log('Could not submit payment: User email is not available in Settings.', name: "ShopRepository");
+      return Left(Failure('Your email is not available. Please log in again.'));
+    }
+
+    final uri = Uri.parse(submitEcommercePaymentConfirmation);
+    log("Confirming payment to: $uri", name: "ShopRepository.confirmPayment");
+
+    try {
+      final request = http.MultipartRequest('POST', uri);
+      final String? token = await Settings.getAccessToken();
+      if (token != null && token.isNotEmpty) {
+        request.headers['Authorization'] = 'Bearer $token';
+        log('Authorization header set for payment confirmation.', name: "ShopRepository.confirmPayment");
+      } else {
+        log('Payment confirmation failed: No access token found.', name: "ShopRepository.confirmPayment");
+        return Left(Failure('Authentication failed. Please log in again.'));
+      }
+
+      request.fields['name'] = email;
+      request.fields['email'] = email;
+      request.fields['phone'] = phone;
+      request.fields['method'] = paymentMethodId;
+
+      request.files.add(
+        await http.MultipartFile.fromPath(
+          'proof',
+          proofImage.path,
+        ),
+      );
+
+      final streamedResponse = await client.send(request);
+      final response = await http.Response.fromStream(streamedResponse);
+
+      log("Confirm Payment API Status: ${response.statusCode}", name: "ShopRepository.confirmPayment");
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final responseData = jsonDecode(response.body) as Map<String, dynamic>;
+        final apiStatus = responseData['result'] as String? ?? 'unknown';
+        final apiMessage = responseData['message'] as String? ?? 'Payment submitted successfully.';
+
+        if (apiStatus == 'success') {
+          return Right(apiMessage);
+        } else {
+          return Left(Failure(apiMessage));
+        }
+      } else {
+        String errorMessage = 'Failed to submit payment. API Error: ${response.statusCode}';
+        try {
+          final errorData = jsonDecode(response.body) as Map<String, dynamic>;
+          errorMessage = errorData['message'] as String? ?? errorMessage;
+        } catch (_) {
+        }
+        log(errorMessage, name: "ShopRepository.confirmPayment", error: response.body);
+        return Left(Failure(errorMessage));
+      }
+    } catch (e, s) {
+      log('Exception in confirmPayment: $e', error: e, stackTrace: s, name: "ShopRepository.confirmPayment");
+      return Left(Failure('An exception occurred: $e'));
     }
   }
 }

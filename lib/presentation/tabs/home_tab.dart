@@ -230,7 +230,8 @@ class _HomeTabState extends State<HomeTab> {
                     ),
                     text: 'E-commerce',
                     onPressed: () {
-                      context.pushNamed(RouteName.items);
+                      //context.pushNamed(RouteName.items);
+                      context.pushNamed(RouteName.cartScreen);
                     },
                   )
                 ],

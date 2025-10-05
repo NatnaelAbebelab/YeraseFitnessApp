@@ -23,14 +23,17 @@ import 'package:yerase/presentation/screens/splash_screen.dart';
 import 'package:yerase/presentation/screens/todo_screen.dart';
 import 'package:yerase/presentation/screens/weight_selector_screen.dart';
 import 'package:yerase/presentation/screens/wishlist_screen.dart';
+import '../bloc/shop/cart/cart_bloc.dart';
 import '../bloc/shop/items/item_detail_bloc.dart';
 import '../dependency_injection.dart';
 import '../presentation/screens/all_packages_screen.dart';
 import '../presentation/screens/audio_player_screen.dart';
 import '../presentation/screens/audiobook_library_screen.dart';
+import '../presentation/screens/cart_screen.dart';
 import '../presentation/screens/change_password_screen.dart';
 import '../presentation/screens/checkout_screen.dart';
 import '../presentation/screens/course_list_screen.dart';
+import '../presentation/screens/ecommerce_payment_confirmation_screen.dart';
 import '../presentation/screens/edit_profile_screen.dart';
 import '../presentation/screens/forgot_password_screen.dart';
 import '../presentation/screens/my_playlists_screen.dart';
@@ -40,6 +43,7 @@ import '../presentation/screens/shop_item_detail_screen.dart';
 import '../presentation/screens/shop_items_list_screen.dart';
 import '../presentation/screens/subscription_detail_screen.dart';
 import '../presentation/screens/transaction_history_screen.dart';
+import '../repositories/package_repository.dart';
 
 class RouteName {
   static const String splash = 'splash_screen';
@@ -81,6 +85,8 @@ class RouteName {
   static const String items = 'shop_items_list_screen';
   static const String itemsDetail = 'shop_item_detail_screen';
   static const String wishlistScreen = 'wishlist_screen';
+  static const String cartScreen = 'cart_screen';
+  static const String ecommercePaymentConfirmation = 'ecommerce_payment_confirmation_screen';
 }
 
 final goRouter = GoRouter(
@@ -419,9 +425,28 @@ final goRouter = GoRouter(
         ),
         GoRoute(
           path: 'wishlist',
-          name: RouteName.wishlistScreen,
-          builder: (context, state) => const WishlistScreen(),
+          name: RouteName.cartScreen,
+          builder: (context, state) => const CartScreen(),
         ),
+        GoRoute(
+          path: '/payment-confirmation',
+          name: RouteName.ecommercePaymentConfirmation, // Add this to RouteName class
+          builder: (context, state) {
+            // Extract parameters passed during navigation
+            final extra = state.extra as Map<String, dynamic>?;
+            final totalPrice = extra?['totalPrice'] as double? ?? 0.0;
+            final totalItems = extra?['totalItems'] as int? ?? 0;
+
+            return RepositoryProvider(
+              create: (context) => serviceLocator<PackageRepository>(),
+              child: PaymentConfirmationScreen(
+                totalPrice: totalPrice,
+                totalItems: totalItems,
+              ),
+            );
+          },
+        ),
+
       ],
     )
   ],

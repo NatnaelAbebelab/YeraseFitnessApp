@@ -30,6 +30,9 @@ const addToWishlist = '$baseUrl/users/shop/add-to-wishlist/'; //.replace(queryPa
 const removeFromWishlist = '$baseUrl/users/shop/delete-wishlist-item/'; //.replace(queryParameters: {'id': id});
 const submitReviewUrl = '$baseUrl/users/shop/add-item-review/';
 const getWishlists = '$baseUrl/users/shop/get-wishlist-items/';
+const getCartItemsUrl = '$baseUrl/users/shop/get-cart-items/';
+const removeFromCart = '$baseUrl/users/shop/delete-cart-item/'; //.replace(queryParameters: {'id': id});'
+const submitEcommercePaymentConfirmation = '$baseUrl/users/payment-confirmation/add-ecommerce-pc/';
 
 const getAllMealPlan = '$baseUrl/users/meal-plans/get-meal-plans/';
 const getMealPlan = '$baseUrl/users/meal-plans/get-meal-plan/'; //.replace(queryParameters: {'id': id});
@@ -62,3 +65,4 @@ const getUserSubscription = '$baseUrl/users/subscription/get-user-subscription/'
 const upgradeSubscription = '$baseUrl/users/subscription/upgrade-subscription/';
 
 const getSubscriptionPayments = '$baseUrl/users/payment-confirmation/get-user-package-pcs/'; // .replace(queryParameters: {'id': 25}
+const getEcommercePayments = '$baseUrl/users/payment-confirmation/get-user-ecommerce-pcs/'; // .replace(queryParameters: {'id': 25}'
