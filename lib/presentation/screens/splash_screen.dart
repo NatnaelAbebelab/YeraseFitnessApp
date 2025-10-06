@@ -43,21 +43,20 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   void animationListener() {
+    if (animationController.isCompleted || !mounted) return;
+
     if (stopCount < stopPoints.length && animation.value >= stopPoints[stopCount]) {
       animationController.stop();
+
+      if (!mounted) return;
       setState(() {
         stopCount++;
       });
+
       if (stopCount < stopPoints.length) {
         Future.delayed(const Duration(seconds: 2), () {
-          animationController.forward();
-        });
-      } else {
-        Future.delayed(const Duration(seconds: 2), () {
-          if (accountCreated) {
-            context.goNamed(RouteName.home);
-          } else {
-            context.goNamed(RouteName.login);
+          if (mounted) {
+            animationController.forward();
           }
         });
       }
