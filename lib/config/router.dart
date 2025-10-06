@@ -37,6 +37,7 @@ import '../presentation/screens/ecommerce_payment_confirmation_screen.dart';
 import '../presentation/screens/edit_profile_screen.dart';
 import '../presentation/screens/forgot_password_screen.dart';
 import '../presentation/screens/my_playlists_screen.dart';
+import '../presentation/screens/payment_methods_screen.dart';
 import '../presentation/screens/playlist_details_screen.dart';
 import '../presentation/screens/profile_screen.dart';
 import '../presentation/screens/shop_item_detail_screen.dart';
@@ -87,6 +88,7 @@ class RouteName {
   static const String wishlistScreen = 'wishlist_screen';
   static const String cartScreen = 'cart_screen';
   static const String ecommercePaymentConfirmation = 'ecommerce_payment_confirmation_screen';
+  static const String paymentMethods = 'payment_methods_screen';
 }
 
 final goRouter = GoRouter(
@@ -95,9 +97,16 @@ final goRouter = GoRouter(
     GoRoute(
       path: '/',
       name: RouteName.splash,
-      builder: (context, state) => SplashScreen(),
+      builder: (context, state) => const SplashScreen(),
       redirect: (context, state) async {
         final prefs = await SharedPreferences.getInstance();
+
+        final bool hasSeenOnboarding = prefs.getBool('hasSeenOnboarding') ?? false;
+
+        if (!hasSeenOnboarding) {
+          return null;
+        }
+
         final bool accountCreated = prefs.getBool('accountCreated') ?? false;
         if (accountCreated) {
           return '/home';
@@ -447,6 +456,29 @@ final goRouter = GoRouter(
           },
         ),
 
+      ],
+    ),
+    GoRoute(
+      name: RouteName.paymentMethods,
+      path: '/payment-methods',
+      builder: (context, state) => const PaymentMethodsScreen(),
+      routes: [
+        // GoRoute(
+        //   path: 'item/:itemId',
+        //   name: RouteName.itemsDetail,
+        //   builder: (context, state) {
+        //     final String itemId = state.pathParameters['itemId'] ?? '';
+        //     if (itemId.isEmpty) {
+        //       return const Scaffold(body: Center(child: Text("Error: Item ID is missing.")));
+        //     }
+        //
+        //     // This setup is PERFECT
+        //     return BlocProvider(
+        //       create: (context) => serviceLocator<ShopItemDetailBloc>(),
+        //       child: ShopItemDetailScreen(itemId: itemId),
+        //     );
+        //   },
+        // ),
       ],
     )
   ],

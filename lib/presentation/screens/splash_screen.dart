@@ -6,6 +6,7 @@ import 'package:yerase/config/router.dart';
 import 'package:yerase/gen/assets.gen.dart';
 import 'package:yerase/presentation/widgets/button_widget.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -20,9 +21,6 @@ class _SplashScreenState extends State<SplashScreen>
   late Animation<double> animation;
   bool accountCreated = false;
   int stopCount = 0;
-  // Adjust stop points as needed. Note:
-  // If your animation starts at 400, you might want to avoid stopping immediately.
-  // For example, use values like 550, 700, 850, and 1000.
   final List<double> stopPoints = [350, 550.0, 700.0, 850.0, 1000.0];
 
   @override
@@ -37,11 +35,10 @@ class _SplashScreenState extends State<SplashScreen>
       CurvedAnimation(
         parent: animationController,
         curve:
-            Curves.fastLinearToSlowEaseIn, // Change this to any curve you like
+            Curves.fastLinearToSlowEaseIn,
       ),
     )..addListener(animationListener);
 
-    // Start animation
     animationController.forward();
   }
 
@@ -56,12 +53,11 @@ class _SplashScreenState extends State<SplashScreen>
           animationController.forward();
         });
       } else {
-        // After last stop point, navigate based on accountCreated flag
         Future.delayed(const Duration(seconds: 2), () {
           if (accountCreated) {
             context.goNamed(RouteName.home);
           } else {
-            context.goNamed(RouteName.login); // or CreateAccount screen route
+            context.goNamed(RouteName.login);
           }
         });
       }
@@ -73,6 +69,15 @@ class _SplashScreenState extends State<SplashScreen>
     animationController.dispose();
 
     super.dispose();
+  }
+
+  Future<void> _onGetStartedPressed() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('hasSeenOnboarding', true);
+
+    if (mounted) {
+      context.goNamed(RouteName.login);
+    }
   }
 
   @override
@@ -183,15 +188,14 @@ class _SplashScreenState extends State<SplashScreen>
                       SizedBox(
                         width: 50.sw,
                         child: ButtonWidget(
-                            height: 48,
-                            verticalPadding: 0,
-                            child: const TextWidget(
-                              text: 'Get Started ',
-                              fontSize: 28,
-                            ),
-                            onPressed: () {
-                              context.goNamed(RouteName.login);
-                            }),
+                          height: 48,
+                          verticalPadding: 0,
+                          onPressed: _onGetStartedPressed,
+                          child: const TextWidget(
+                            text: 'Get Started',
+                            fontSize: 28,
+                          ),
+                        ),
                       )
                     ],
                   ),

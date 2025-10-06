@@ -57,6 +57,7 @@ const getPackagePlan = '$baseUrl/users/package/get-package-plan/'; //.replace(qu
 
 const paymentMethods = '$baseUrl/users/payment-confirmation/get-payment-methods/';
 const subscribePackagePlan = '$baseUrl/users/payment-confirmation/add-package-pc/';
+const getPaymentMethodIcon = '$domain/media/payment-method/icon/';
 
 const getMe = '$baseUrl/users/account/get-me/'; // .replace(queryParameters: {'email': email});
 
