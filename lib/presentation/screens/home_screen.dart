@@ -13,6 +13,7 @@ import 'package:yerase/gen/colors.gen.dart';
 import 'package:yerase/presentation/widgets/background_image_widget.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
 
+import '../../bloc/auth/auth_bloc.dart';
 import '../../bloc/course/course_bloc.dart';
 import '../../bloc/shop/items/item_bloc.dart';
 import '../../bloc/shop/items/item_event.dart';
@@ -73,14 +74,12 @@ class _HomeScreenState extends State<HomeScreen>
                 alignment: Alignment.bottomRight,
                 child: Visibility(
                   visible: showAddMenu,
-                  maintainSize: true, // Keeps its size
+                  maintainSize: true,
                   maintainAnimation: true,
                   maintainState: true,
 
                   child: FloatingActionBubble(
-                    // Menu items
                     items: <Bubble>[
-                      // Floating action menu item
                       Bubble(
                         title: "Todo",
                         iconColor: Colors.black,
@@ -105,7 +104,6 @@ class _HomeScreenState extends State<HomeScreen>
                           _animationController.reverse();
                         },
                       ),
-                      // Floating action menu item
                       Bubble(
                         title: "Audiobook",
                         iconColor: Colors.black,
@@ -118,7 +116,6 @@ class _HomeScreenState extends State<HomeScreen>
                           _animationController.reverse();
                         },
                       ),
-                      //Floating action menu item
                       Bubble(
                         title: "Meal Plan",
                         iconColor: Colors.black,
@@ -133,16 +130,9 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                     ],
                     animation: _animation,
-
-                    // On pressed change animation state
                     onPress: () {},
-
-                    // Floating Action button Icon color
                     iconColor: Colors.transparent,
-
-                    // Flaoting Action button Icon
                     iconData: Icons.add,
-
                     backGroundColor: Colors.transparent,
                   ),
                 ),
@@ -174,102 +164,124 @@ class _HomeScreenState extends State<HomeScreen>
                   width: 130,
                 ),
                 const SizedBox(height: 40),
-                Stack(
-                  children: [
-                    Container(
-                      width: 102,
-                      height: 102,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    Positioned(
-                      bottom: 0,
-                      right: 0,
-                      child: GestureDetector(
-                        onTap: () {
-                          context.pop();
-                          context.pushNamed(RouteName.editProfile);
-                        },
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.black, width: 2),
-                            shape: BoxShape.circle,
-                            color: ColorName.primaryColor,
-                          ),
-                          child: const Icon(
-                            Icons.mode_edit_outline_outlined,
-                            size: 18,
-                          ),
-                        ),
-                      ),
-                    )
-                  ],
-                ),
+
+                // Profile Picture Avatar is commented out as requested
+                /*
                 const SizedBox(height: 40),
+                */
                 _buildDrawerButton(
                   0,
-                  Assets.svgs.progress,
-                  'My Progress ',
+                  Icons.video_library_outlined,
+                  'Courses',
                   onTab: () {
-                    context.pushNamed(RouteName.myProgress);
+                    context.goNamed('shell_courses');
                   },
                 ),
                 _buildDrawerButton(
                   1,
-                  Assets.svgs.tasks,
-                  'Todo list  ',
+                  Icons.restaurant_menu_outlined,
+                  'Meal Plans',
+                  onTab: () {
+                    context.pushNamed(RouteName.mealplans);
+                  },
+                ),
+                _buildDrawerButton(
+                  2,
+                  Icons.headset_mic_outlined,
+                  'Audiobooks',
+                  onTab: () {
+                    context.pushNamed(RouteName.audioBooks);
+                  },
+                ),
+                _buildDrawerButton(
+                  3,
+                  Icons.store_outlined,
+                  'Shop',
+                  onTab: () {
+                    context.goNamed('shell_items');
+                  },
+                ),
+                _buildDrawerButton(
+                  4,
+                  Icons.shopping_cart_outlined,
+                  'My Cart',
+                  onTab: () {
+                    context.pushNamed(RouteName.cartScreen);
+                  },
+                ),
+                _buildDrawerButton(
+                  5,
+                  Icons.favorite_border,
+                  'My Wishlist',
+                  onTab: () {
+                    context.pushNamed(RouteName.wishlistScreen);
+                  },
+                ),
+                _buildDrawerButton(
+                  6,
+                  Icons.payment_outlined,
+                  'Payment Methods',
+                  onTab: () {
+                    context.pushNamed(RouteName.paymentMethods);
+                  },
+                ),
+                _buildDrawerButton(
+                  7,
+                  Icons.playlist_add_check,
+                  'Todo list',
                   onTab: () {
                     context.pushNamed(RouteName.todo);
                   },
                 ),
                 _buildDrawerButton(
-                  2,
-                  Assets.svgs.shop,
-                  'Cart',
-                  onTab: () {
-                    //
-                  },
-                ),
-                _buildDrawerButton(
-                  3,
-                  Assets.svgs.playlist,
-                  'Playlist',
-                  onTab: () {
-                    context.pushNamed(RouteName.myPlaylist);
-                  },
-                ),
-                _buildDrawerButton(
-                  4,
-                  Assets.svgs.settings,
-                  'Settings',
+                  8,
+                  Icons.settings_outlined,
+                  'Profile & Settings',
                   onTab: () {
                     context.pushNamed(RouteName.profile);
                   },
                 ),
+
                 const Spacer(),
+
                 InkWell(
                   onTap: () {
-                    //
+                    context.read<AuthBloc>().add(LogoutUser());
                   },
-                  child: Row(
-                    children: [
-                      SvgPicture.asset(Assets.svgs.logout),
-                      const SizedBox(width: 20),
-                      const TextWidget(
-                        text: 'Log out',
-                        color: Colors.white,
-                      )
-                    ],
+                  child: BlocListener<AuthBloc, AuthState>(
+                    listener: (context, state) {
+                      if (state is LogoutSuccess) {
+                        context.goNamed(RouteName.login);
+                      } else if (state is LogoutFailure) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Logout failed: ${state.error}'),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                      }
+                    },
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.logout,
+                          color: Colors.red.shade400,
+                        ),
+                        const SizedBox(width: 20),
+                        TextWidget(
+                          text: 'Log out',
+                          color: Colors.red.shade400,
+                          weight: FontWeight.w600,
+                        )
+                      ],
+                    ),
                   ),
                 )
               ],
             ),
           ),
         ),
+
         bottomNavigationBar: CurvedNavigationBar(
           backgroundColor: Colors.transparent,
           color: Colors.white,
@@ -337,10 +349,11 @@ class _HomeScreenState extends State<HomeScreen>
         ));
   }
 
-  _buildDrawerButton(int index, String icon, String text,
-      {required Function onTab}) {
-    return GestureDetector(
+  Widget _buildDrawerButton(int index, IconData icon, String text,
+      {required Function() onTab}) {
+    return InkWell(
       onTap: () {
+        context.pop();
         setState(() {
           selectedDrawerindex = index;
         });
@@ -348,18 +361,28 @@ class _HomeScreenState extends State<HomeScreen>
       },
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 5),
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: index == selectedDrawerindex ? Colors.white : null,
+          color: index == selectedDrawerindex
+              ? ColorName.primaryColor.withOpacity(0.9)
+              : null,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
           children: [
-            SvgPicture.asset(icon),
-            const SizedBox(width: 15),
+            Icon(
+              icon,
+              size: 24,
+              color: selectedDrawerindex == index ? Colors.black : Colors.white,
+            ),
+            const SizedBox(width: 20),
             TextWidget(
               text: text,
               color: selectedDrawerindex == index ? Colors.black : Colors.white,
+              weight: selectedDrawerindex == index
+                  ? FontWeight.w600
+                  : FontWeight.normal,
+              fontSize: 16,
             )
           ],
         ),

@@ -77,11 +77,10 @@ class CourseCardWidgets extends StatelessWidget {
           ],
         ),
         clipBehavior: Clip.antiAlias,
-        child: Column( // Outermost Column: responsible for Card's overall vertical structure
-          mainAxisSize: MainAxisSize.min, // Card height wraps its content
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Stack( // Image and its overlays
+            Stack(
               children: [
                 CachedNetworkImage(
                   imageUrl: imagePath,
@@ -117,7 +116,7 @@ class CourseCardWidgets extends StatelessWidget {
                     child: Text(
                       _capitalizeWords(categoryName),
                       style: TextStyle(
-                        color: ColorName.darkColor, // Ensure this contrasts
+                        color: ColorName.darkColor,
                         fontSize: 10,
                         fontWeight: FontWeight.w500,
                       ),
@@ -154,53 +153,49 @@ class CourseCardWidgets extends StatelessWidget {
                 ),
               ],
             ),
-            // This Column now contains title, overview, a Spacer, and lessonCount
-            // It is wrapped by Padding for overall content spacing.
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.max,
-                children: [
-                  TextWidget(
-                    text: _capitalizeWords(title),
-                    fontSize: 15,
-                    weight: FontWeight.w700,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    color: Colors.black87,
-                  ),
-                  const SizedBox(height: 4),
-                  TextWidget(
-                    text: overview,
-                    fontSize: 12,
-                    weight: FontWeight.w400,
-                    color: Colors.grey[700],
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  // If you want the content above to define its height, and then
-                  // lesson count to be at the bottom of THIS Column, use Spacer.
-                  // However, for this to reliably push to the "bottom of the card content area",
-                  // this inner Column would need to expand, which brings back the error
-                  // if the outer Column is MainAxisSize.min.
-
-                  // Let's ensure a minimum space, then the lesson count.
-                  // This won't "fix" it to the card's visual bottom if title/overview are short,
-                  // but it avoids the layout error.
-                  const SizedBox(height: 8), // Minimum space before lesson count
-
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextWidget(
-                      text: '$lessonCount lessons',
-                      fontSize: 11,
-                      weight: FontWeight.w400,
-                      color: Colors.grey[600],
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextWidget(
+                      text: _capitalizeWords(title),
+                      fontSize: 15,
+                      weight: FontWeight.w700,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      color: Colors.black87,
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                ],
+                    const SizedBox(height: 4),
+                    TextWidget(
+                      text: overview,
+                      fontSize: 12,
+                      weight: FontWeight.w400,
+                      color: Colors.grey[700],
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const Spacer(),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Icon(
+                          Icons.video_library_outlined,
+                          color: Colors.grey[600],
+                          size: 14,
+                        ),
+                        const SizedBox(width: 4),
+                        TextWidget(
+                          text: '$lessonCount lessons',
+                          fontSize: 11,
+                          weight: FontWeight.w500,
+                          color: Colors.grey[700],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

@@ -277,6 +277,10 @@ class _CourseListScreenState extends State<CourseListScreen> {
           shadowColor: Colors.black.withOpacity(0.3),
           surfaceTintColor: Colors.transparent,
           scrolledUnderElevation: _showAppBarTitle ? 3.0 : 0.0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_outlined, color: Colors.white),
+            onPressed: () => context.goNamed('shell_home'),
+          ),
         ),
         body: Stack(
           children: [

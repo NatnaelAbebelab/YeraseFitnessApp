@@ -1,6 +1,7 @@
 import 'dart:core';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 import 'package:yerase/bloc/meal-plans/meal_plans_bloc.dart';
 import 'package:yerase/core/constants/url_constants.dart';
@@ -9,6 +10,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:yerase/utils/string_utils.dart';
 import 'package:yerase/gen/colors.gen.dart';
 import '../../bloc/meal-plans/meal_plans_state.dart';
+import '../../config/router.dart';
 
 class RecipesWidget extends StatelessWidget {
   const RecipesWidget({super.key});
@@ -21,11 +23,37 @@ class RecipesWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const TextWidget(
-            text: 'Meal Plans',
-            weight: FontWeight.w700,
-            fontSize: 18,
-            color: Colors.white,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const TextWidget(
+                text: 'Meal Plans',
+                weight: FontWeight.w700,
+                fontSize: 18,
+                color: Colors.white,
+              ),
+              InkWell(
+                onTap: () {
+                  context.pushNamed(RouteName.mealplans);
+                },
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextWidget(
+                        text: 'See more',
+                        fontSize: 12,
+                        color: ColorName.primaryColor),
+                    SizedBox(width: 5),
+                    Icon(
+                      Icons.arrow_forward_ios,
+                      color: ColorName.primaryColor,
+                      size: 12,
+                    )
+                  ],
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 15),
           BlocConsumer<MealPlanBloc, MealPlanState>(

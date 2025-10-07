@@ -211,8 +211,7 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
           scrolledUnderElevation: _showAppBarTitle ? 3.0 : 0.0,
           leading: IconButton(
               icon: Icon(Icons.arrow_back_outlined),
-              onPressed: () => context.pushNamed(RouteName
-                  .home))
+              onPressed: () => context.goNamed('shell_home'))
         ),
         body: Stack(
           children: [

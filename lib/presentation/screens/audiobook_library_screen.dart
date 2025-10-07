@@ -283,7 +283,7 @@ class _AudiobookLibraryViewState extends State<_AudiobookLibraryView> {
         leading: GoRouter.of(context).canPop()
             ? IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.goNamed(RouteName.home),
+          onPressed: () => context.goNamed('shell_home'),
         )
             : null,
       ),

@@ -11,7 +11,6 @@ import 'package:yerase/presentation/widgets/audio_book_card_list.dart';
 import 'package:go_router/go_router.dart';
 import 'package:yerase/presentation/widgets/packages_list.dart';
 import 'package:yerase/presentation/widgets/meal_plans_list_widget.dart';
-import 'package:yerase/presentation/widgets/text_field_widget.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
 import '../../config/router.dart';
 import '../../core/constants/url_constants.dart';
@@ -46,12 +45,28 @@ class _HomeTabState extends State<HomeTab> {
           const SizedBox(height: 50),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const TextWidget(
-                text: 'Welcome To Yerase',
-                color: Colors.white,
-                fontSize: 24,
-                weight: FontWeight.w600,
+              Row(
+                children: [
+                  InkWell(
+                    onTap: () {
+                      Scaffold.of(context).openDrawer();
+                    },
+                    child: const Icon(
+                      Icons.menu,
+                      color: ColorName.primaryColor,
+                      size: 35,
+                    ),
+                  ),
+                  const SizedBox(width: 20),
+                  const TextWidget(
+                    text: 'Welcome To Yerase',
+                    color: Colors.white,
+                    fontSize: 24,
+                    weight: FontWeight.w600,
+                  ),
+                ],
               ),
               SvgPicture.asset(
                 Assets.svgs.yeraseIcon,
@@ -62,40 +77,13 @@ class _HomeTabState extends State<HomeTab> {
             ],
           ),
           const SizedBox(height: 20),
-          Row(
-            children: [
-              InkWell(
-                onTap: () {
-                  Scaffold.of(context).openDrawer();
-                },
-                child: SvgPicture.asset(
-                  Assets.svgs.menu,
-                ),
-              ),
-              const SizedBox(width: 5),
-              Expanded(
-                child: TextFieldWidget(
-                    filledColor: Colors.white,
-                    borderColor: Colors.transparent,
-                    contentPadding: EdgeInsets.zero,
-                    controller: searchController,
-                    hintTextColor: Color(0xFFBCC1CA),
-                    prefix: const Icon(
-                      Icons.search,
-                      size: 24,
-                      color: Color(0xFFBCC1CA),
-                    ),
-                    hintText: 'Search'),
-              )
-            ],
-          ),
           _buildMainPage(),
         ],
       ),
     );
   }
 
-  _buildMainPage() {
+  Expanded _buildMainPage() {
     return Expanded(
       child: SingleChildScrollView(
         child: Column(
@@ -111,7 +99,7 @@ class _HomeTabState extends State<HomeTab> {
                 ),
                 InkWell(
                   onTap: () {
-                    //
+                    context.goNamed('shell_courses');
                   },
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
@@ -191,20 +179,20 @@ class _HomeTabState extends State<HomeTab> {
                 children: [
                   _buildFilterButton(
                     icon: const Icon(
-                    Icons.bookmark_outline,
+                      Icons.video_library_outlined,
                       size: 18,
-                      color: ColorName.primaryColor,
+                      color: ColorName.darkColor,
                     ),
                     text: 'Courses',
                     onPressed: () {
-                      context.pushNamed(RouteName.courses);
+                      context.goNamed('shell_courses');
                     },
                   ),
                   _buildFilterButton(
                     icon: const Icon(
                       Icons.restaurant_menu,
                       size: 18,
-                      color: ColorName.primaryColor,
+                      color: ColorName.darkColor,
                     ),
                     text: 'Meal Plans',
                     onPressed: () {
@@ -213,9 +201,9 @@ class _HomeTabState extends State<HomeTab> {
                   ),
                   _buildFilterButton(
                     icon: const Icon(
-                      Icons.audiotrack,
+                      Icons.headset_mic_outlined,
                       size: 18,
-                      color: ColorName.primaryColor,
+                      color: ColorName.darkColor,
                     ),
                     text: 'Audiobooks',
                     onPressed: () {
@@ -226,12 +214,11 @@ class _HomeTabState extends State<HomeTab> {
                     icon: const Icon(
                       Icons.shopping_bag_outlined,
                       size: 18,
-                      color: ColorName.primaryColor,
+                      color: ColorName.darkColor,
                     ),
                     text: 'E-commerce',
                     onPressed: () {
-                      //context.pushNamed(RouteName.items);
-                      context.pushNamed(RouteName.paymentMethods);
+                      context.goNamed('shell_items');
                     },
                   )
                 ],
@@ -248,6 +235,7 @@ class _HomeTabState extends State<HomeTab> {
                 ),
                 InkWell(
                   onTap: () {
+                    context.goNamed('shell_items');
                   },
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
@@ -270,6 +258,7 @@ class _HomeTabState extends State<HomeTab> {
             ),
             const SizedBox(height: 15),
             const ShopItemListHorizontalScroll(),
+            const SizedBox(height: 5),
             const PackagesList(),
             const RecipesWidget(),
             const AudioBooksList(),
@@ -284,7 +273,7 @@ class _HomeTabState extends State<HomeTab> {
     );
   }
 
-  _buildFilterButton({
+  Padding _buildFilterButton({
     required Widget icon,
     required String text,
     required Function() onPressed,
@@ -293,7 +282,7 @@ class _HomeTabState extends State<HomeTab> {
       padding: const EdgeInsets.only(right: 10),
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.white,
+            backgroundColor: ColorName.primaryColor,
             padding: const EdgeInsets.symmetric(horizontal: 12)),
         onPressed: onPressed,
         child: Row(
@@ -311,7 +300,7 @@ class _HomeTabState extends State<HomeTab> {
     );
   }
 
-  _buildAboutUs() {
+  Container _buildAboutUs() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
       width: 100.sw,

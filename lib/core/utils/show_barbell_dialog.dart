@@ -161,7 +161,7 @@ showBarbellDialog(BuildContext context) {
                           ),
                           onPressed: () {
                             context.pop();
-                            context.pushNamed(RouteName.shoppingCart);
+                            context.pushNamed(RouteName.cartScreen);
                           }),
                     ),
                   ],

@@ -5,7 +5,6 @@ import 'package:yerase/config/router.dart';
 import 'package:yerase/gen/assets.gen.dart';
 import 'package:yerase/gen/colors.gen.dart';
 import 'package:yerase/presentation/widgets/audio_book_card_list.dart';
-import 'package:yerase/presentation/widgets/audio_books_widget.dart';
 import 'package:yerase/presentation/widgets/course_card_widget.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
 
@@ -116,7 +115,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
                     description: 'exercise for everyone',
                     duration: 7,
                     onTab: () {
-                      context.pushNamed(RouteName.playlistDetail);
+                      context.pushNamed(RouteName.playlistDetails);
                     },
                   ),
                   CourseCardWidget(
@@ -125,7 +124,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
                     description: '5 steps process to practice your breath',
                     duration: 7,
                     onTab: () {
-                      context.pushNamed(RouteName.playlistDetail);
+                      context.pushNamed(RouteName.playlistDetails);
                     },
                   ),
                 ],

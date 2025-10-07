@@ -48,7 +48,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_outlined, color: Colors.white),
-          onPressed: () => context.pushNamed(RouteName.home),
+          onPressed: () => context.goNamed('shell_home'),
         ),
       ),
       extendBodyBehindAppBar: true,

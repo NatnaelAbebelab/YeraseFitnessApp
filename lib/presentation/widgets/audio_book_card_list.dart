@@ -1,11 +1,14 @@
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:yerase/core/constants/url_constants.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
 import '../../bloc/audiobooks/audiobook_bloc.dart';
 import '../../bloc/audiobooks/audiobook_event.dart';
 import '../../bloc/audiobooks/audiobook_state.dart';
+import '../../config/router.dart';
+import '../../gen/colors.gen.dart';
 import 'audio_books_widget.dart';
 
 class AudioBooksList extends StatelessWidget {
@@ -26,11 +29,37 @@ class AudioBooksList extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 25),
-            const TextWidget(
-              text: 'Audiobooks',
-              weight: FontWeight.w700,
-              fontSize: 18,
-              color: Colors.white,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const TextWidget(
+                  text: 'Audiobooks',
+                  weight: FontWeight.w700,
+                  fontSize: 18,
+                  color: Colors.white,
+                ),
+                InkWell(
+                  onTap: () {
+                    context.pushNamed(RouteName.audioBooks);
+                  },
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextWidget(
+                          text: 'See more',
+                          fontSize: 12,
+                          color: ColorName.primaryColor),
+                      SizedBox(width: 5),
+                      Icon(
+                        Icons.arrow_forward_ios,
+                        color: ColorName.primaryColor,
+                        size: 12,
+                      )
+                    ],
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 15),
             SizedBox(

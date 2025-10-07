@@ -140,7 +140,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
       padding: const EdgeInsets.symmetric(vertical: 15),
       child: GestureDetector(
         onTap: () {
-          context.pushNamed(RouteName.mealPlan);
+          context.pushNamed(RouteName.mealplans);
         },
         child: Stack(
           clipBehavior: Clip.none,
