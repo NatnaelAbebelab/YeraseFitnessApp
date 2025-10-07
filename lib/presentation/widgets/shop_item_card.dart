@@ -125,7 +125,7 @@ class _ShopItemCardState extends State<ShopItemCard> with SingleTickerProviderSt
           fontSize: style?.fontSize ?? 12,
           weight: style?.fontWeight ?? FontWeight.w400,
           color: style?.color ?? (isDark ? Colors.grey[400] : Colors.grey[700]),
-          maxLines: 2,
+          maxLines: 1,
           overflow: TextOverflow.ellipsis,
         );
       }
