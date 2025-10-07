@@ -9,6 +9,7 @@ import 'package:yerase/gen/assets.gen.dart';
 import 'package:yerase/gen/colors.gen.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
 import '../../bloc/auth/auth_bloc.dart';
+import '../widgets/confirmation_dialog_bottom_sheet.dart';
 import '../widgets/floating_action_bubble.dart' show Bubble, FloatingActionBubble;
 
 class ScaffoldWithNavBar extends StatefulWidget {
@@ -84,6 +85,32 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
       context.goNamed('shell_items');
       break;
   }
+  }
+
+  void _showLogoutConfirmationDialog(BuildContext context) {
+    showReusableConfirmationBottomSheet(
+      context: context,
+      iconData: Icons.logout_rounded,
+      iconColor: Colors.redAccent,
+      title: 'Log Out',
+      description: 'Are you sure you want to log out?',
+      backgroundColor: ColorName.darkColor,
+      actions: [
+        BottomSheetAction(
+          text: 'CANCEL',
+          onPressed: () {
+          },
+          isPrimary: false,
+        ),
+        BottomSheetAction(
+          text: 'LOG OUT',
+          onPressed: () {
+            context.read<AuthBloc>().add(LogoutUser());
+          },
+          isPrimary: true,
+        ),
+      ],
+    );
   }
 
   @override
@@ -239,7 +266,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
 
               InkWell(
                 onTap: () {
-                  context.read<AuthBloc>().add(LogoutUser());
+                  _showLogoutConfirmationDialog(context);
                 },
                 child: BlocListener<AuthBloc, AuthState>(
                   listener: (context, state) {

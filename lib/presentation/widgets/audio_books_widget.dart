@@ -112,7 +112,7 @@ class AudioBookCardWidget extends StatelessWidget {
                     )
                         : Icon(
                       isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                      color: Colors.white,
+                      color: ColorName.darkColor,
                       size: 28,
                     ),
                   ),

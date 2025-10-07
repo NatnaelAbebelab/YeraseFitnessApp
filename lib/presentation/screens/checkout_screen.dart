@@ -388,7 +388,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                   ),
                                   onPressed: () {
                                     context.pop();
-                                    context.goNamed(RouteName.home);
+                                    context.goNamed('shell_home');
                                   })
                             ],
                           ),

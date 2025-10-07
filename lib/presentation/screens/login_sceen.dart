@@ -161,7 +161,7 @@ class _LoginSceenState extends State<LoginSceen>
               listener: (context, state) {
                 if (state is LoginSuccess) {
                   _saveLoginFlag();
-                  context.goNamed(RouteName.home);
+                  context.goNamed('shell_home');
                 } else if (state is LoginFail) {
                   const String notActivatedMessageIndicator =
                       "Your account is not activated.";
