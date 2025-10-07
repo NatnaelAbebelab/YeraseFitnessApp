@@ -72,7 +72,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                   backgroundColor: ColorName.darkColor,
                   child: ListView.builder(
                     padding: EdgeInsets.only(
-                      top: MediaQuery.of(context).padding.top + 10,
+                      top: MediaQuery.of(context).padding.top + 12,
                       left: 16,
                       right: 16,
                       bottom: 20,
