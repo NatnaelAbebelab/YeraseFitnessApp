@@ -141,7 +141,10 @@ class _HomeTabState extends State<HomeTab> {
                         overview: state.courses[index].overview,
                         lessonCount: state.courses[index].lessonCount,
                         onTab: () {
-                          //
+                          context.pushNamed(
+                            RouteName.courseDetail,
+                            pathParameters: {'courseId': state.courses[index].id},
+                          );
                         },
                       );
                     },

@@ -548,8 +548,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                   iconTheme: IconThemeData(color: Colors.white),
                   leading: IconButton(
                       icon: Icon(Icons.arrow_back_outlined),
-                      onPressed: () => context.pushNamed(RouteName
-                          .items)),
+                      onPressed: () => context.goNamed('shell_items')),
                 ),
                 body: const Center(
                     child: CircularProgressIndicator(
@@ -569,8 +568,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                   iconTheme: IconThemeData(color: Colors.white),
                   leading: IconButton(
                       icon: Icon(Icons.arrow_back_outlined),
-                      onPressed: () => context.pushNamed(RouteName
-                          .items)),
+                      onPressed: () => context.goNamed('shell_items')),
                 ),
                 body: Center(
                   child: Padding(
@@ -617,7 +615,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                         if (context.canPop()) {
                           context.pop();
                         } else {
-                          context.goNamed(RouteName.items);
+                          context.goNamed('shell_items');
                         }
                       }),
                 ),
@@ -708,7 +706,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                       if (context.canPop()) {
                         context.pop();
                       } else {
-                        context.goNamed(RouteName.items);
+                        context.goNamed('shell_items');
                       }
                     }),
                 backgroundColor: _showAppBarBackground
