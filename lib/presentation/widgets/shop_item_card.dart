@@ -311,7 +311,7 @@ class _ShopItemCardState extends State<ShopItemCard> with SingleTickerProviderSt
                         fontSize: 15.0,
                         weight: FontWeight.bold,
                         color: Colors.black87,
-                        maxLines: 2,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 5.0),
@@ -333,7 +333,7 @@ class _ShopItemCardState extends State<ShopItemCard> with SingleTickerProviderSt
                         children: [
                           if (widget.price != null && widget.price!.isNotEmpty)
                             TextWidget(
-                              text: '\Br.${widget.price}',
+                              text: 'Br.${widget.price}',
                               fontSize: 16.0,
                               weight: FontWeight.bold,
                               color: ColorName.darkColor,
