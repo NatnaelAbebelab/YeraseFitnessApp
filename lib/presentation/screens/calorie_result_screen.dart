@@ -143,8 +143,8 @@ class CalorieResultScreen extends StatelessWidget {
   }
 
   Widget _buildPlanDetailsView(BuildContext context, CaloriePlan plan) {
-    return Padding(
-      padding: const EdgeInsets.all(20.0),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 100.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -156,16 +156,15 @@ class CalorieResultScreen extends StatelessWidget {
             weight: FontWeight.bold,
             color: Colors.white,
           ),
-          const SizedBox(height: 12),
-          Expanded(
-            child: ListView.separated(
-              padding: EdgeInsets.zero,
-              itemCount: plan.meals.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 16),
-              itemBuilder: (context, index) {
-                return _buildMealCard(context, plan.meals[index]);
-              },
-            ),
+          const SizedBox(height: 5),
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: plan.meals.length,
+            separatorBuilder: (context, index) => const SizedBox(height: 16),
+            itemBuilder: (context, index) {
+              return _buildMealCard(context, plan.meals[index]);
+            },
           ),
         ],
       ),
