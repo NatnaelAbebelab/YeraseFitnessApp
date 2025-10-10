@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:yerase/bloc/calorie_calculator/calorie_calculator_bloc.dart';
 import 'package:yerase/repositories/get_me_repository.dart';
 import 'package:yerase/repositories/package_repository.dart';
 
@@ -70,6 +71,7 @@ class MainApp extends StatelessWidget {
           BlocProvider(create: (context) => serviceLocator<ProfileBloc>()),
           BlocProvider(create: (context) => serviceLocator<TransactionBloc>()),
           BlocProvider(create: (context) => serviceLocator<EcommercePaymentBloc>()),
+          BlocProvider(create: (context) => serviceLocator<CalorieCalculatorBloc>()),
         ],
         child: ResponsiveApp(
           builder: (context) {

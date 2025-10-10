@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../gen/colors.gen.dart';
+
 class LoadingWidget extends StatelessWidget {
   const LoadingWidget({super.key});
 
@@ -10,7 +12,7 @@ class LoadingWidget extends StatelessWidget {
         width: 30,
         height: 30,
         child: CircularProgressIndicator(
-          color: Colors.white,
+          color: ColorName.darkColor,
           strokeWidth: 2,
         ),
       ),

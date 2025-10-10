@@ -12,10 +12,11 @@ String capitalizeWords(String input) {
 }
 
 
-class ShopFilterModal extends StatefulWidget {  final ShopFilterOptions currentFilters;
-final List<String> availableShopCategories;
-final Function(ShopFilterOptions) onApplyFilters;
-final double maxPriceLimit;
+class ShopFilterModal extends StatefulWidget {
+  final ShopFilterOptions currentFilters;
+  final List<String> availableShopCategories;
+  final Function(ShopFilterOptions) onApplyFilters;
+  final double maxPriceLimit;
 
 const ShopFilterModal({
   super.key,

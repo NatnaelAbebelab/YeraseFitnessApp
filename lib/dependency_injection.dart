@@ -17,10 +17,12 @@ import 'package:yerase/bloc/subscription/subscription_bloc.dart';
 import 'package:yerase/bloc/profile/profile_bloc.dart';
 
 import 'package:yerase/core/connection/client.dart';
+import 'package:yerase/repositories/calorie_calculator_repository.dart';
 import 'package:yerase/repositories/get_me_repository.dart';
 import 'package:yerase/repositories/reset_password_repository.dart';
 import 'package:yerase/repositories/todo_repository.dart';
 import 'package:yerase/repositories/package_repository.dart';
+import 'bloc/calorie_calculator/calorie_calculator_bloc.dart';
 import 'bloc/course/course_detail_bloc.dart';
 import 'bloc/ecommerce-transaction/ecommerce_payment_bloc.dart';
 import 'bloc/meal-plans/meal_plan_detail_bloc.dart';
@@ -95,6 +97,11 @@ void registerDependencies() {
   serviceLocator.registerLazySingleton<PlaylistRepository>(
         () => PlaylistRepository(client: serviceLocator()),
   );
+
+  serviceLocator.registerLazySingleton<CalorieCalculatorRepository>(
+        () => CalorieCalculatorRepository(client: serviceLocator()),
+  );
+
 
   // Blocs registration
   serviceLocator.registerFactory<AuthBloc>(
@@ -184,6 +191,10 @@ void registerDependencies() {
 
   serviceLocator.registerFactory<PlaylistBloc>(
           () => PlaylistBloc(playlistRepository: serviceLocator<PlaylistRepository>())
+  );
+
+  serviceLocator.registerFactory<CalorieCalculatorBloc>(
+          () => CalorieCalculatorBloc(calorieCalculatorRepository: serviceLocator<CalorieCalculatorRepository>())
   );
 }
 
