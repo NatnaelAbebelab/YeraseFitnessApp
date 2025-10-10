@@ -140,13 +140,13 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                   },
                 ),
                 Bubble(
-                  title: "Progress",
+                  title: "Calorie",
                   iconColor: Colors.black,
                   bubbleColor: ColorName.primaryColor,
-                  icon: Icons.trending_up_sharp,
+                  icon: Icons.calculate_outlined,
                   titleStyle: const TextStyle(fontSize: 16, color: Colors.black),
                   onPress: () {
-                    context.pushNamed(RouteName.myProgress);
+                    context.pushNamed(RouteName.calorieCalculator); //myProgress
                     _animationController.reverse();
                   },
                 ),

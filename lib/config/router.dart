@@ -29,6 +29,7 @@ import '../dependency_injection.dart';
 import '../presentation/screens/all_packages_screen.dart';
 import '../presentation/screens/audio_player_screen.dart';
 import '../presentation/screens/audiobook_library_screen.dart';
+import '../presentation/screens/calorie_calculator_screen.dart';
 import '../presentation/screens/cart_screen.dart';
 import '../presentation/screens/change_password_screen.dart';
 import '../presentation/screens/checkout_screen.dart';
@@ -136,6 +137,7 @@ class RouteName {
   static const String cartScreen = '/cart';
   static const String ecommercePaymentConfirmation = '/payment-confirmation';
   static const String paymentMethods = '/payment-methods';
+  static const String calorieCalculator = '/calorie-calculator';
 }
 
 
@@ -657,5 +659,10 @@ final goRouter = GoRouter(
           final totalItems = extra?['totalItems'] as int? ?? 0;
           return RepositoryProvider(create: (context) => serviceLocator<PackageRepository>(), child: PaymentConfirmationScreen(totalPrice: totalPrice, totalItems: totalItems));
         }),
+    GoRoute(
+      path: RouteName.calorieCalculator,
+      name: RouteName.calorieCalculator,
+      builder: (context, state) => const CalorieCalculatorScreen(),
+    ),
   ],
 );

@@ -67,3 +67,7 @@ const upgradeSubscription = '$baseUrl/users/subscription/upgrade-subscription/';
 
 const getSubscriptionPayments = '$baseUrl/users/payment-confirmation/get-user-package-pcs/'; // .replace(queryParameters: {'id': 25}
 const getEcommercePayments = '$baseUrl/users/payment-confirmation/get-user-ecommerce-pcs/'; // .replace(queryParameters: {'id': 25}'
+
+const calorieCalculatorUrl = '$baseUrl/users/calorie/calculate/';
+const mealImageUrl = '$domain/media/meal/calorie/';
+
