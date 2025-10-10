@@ -232,7 +232,7 @@ class CalorieResultScreen extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
+        color: ColorName.darkColor,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -244,8 +244,8 @@ class CalorieResultScreen extends StatelessWidget {
             ),
             child: CachedNetworkImage(
               imageUrl: imageUrl,
-              width: 100,
-              height: 100,
+              width: 112,
+              height: 112,
               fit: BoxFit.cover,
               placeholder: (context, url) => Container(color: Colors.grey.shade800),
               errorWidget: (context, url, error) => const Icon(Icons.fastfood, color: Colors.white30, size: 40),
