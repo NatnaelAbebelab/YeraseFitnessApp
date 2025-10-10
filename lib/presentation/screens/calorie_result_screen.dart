@@ -131,7 +131,9 @@ class CalorieResultScreen extends StatelessWidget {
 
   Widget _buildTabBar(BuildContext context, List<String> titles) {
     return TabBar(
+      isScrollable: true,
       tabs: titles.map((title) => Tab(text: title)).toList(),
+      tabAlignment: TabAlignment.start,
       indicatorColor: ColorName.primaryColor,
       dividerColor: Colors.transparent,
       splashFactory: NoSplash.splashFactory,
@@ -232,7 +234,7 @@ class CalorieResultScreen extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
+        color: ColorName.darkColor,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -244,8 +246,8 @@ class CalorieResultScreen extends StatelessWidget {
             ),
             child: CachedNetworkImage(
               imageUrl: imageUrl,
-              width: 100,
-              height: 100,
+              width: 120,
+              height: 120,
               fit: BoxFit.cover,
               placeholder: (context, url) => Container(color: Colors.grey.shade800),
               errorWidget: (context, url, error) => const Icon(Icons.fastfood, color: Colors.white30, size: 40),
