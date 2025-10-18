@@ -175,6 +175,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(
         title: const TextWidget(
           text: 'Change Your Password',
@@ -184,7 +185,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         ),
         backgroundColor: Colors.transparent,
         elevation: 1,
-        centerTitle: true,
       ),
       extendBodyBehindAppBar: true,
       body: BlocListener<AuthBloc, AuthState>(
