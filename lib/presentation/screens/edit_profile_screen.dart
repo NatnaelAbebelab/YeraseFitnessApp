@@ -190,7 +190,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ),
         backgroundColor: Colors.transparent,
         elevation: 1,
-        centerTitle: true,
       ),
       extendBodyBehindAppBar: true,
       body: BlocListener<ProfileBloc, ProfileState>(

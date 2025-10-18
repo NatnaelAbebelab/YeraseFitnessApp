@@ -423,7 +423,10 @@ class _CourseListScreenState extends State<CourseListScreen> {
                                     overview: course.overview,
                                     lessonCount: course.lessonCount,
                                     onTab: () {
-                                      context.pushNamed(RouteName.courseDetail, extra: course.id);
+                                      context.pushNamed(
+                                        RouteName.courseDetail,
+                                        pathParameters: {'courseId': course.id.toString()},
+                                      );
                                     },
                                   );
                                 },
