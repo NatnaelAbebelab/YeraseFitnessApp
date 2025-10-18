@@ -458,7 +458,12 @@ class _MealPlanListScreenState extends State<MealPlanListScreen> {
     final String courseCategory = mealPlan.courseName.isNotEmpty ? mealPlan.courseName : "General";
     return GestureDetector(
       onTap: () {
-        context.pushNamed(RouteName.mealPlanDetail, extra: mealPlan.id);
+        context.pushNamed(
+          RouteName.mealPlanDetail,
+          pathParameters: {
+            'mealPlanId': mealPlan.id.toString(),
+          },
+        );
       },
       child: Card(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
