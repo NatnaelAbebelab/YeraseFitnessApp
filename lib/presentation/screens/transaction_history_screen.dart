@@ -287,7 +287,11 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen>
             },
             color: ColorName.primaryColor,
             child: ListView.builder(
-              padding: EdgeInsets.only(top: kToolbarHeight + kTextTabBarHeight + 20, left: 16, right: 16, bottom: 20),
+              padding: EdgeInsets.only(
+                  top: MediaQuery.of(context).padding.top + 20,
+                  left: 16,
+                  right: 16,
+                  bottom: 20),
               itemCount: transactions.length,
               itemBuilder: (context, index) => _buildEcommerceTransactionCard(transactions[index]),
             ),
