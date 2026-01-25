@@ -226,6 +226,7 @@ class AudioBookBloc extends Bloc<AudioBookEvent, AudioBookState> {
   Future<void> _onTogglePlayPause(
       TogglePlayPause event, Emitter<AudioBookState> emit) async {
     log("--- _onTogglePlayPause START (BLoC) ---", name: "AudioBookBloc");
+    final sound = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
     if (state is! AudioBookLoaded) {
       log("_onTogglePlayPause: State is not AudioBookLoaded, returning.", name: "AudioBookBloc");
       return;

@@ -109,7 +109,7 @@ class AudioBooksList extends StatelessWidget {
           ),
         );
       }
-
+      
       return ListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: state.audioBooks.length,
@@ -118,7 +118,6 @@ class AudioBooksList extends StatelessWidget {
           final bool isThisBookActive = state.activeAudioId == book.id;
           final bool isThisBookActuallyPlaying = isThisBookActive && state.playbackStatus == PlaybackUiStatus.playing;
           final bool isThisBookBuffering = isThisBookActive && state.playbackStatus == PlaybackUiStatus.loading;
-
           return AudioBookCardWidget(
             thumbnailUrl: getAudiobookThumbnailUrl + book.thumbnail,
             title: book.title,
