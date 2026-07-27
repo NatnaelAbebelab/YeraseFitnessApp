@@ -14,7 +14,6 @@ class ShopItemDetailBloc extends Bloc<ShopItemDetailEvent, ShopItemDetailState> 
     on<AddItemToCart>(_onAddItemToCart);
     on<SubmitReview>(_onSubmitReview);
     on<AddItemToWishlist>(_onAddItemToWishlist);
-    on<RemoveItemFromWishlist>(_onRemoveItemFromWishlist);
   }
 
   Future<void> _onFetchShopItemDetail(FetchShopItemDetail event, Emitter<ShopItemDetailState> emit) async {
@@ -70,12 +69,4 @@ class ShopItemDetailBloc extends Bloc<ShopItemDetailEvent, ShopItemDetailState> 
     );
   }
 
-  Future<void> _onRemoveItemFromWishlist(RemoveItemFromWishlist event, Emitter<ShopItemDetailState> emit) async {
-    final result = await shopRepository.removeItemFromWishlist(event.itemId);
-
-    result.fold(
-          (failure) => emit(ShopItemDetailActionFailure(failure.reason)),
-          (successMessage) => emit(ShopItemDetailActionSuccess(successMessage)),
-    );
-  }
 }

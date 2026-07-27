@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 import 'package:dartz/dartz.dart';
-import 'package:http_interceptor/http/intercepted_client.dart';
 import 'package:http_interceptor/http_interceptor.dart';
 import 'package:yerase/core/constants/url_constants.dart';
 import 'package:yerase/data/package_payment_confirmation_model.dart';
@@ -85,7 +84,7 @@ class TransactionRepository {
       log('[TransactionRepository] Unexpected error getting package payment history: $e',
           error: e, stackTrace: stackTrace);
       return Left(
-          Failure('An unexpected error occurred: ${e.toString()}'));
+          Failure(Failure.userMessage('An unexpected error occurred: $e')));
     }
   }
 
@@ -125,7 +124,7 @@ class TransactionRepository {
       }
     } catch (e, stackTrace) {
       log('[TransactionRepository] Unexpected error getting e-commerce payment history: $e', error: e, stackTrace: stackTrace);
-      return Left(Failure('An unexpected error occurred: ${e.toString()}'));
+      return Left(Failure(Failure.userMessage('An unexpected error occurred: $e')));
     }
   }
 }

@@ -56,7 +56,7 @@ class CalorieCalculatorRepository {
       }
     } catch (e, stackTrace) {
       log('Exception during calorie calculation: $e', error: e, stackTrace: stackTrace, name: "CalorieCalculatorRepository");
-      return Left(Failure('An unexpected error occurred: $e'));
+      return Left(Failure(Failure.userMessage('An unexpected error occurred: $e')));
     }
   }
 }

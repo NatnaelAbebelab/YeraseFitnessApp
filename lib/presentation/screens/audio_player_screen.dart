@@ -37,7 +37,8 @@ class AudioPlayerScreen extends StatefulWidget {
 
 class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
   final ScrollController _timedTextScrollController = ScrollController();
-  final TextEditingController _newPlaylistNameController = TextEditingController();
+  final TextEditingController _newPlaylistNameController =
+      TextEditingController();
 
   @override
   void initState() {
@@ -51,10 +52,12 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
     super.dispose();
   }
 
-  bool _canUserInteractWithPlaylistsBasedOnSourceType(BuildContext currentContext) {
+  bool _canUserInteractWithPlaylistsBasedOnSourceType(
+      BuildContext currentContext) {
     final audioState = BlocProvider.of<AudioBookBloc>(currentContext).state;
     if (audioState is AudioBookLoaded) {
-      final isFullSource = audioState.activeAudioSourceType == AudioSourceType.full;
+      final isFullSource =
+          audioState.activeAudioSourceType == AudioSourceType.full;
       log("[AudioPlayerScreen] Checking playlist permissions: isFullSource=$isFullSource");
       return isFullSource;
     }
@@ -63,11 +66,12 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
   }
 
   void _handleMoreOptions(AudioBook audiobook) {
-    final bool canInteractWithPlaylists = _canUserInteractWithPlaylistsBasedOnSourceType(context);
+    final bool canInteractWithPlaylists =
+        _canUserInteractWithPlaylistsBasedOnSourceType(context);
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: ColorName.darkColor.withOpacity(0.97),
+      backgroundColor: ColorName.darkColor.withValues(alpha: 0.97),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(24.0),
@@ -93,16 +97,20 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
               ),
               if (canInteractWithPlaylists) ...[
                 ListTile(
-                  leading: const Icon(Icons.playlist_add_rounded, color: ColorName.primaryColor),
-                  title: const Text('Add to Playlist', style: TextStyle(color: Colors.white)),
+                  leading: const Icon(Icons.playlist_add_rounded,
+                      color: ColorName.primaryColor),
+                  title: const Text('Add to Playlist',
+                      style: TextStyle(color: Colors.white)),
                   onTap: () {
                     Navigator.pop(moreOptionsContext);
                     _showAddToPlaylistModal(audiobook);
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.playlist_play, color: ColorName.primaryColor),
-                  title: const Text('View My Playlists', style: TextStyle(color: Colors.white)),
+                  leading: const Icon(Icons.playlist_play,
+                      color: ColorName.primaryColor),
+                  title: const Text('View My Playlists',
+                      style: TextStyle(color: Colors.white)),
                   onTap: () {
                     Navigator.pop(moreOptionsContext);
                     context.pushNamed(RouteName.playlists);
@@ -110,12 +118,13 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                 ),
               ] else ...[
                 ListTile(
-                  leading: Icon(Icons.playlist_add_rounded, color: Colors.grey[700]),
-                  title: Text('Add to Playlist', style: TextStyle(color: Colors.grey[700])),
+                  leading:
+                      Icon(Icons.playlist_add_rounded, color: Colors.grey[700]),
+                  title: Text('Add to Playlist',
+                      style: TextStyle(color: Colors.grey[700])),
                   subtitle: Text(
                       'Available with a subscription that includes audiobooks access.',
-                      style: TextStyle(color: Colors.grey[600], fontSize: 11)
-                  ),
+                      style: TextStyle(color: Colors.grey[600], fontSize: 11)),
                   onTap: () {
                     Navigator.pop(moreOptionsContext);
                     app_snackbar.showSnackBar(
@@ -127,11 +136,11 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                 ),
                 ListTile(
                   leading: Icon(Icons.playlist_play, color: Colors.grey[700]),
-                  title: Text('View My Playlists', style: TextStyle(color: Colors.grey[700])),
+                  title: Text('View My Playlists',
+                      style: TextStyle(color: Colors.grey[700])),
                   subtitle: Text(
                       'Available with a subscription that includes audiobooks access.',
-                      style: TextStyle(color: Colors.grey[600], fontSize: 11)
-                  ),
+                      style: TextStyle(color: Colors.grey[600], fontSize: 11)),
                   onTap: () {
                     Navigator.pop(moreOptionsContext);
                     app_snackbar.showSnackBar(
@@ -143,21 +152,29 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                 ),
               ],
               ListTile(
-                leading: const Icon(Icons.favorite_border_rounded, color: ColorName.primaryColor),
-                title: const Text('Save to Favorites (Placeholder)', style: TextStyle(color: Colors.white)),
+                leading: const Icon(Icons.favorite_border_rounded,
+                    color: ColorName.primaryColor),
+                title: const Text('Save to Favorites (Placeholder)',
+                    style: TextStyle(color: Colors.white)),
                 onTap: () {
                   Navigator.pop(moreOptionsContext);
                   log("Save to Favorites tapped for ${audiobook.title}");
-                  app_snackbar.showSnackBar(context, 'Favorites (not yet implemented)', isError: true);
+                  app_snackbar.showSnackBar(
+                      context, 'Favorites (not yet implemented)',
+                      isError: true);
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.share_rounded, color: ColorName.primaryColor),
-                title: const Text('Share (Placeholder)', style: TextStyle(color: Colors.white)),
+                leading: const Icon(Icons.share_rounded,
+                    color: ColorName.primaryColor),
+                title: const Text('Share (Placeholder)',
+                    style: TextStyle(color: Colors.white)),
                 onTap: () {
                   Navigator.pop(moreOptionsContext);
                   log("Share action tapped for ${audiobook.title}");
-                  app_snackbar.showSnackBar(context, 'Share (not yet implemented)', isError: true);
+                  app_snackbar.showSnackBar(
+                      context, 'Share (not yet implemented)',
+                      isError: true);
                 },
               ),
             ],
@@ -173,8 +190,11 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
     final currentState = playlistBloc.state;
 
     if (currentState is PlaylistInitial ||
-        (currentState is PlaylistFailure && !currentState.reason.toLowerCase().contains("loading")) ||
-        (currentState is UserPlaylistsLoaded && currentState.playlists.isEmpty && !currentState.hasReachedMax)) {
+        (currentState is PlaylistFailure &&
+            !currentState.reason.toLowerCase().contains("loading")) ||
+        (currentState is UserPlaylistsLoaded &&
+            currentState.playlists.isEmpty &&
+            !currentState.hasReachedMax)) {
       log("[AudioPlayerScreen] _showAddToPlaylistModal: Dispatching initial LoadUserPlaylists");
       playlistBloc.add(const LoadUserPlaylists(isInitialLoad: true));
     }
@@ -182,7 +202,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: ColorName.darkColor.withOpacity(0.97),
+      backgroundColor: ColorName.darkColor.withValues(alpha: 0.97),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(24.0),
@@ -207,7 +227,8 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                       children: <Widget>[
                         Center(
                           child: Padding(
-                            padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
+                            padding:
+                                const EdgeInsets.only(top: 8.0, bottom: 8.0),
                             child: Container(
                               width: 40,
                               height: 5,
@@ -239,21 +260,29 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                               child: TextField(
                                 controller: _newPlaylistNameController,
                                 autofocus: false,
-                                style: const TextStyle(color: Colors.white, fontSize: 16),
+                                style: const TextStyle(
+                                    color: Colors.white, fontSize: 16),
                                 decoration: InputDecoration(
                                   hintText: "New playlist name...",
-                                  hintStyle: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 14),
+                                  hintStyle: TextStyle(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.5),
+                                      fontSize: 14),
                                   filled: true,
-                                  fillColor: Colors.white.withOpacity(0.08),
+                                  fillColor:
+                                      Colors.white.withValues(alpha: 0.08),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10.0),
                                     borderSide: BorderSide.none,
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(10.0),
-                                    borderSide: const BorderSide(color: ColorName.primaryColor, width: 1.5),
+                                    borderSide: const BorderSide(
+                                        color: ColorName.primaryColor,
+                                        width: 1.5),
                                   ),
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 12.0),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 14.0, vertical: 12.0),
                                 ),
                                 cursorColor: ColorName.primaryColor,
                                 onChanged: (text) {
@@ -265,23 +294,34 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                             ElevatedButton(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: ColorName.primaryColor,
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 10),
                                 minimumSize: const Size(70, 42),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.0)),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10.0)),
                               ),
-                              onPressed: _newPlaylistNameController.text.trim().isEmpty
-                                  ? null
-                                  : () {
-                                final playlistName = _newPlaylistNameController.text.trim();
-                                BlocProvider.of<PlaylistBloc>(builderContext).add(
-                                  CreateNewPlaylist(
-                                    name: playlistName,
-                                    audioIds: [audiobookToAdd.id],
-                                  ),
-                                );
-                                Navigator.pop(modalContext);
-                              },
-                              child: const TextWidget(text: "Create", color: ColorName.darkColor, weight: FontWeight.bold, fontSize: 14),
+                              onPressed:
+                                  _newPlaylistNameController.text.trim().isEmpty
+                                      ? null
+                                      : () {
+                                          final playlistName =
+                                              _newPlaylistNameController.text
+                                                  .trim();
+                                          BlocProvider.of<PlaylistBloc>(
+                                                  builderContext)
+                                              .add(
+                                            CreateNewPlaylist(
+                                              name: playlistName,
+                                              audioIds: [audiobookToAdd.id],
+                                            ),
+                                          );
+                                          Navigator.pop(modalContext);
+                                        },
+                              child: const TextWidget(
+                                  text: "Create",
+                                  color: ColorName.darkColor,
+                                  weight: FontWeight.bold,
+                                  fontSize: 14),
                             ),
                           ],
                         ),
@@ -292,7 +332,8 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                           fontSize: 14,
                         ),
                         const SizedBox(height: 12),
-                        _buildExistingPlaylistsSection(playlistState, modalContext, audiobookToAdd),
+                        _buildExistingPlaylistsSection(
+                            playlistState, modalContext, audiobookToAdd),
                         const SizedBox(height: 50),
                       ],
                     ),
@@ -306,16 +347,20 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
     );
   }
 
-  Widget _buildExistingPlaylistsSection(
-      PlaylistState playlistState,
-      BuildContext modalSheetContext,
-      AudioBook audiobookToAdd) {
-
+  Widget _buildExistingPlaylistsSection(PlaylistState playlistState,
+      BuildContext modalSheetContext, AudioBook audiobookToAdd) {
     if (playlistState is PlaylistLoading &&
-        (playlistState.loadingMessage.toLowerCase().contains("loading playlists") ||
-            playlistState.loadingMessage.toLowerCase().contains("refreshing playlists"))) {
-      final bool playlistsAlreadyLoaded = BlocProvider.of<PlaylistBloc>(context).state is UserPlaylistsLoaded &&
-          (BlocProvider.of<PlaylistBloc>(context).state as UserPlaylistsLoaded).playlists.isNotEmpty;
+        (playlistState.loadingMessage
+                .toLowerCase()
+                .contains("loading playlists") ||
+            playlistState.loadingMessage
+                .toLowerCase()
+                .contains("refreshing playlists"))) {
+      final bool playlistsAlreadyLoaded = BlocProvider.of<PlaylistBloc>(context)
+              .state is UserPlaylistsLoaded &&
+          (BlocProvider.of<PlaylistBloc>(context).state as UserPlaylistsLoaded)
+              .playlists
+              .isNotEmpty;
       if (!playlistsAlreadyLoaded) {
         return const Center(
           child: Padding(
@@ -330,21 +375,33 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
       if (playlistState.playlists.isEmpty && playlistState.hasReachedMax) {
         return const Padding(
           padding: EdgeInsets.symmetric(vertical: 20.0),
-          child: Center(child: TextWidget(text: "No playlists available.", color: Colors.white54, fontSize: 13)),
+          child: Center(
+              child: TextWidget(
+                  text: "No playlists available.",
+                  color: Colors.white54,
+                  fontSize: 13)),
         );
       }
       if (playlistState.playlists.isEmpty && !playlistState.hasReachedMax) {
         return const Padding(
           padding: EdgeInsets.symmetric(vertical: 20.0),
-          child: Center(child: TextWidget(text: "No playlists yet. Create one above!", color: Colors.white54, fontSize: 13)),
+          child: Center(
+              child: TextWidget(
+                  text: "No playlists yet. Create one above!",
+                  color: Colors.white54,
+                  fontSize: 13)),
         );
       }
 
       bool showViewMoreCard = !playlistState.hasReachedMax;
-      int itemCount = playlistState.playlists.length + (showViewMoreCard ? 1 : 0);
-      bool isLoadingMore = (BlocProvider.of<PlaylistBloc>(context).state is PlaylistLoading &&
-          (BlocProvider.of<PlaylistBloc>(context).state as PlaylistLoading).loadingMessage.toLowerCase().contains("more"));
-
+      int itemCount =
+          playlistState.playlists.length + (showViewMoreCard ? 1 : 0);
+      bool isLoadingMore =
+          (BlocProvider.of<PlaylistBloc>(context).state is PlaylistLoading &&
+              (BlocProvider.of<PlaylistBloc>(context).state as PlaylistLoading)
+                  .loadingMessage
+                  .toLowerCase()
+                  .contains("more"));
 
       return SizedBox(
         height: 190,
@@ -356,7 +413,8 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
               return _buildViewMoreCard(context, isLoadingMore);
             }
             final playlist = playlistState.playlists[index];
-            return _buildPlaylistCard(modalSheetContext, playlist, audiobookToAdd);
+            return _buildPlaylistCard(
+                modalSheetContext, playlist, audiobookToAdd);
           },
         ),
       );
@@ -374,53 +432,64 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
 
     return const Padding(
       padding: EdgeInsets.symmetric(vertical: 20.0),
-      child: Center(child: TextWidget(text: "Fetching playlists...", color: Colors.white54, fontSize: 13)),
+      child: Center(
+          child: TextWidget(
+              text: "Fetching playlists...",
+              color: Colors.white54,
+              fontSize: 13)),
     );
   }
 
   Widget _buildViewMoreCard(BuildContext parentContext, bool isLoadingMore) {
     return GestureDetector(
-      onTap: isLoadingMore ? null : () {
-        log("[AudioPlayerScreen] 'View More' card tapped. Dispatching LoadMoreUserPlaylists.");
-        BlocProvider.of<PlaylistBloc>(parentContext).add(const LoadMoreUserPlaylists());
-      },
+      onTap: isLoadingMore
+          ? null
+          : () {
+              log("[AudioPlayerScreen] 'View More' card tapped. Dispatching LoadMoreUserPlaylists.");
+              BlocProvider.of<PlaylistBloc>(parentContext)
+                  .add(const LoadMoreUserPlaylists());
+            },
       child: Container(
         width: 140,
         margin: const EdgeInsets.only(right: 12.0),
         decoration: BoxDecoration(
-          color: Colors.grey[800]?.withOpacity(0.9),
+          color: Colors.grey[800]?.withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(12.0),
-          border: Border.all(color: ColorName.primaryColor.withOpacity(0.5), width: 1),
+          border: Border.all(
+              color: ColorName.primaryColor.withValues(alpha: 0.5), width: 1),
         ),
         child: Center(
           child: isLoadingMore
               ? const SizedBox(
-            width: 24,
-            height: 24,
-            child: CircularProgressIndicator(strokeWidth: 2.5, color: ColorName.primaryColor),
-          )
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2.5, color: ColorName.primaryColor),
+                )
               : Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.add_circle_outline_rounded, color: ColorName.primaryColor, size: 36),
-              const SizedBox(height: 8),
-              const TextWidget(
-                text: "View More",
-                color: ColorName.primaryColor,
-                fontSize: 14,
-                weight: FontWeight.w600,
-              ),
-            ],
-          ),
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.add_circle_outline_rounded,
+                        color: ColorName.primaryColor, size: 36),
+                    const SizedBox(height: 8),
+                    const TextWidget(
+                      text: "View More",
+                      color: ColorName.primaryColor,
+                      fontSize: 14,
+                      weight: FontWeight.w600,
+                    ),
+                  ],
+                ),
         ),
       ),
     );
   }
 
-
-  Widget _buildPlaylistCard(BuildContext modalSheetContext, AppPlaylist.Playlist playlist, AudioBook audiobookToAdd) {
+  Widget _buildPlaylistCard(BuildContext modalSheetContext,
+      AppPlaylist.Playlist playlist, AudioBook audiobookToAdd) {
     String? displayThumbnailUrl;
-    if (playlist.audios.isNotEmpty && playlist.audios.last.thumbnail.isNotEmpty) {
+    if (playlist.audios.isNotEmpty &&
+        playlist.audios.last.thumbnail.isNotEmpty) {
       final lastAudioThumbnail = playlist.audios.last.thumbnail;
       displayThumbnailUrl = lastAudioThumbnail.startsWith('http')
           ? lastAudioThumbnail
@@ -430,7 +499,8 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
     return GestureDetector(
       onTap: () {
         log("[AudioPlayerScreen] Tapped on playlist card: ${playlist.name}. Dispatching AddAudioToExistingPlaylist.");
-        List<String> currentAudioIds = playlist.audios.map((audio) => audio.id).toList();
+        List<String> currentAudioIds =
+            playlist.audios.map((audio) => audio.id).toList();
         BlocProvider.of<PlaylistBloc>(context).add(
           AddAudioToExistingPlaylist(
             playlistId: playlist.id,
@@ -445,11 +515,11 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
         width: 140,
         margin: const EdgeInsets.only(right: 12.0),
         decoration: BoxDecoration(
-            color: Colors.grey[850]?.withOpacity(0.85),
+            color: Colors.grey[850]?.withValues(alpha: 0.85),
             borderRadius: BorderRadius.circular(12.0),
             boxShadow: [
               BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
+                  color: Colors.black.withValues(alpha: 0.2),
                   blurRadius: 4,
                   offset: const Offset(0, 2)),
             ]),
@@ -465,24 +535,28 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                 ),
                 child: displayThumbnailUrl != null
                     ? CachedNetworkImage(
-                  imageUrl: displayThumbnailUrl,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  placeholder: (context, url) => Container(color: Colors.grey[800]),
-                  errorWidget: (context, url, error) => Container(
-                    width: double.infinity,
-                    color: Colors.grey[700],
-                    child: const Center(
-                        child: Icon(Icons.photo_size_select_actual_outlined,
-                            color: Colors.white30, size: 40)),
-                  ),
-                )
+                        imageUrl: displayThumbnailUrl,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        placeholder: (context, url) =>
+                            Container(color: Colors.grey[800]),
+                        errorWidget: (context, url, error) => Container(
+                          width: double.infinity,
+                          color: Colors.grey[700],
+                          child: const Center(
+                              child: Icon(
+                                  Icons.photo_size_select_actual_outlined,
+                                  color: Colors.white30,
+                                  size: 40)),
+                        ),
+                      )
                     : Container(
-                  width: double.infinity,
-                  color: Colors.grey[700],
-                  child: const Center(
-                      child: Icon(Icons.queue_music_rounded, color: Colors.white30, size: 40)),
-                ),
+                        width: double.infinity,
+                        color: Colors.grey[700],
+                        child: const Center(
+                            child: Icon(Icons.queue_music_rounded,
+                                color: Colors.white30, size: 40)),
+                      ),
               ),
             ),
             Expanded(
@@ -502,7 +576,8 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     TextWidget(
-                      text: "${playlist.audios.length} ${playlist.audios.length == 1 ? 'audiobook' : 'audiobooks'}",
+                      text:
+                          "${playlist.audios.length} ${playlist.audios.length == 1 ? 'audiobook' : 'audiobooks'}",
                       color: Colors.white70,
                       fontSize: 11,
                     ),
@@ -524,28 +599,38 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
       listener: (context, state) {
         if (state is PlaylistOperationSuccess) {
           String message = state.successMessage;
-          if (state.successMessage.toLowerCase().contains("created successfully")) {
+          if (state.successMessage
+              .toLowerCase()
+              .contains("created successfully")) {
             message = "Playlist is created and audio is added successfully!";
             app_snackbar.showSnackBar(context, message, isError: false);
-          } else if (state.successMessage.toLowerCase().contains("audio added")) {
+          } else if (state.successMessage
+              .toLowerCase()
+              .contains("audio added")) {
             message = "Audio is added to playlist successfully!";
             app_snackbar.showSnackBar(context, message, isError: false);
-          } else if (state.successMessage.toLowerCase().contains("removed successfully")) {
+          } else if (state.successMessage
+              .toLowerCase()
+              .contains("removed successfully")) {
             message = "Audio is removed from playlist successfully!";
             app_snackbar.showSnackBar(context, message, isError: false);
-          } else if (state.successMessage.toLowerCase().contains("deleted successfully")) {
+          } else if (state.successMessage
+              .toLowerCase()
+              .contains("deleted successfully")) {
             message = "Playlist is deleted successfully!";
             app_snackbar.showSnackBar(context, message, isError: false);
           }
         } else if (state is PlaylistDeletionSuccess) {
-          app_snackbar.showSnackBar(context, state.successMessage, isError: false);
+          app_snackbar.showSnackBar(context, state.successMessage,
+              isError: false);
         } else if (state is PlaylistFailure) {
           app_snackbar.showSnackBar(context, state.reason, isError: true);
         }
       },
       child: BlocBuilder<AudioBookBloc, AudioBookState>(
         builder: (context, audioState) {
-          if (audioState is! AudioBookLoaded || audioState.activeAudiobookObject == null) {
+          if (audioState is! AudioBookLoaded ||
+              audioState.activeAudiobookObject == null) {
             return Scaffold(
               extendBodyBehindAppBar: true,
               appBar: AppBar(
@@ -581,11 +666,13 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                 _timedTextScrollController.position.hasContentDimensions) {
               double itemExtent = 28.0;
               double visibleContainerHeight = 100.0;
-              double targetOffset = (audioState.currentHighlightedSegmentIndex! * itemExtent) - (visibleContainerHeight / 2) + (itemExtent / 2);
+              double targetOffset =
+                  (audioState.currentHighlightedSegmentIndex! * itemExtent) -
+                      (visibleContainerHeight / 2) +
+                      (itemExtent / 2);
               targetOffset = targetOffset.clamp(
                   _timedTextScrollController.position.minScrollExtent,
-                  _timedTextScrollController.position.maxScrollExtent
-              );
+                  _timedTextScrollController.position.maxScrollExtent);
               _timedTextScrollController.animateTo(
                 targetOffset,
                 duration: const Duration(milliseconds: 300),
@@ -602,7 +689,7 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
               iconTheme: const IconThemeData(color: Colors.white),
               title: TextWidget(
                 text: capitalizeWords(audiobook.title),
-                color: Colors.white.withOpacity(0.8),
+                color: Colors.white.withValues(alpha: 0.8),
                 fontSize: 16,
                 weight: FontWeight.w500,
               ),
@@ -621,8 +708,11 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
               children: [
                 const BackgroundImageWidget(opacity: 0.5),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24.0).copyWith(
-                    top: kToolbarHeight + MediaQuery.of(context).padding.top + 20,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24.0).copyWith(
+                    top: kToolbarHeight +
+                        MediaQuery.of(context).padding.top +
+                        20,
                     bottom: 20,
                   ),
                   child: Column(
@@ -644,13 +734,18 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                                   width: screenWidth * 0.75,
                                   height: screenWidth * 0.75,
                                   color: Colors.grey[850],
-                                  child: const Center(child: CircularProgressIndicator(color: ColorName.primaryColor, strokeWidth: 2,)),
+                                  child: const Center(
+                                      child: CircularProgressIndicator(
+                                    color: ColorName.primaryColor,
+                                    strokeWidth: 2,
+                                  )),
                                 ),
                                 errorWidget: (context, url, error) => Container(
                                   width: screenWidth * 0.75,
                                   height: screenWidth * 0.75,
                                   color: Colors.grey[800],
-                                  child: const Icon(Icons.broken_image_rounded, color: Colors.white30, size: 60),
+                                  child: const Icon(Icons.broken_image_rounded,
+                                      color: Colors.white30, size: 60),
                                 ),
                               ),
                             ),
@@ -666,37 +761,51 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                             ),
                             const SizedBox(height: 6),
                             TextWidget(
-                              text: "By ${capitalizeWords(audiobook.category.name)}",
-                              color: Colors.white.withOpacity(0.7),
+                              text:
+                                  "By ${capitalizeWords(audiobook.category.name)}",
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 15,
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 20),
                             if (audioState.currentTimedText.isNotEmpty &&
-                                (audioState.playbackStatus == PlaybackUiStatus.playing || audioState.playbackStatus == PlaybackUiStatus.paused))
+                                (audioState.playbackStatus ==
+                                        PlaybackUiStatus.playing ||
+                                    audioState.playbackStatus ==
+                                        PlaybackUiStatus.paused))
                               Container(
                                 height: 100,
-                                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 8, horizontal: 8),
                                 decoration: BoxDecoration(
-                                    color: Colors.black.withOpacity(0.15),
-                                    borderRadius: BorderRadius.circular(8)
-                                ),
+                                    color: Colors.black.withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(8)),
                                 child: Scrollbar(
                                   controller: _timedTextScrollController,
                                   thumbVisibility: false,
                                   child: ListView.builder(
                                     controller: _timedTextScrollController,
-                                    itemCount: audioState.currentTimedText.length,
+                                    itemCount:
+                                        audioState.currentTimedText.length,
                                     itemBuilder: (context, index) {
-                                      final segment = audioState.currentTimedText[index];
-                                      final isHighlighted = index == audioState.currentHighlightedSegmentIndex;
+                                      final segment =
+                                          audioState.currentTimedText[index];
+                                      final isHighlighted = index ==
+                                          audioState
+                                              .currentHighlightedSegmentIndex;
                                       return Padding(
-                                        padding: const EdgeInsets.symmetric(vertical: 2.0),
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 2.0),
                                         child: TextWidget(
                                           text: segment.text,
-                                          color: isHighlighted ? ColorName.primaryColor : Colors.white.withOpacity(0.7),
+                                          color: isHighlighted
+                                              ? ColorName.primaryColor
+                                              : Colors.white
+                                                  .withValues(alpha: 0.7),
                                           fontSize: isHighlighted ? 17 : 16,
-                                          weight: isHighlighted ? FontWeight.w600 : FontWeight.normal,
+                                          weight: isHighlighted
+                                              ? FontWeight.w600
+                                              : FontWeight.normal,
                                           textAlign: TextAlign.center,
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
@@ -708,12 +817,16 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                               )
                             else if (audioState.activeAudiobookObject != null &&
                                 audioState.currentTimedText.isEmpty &&
-                                (audioState.playbackStatus == PlaybackUiStatus.playing || audioState.playbackStatus == PlaybackUiStatus.paused))
+                                (audioState.playbackStatus ==
+                                        PlaybackUiStatus.playing ||
+                                    audioState.playbackStatus ==
+                                        PlaybackUiStatus.paused))
                               Padding(
-                                padding: const EdgeInsets.only(top:8.0, bottom: 4.0),
+                                padding: const EdgeInsets.only(
+                                    top: 8.0, bottom: 4.0),
                                 child: TextWidget(
                                   text: "Synced text not available.",
-                                  color: Colors.white.withOpacity(0.5),
+                                  color: Colors.white.withValues(alpha: 0.5),
                                   fontSize: 14,
                                   textAlign: TextAlign.center,
                                 ),
@@ -728,38 +841,63 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                           children: [
                             if (audioState.totalDuration > Duration.zero)
                               Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 10.0),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 10.0),
                                 child: Column(
                                   children: [
                                     SliderTheme(
                                       data: SliderTheme.of(context).copyWith(
-                                        activeTrackColor: ColorName.primaryColor,
+                                        activeTrackColor:
+                                            ColorName.primaryColor,
                                         inactiveTrackColor: Colors.grey[700],
                                         thumbColor: ColorName.primaryColor,
-                                        overlayColor: ColorName.primaryColor.withAlpha(60),
-                                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7.0),
-                                        overlayShape: const RoundSliderOverlayShape(overlayRadius: 18.0),
+                                        overlayColor: ColorName.primaryColor
+                                            .withAlpha(60),
+                                        thumbShape: const RoundSliderThumbShape(
+                                            enabledThumbRadius: 7.0),
+                                        overlayShape:
+                                            const RoundSliderOverlayShape(
+                                                overlayRadius: 18.0),
                                         trackHeight: 3.0,
                                       ),
                                       child: Slider(
-                                        value: audioState.currentPosition.inMilliseconds.toDouble().clamp(
-                                            0.0,
-                                            audioState.totalDuration.inMilliseconds.toDouble()
-                                        ),
+                                        value: audioState
+                                            .currentPosition.inMilliseconds
+                                            .toDouble()
+                                            .clamp(
+                                                0.0,
+                                                audioState.totalDuration
+                                                    .inMilliseconds
+                                                    .toDouble()),
                                         min: 0.0,
-                                        max: audioState.totalDuration.inMilliseconds.toDouble(),
+                                        max: audioState
+                                            .totalDuration.inMilliseconds
+                                            .toDouble(),
                                         onChanged: (value) {
-                                          context.read<AudioBookBloc>().add(SeekAudio(Duration(milliseconds: value.toInt())));
+                                          context.read<AudioBookBloc>().add(
+                                              SeekAudio(Duration(
+                                                  milliseconds:
+                                                      value.toInt())));
                                         },
                                       ),
                                     ),
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 16.0),
                                       child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
-                                          TextWidget(text: _formatDurationForPlayer(audioState.currentPosition), color: Colors.white70, fontSize: 12),
-                                          TextWidget(text: _formatDurationForPlayer(audioState.totalDuration), color: Colors.white70, fontSize: 12),
+                                          TextWidget(
+                                              text: _formatDurationForPlayer(
+                                                  audioState.currentPosition),
+                                              color: Colors.white70,
+                                              fontSize: 12),
+                                          TextWidget(
+                                              text: _formatDurationForPlayer(
+                                                  audioState.totalDuration),
+                                              color: Colors.white70,
+                                              fontSize: 12),
                                         ],
                                       ),
                                     ),
@@ -767,15 +905,23 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                                 ),
                               ),
                             Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 15.0),
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 15.0),
                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceAround,
                                 children: [
                                   IconButton(
-                                    icon: const Icon(Icons.replay_10_rounded, color: Colors.white70, size: 28),
+                                    icon: const Icon(Icons.replay_10_rounded,
+                                        color: Colors.white70, size: 28),
                                     onPressed: () {
-                                      final newPosition = audioState.currentPosition - const Duration(seconds: 10);
-                                      context.read<AudioBookBloc>().add(SeekAudio(newPosition < Duration.zero ? Duration.zero : newPosition));
+                                      final newPosition =
+                                          audioState.currentPosition -
+                                              const Duration(seconds: 10);
+                                      context.read<AudioBookBloc>().add(
+                                          SeekAudio(newPosition < Duration.zero
+                                              ? Duration.zero
+                                              : newPosition));
                                     },
                                   ),
                                   Container(
@@ -784,35 +930,49 @@ class _AudioPlayerScreenState extends State<AudioPlayerScreen> {
                                         shape: BoxShape.circle,
                                         boxShadow: [
                                           BoxShadow(
-                                            color: ColorName.primaryColor.withOpacity(0.5),
+                                            color: ColorName.primaryColor
+                                                .withValues(alpha: 0.5),
                                             blurRadius: 10,
                                             spreadRadius: 2,
                                           )
-                                        ]
-                                    ),
+                                        ]),
                                     child: IconButton(
                                       padding: EdgeInsets.zero,
                                       icon: Icon(
-                                        audioState.playbackStatus == PlaybackUiStatus.playing
+                                        audioState.playbackStatus ==
+                                                PlaybackUiStatus.playing
                                             ? Icons.pause_rounded
-                                            : (audioState.playbackStatus == PlaybackUiStatus.completed ? Icons.replay_rounded : Icons.play_arrow_rounded),
+                                            : (audioState.playbackStatus ==
+                                                    PlaybackUiStatus.completed
+                                                ? Icons.replay_rounded
+                                                : Icons.play_arrow_rounded),
                                         color: ColorName.darkColor,
                                         size: 48,
                                       ),
                                       onPressed: () {
-                                        context.read<AudioBookBloc>().add(TogglePlayPause(
-                                          audioBookId: audiobook.id,
-                                          audiobook: audiobook,
-                                          sourceType: audioState.activeAudioSourceType,
-                                        ));
+                                        context
+                                            .read<AudioBookBloc>()
+                                            .add(TogglePlayPause(
+                                              audioBookId: audiobook.id,
+                                              audiobook: audiobook,
+                                              sourceType: audioState
+                                                  .activeAudioSourceType,
+                                            ));
                                       },
                                     ),
                                   ),
                                   IconButton(
-                                    icon: const Icon(Icons.forward_30_rounded, color: Colors.white70, size: 28),
+                                    icon: const Icon(Icons.forward_30_rounded,
+                                        color: Colors.white70, size: 28),
                                     onPressed: () {
-                                      final newPosition = audioState.currentPosition + const Duration(seconds: 30);
-                                      context.read<AudioBookBloc>().add(SeekAudio(newPosition > audioState.totalDuration ? audioState.totalDuration : newPosition));
+                                      final newPosition =
+                                          audioState.currentPosition +
+                                              const Duration(seconds: 30);
+                                      context.read<AudioBookBloc>().add(
+                                          SeekAudio(newPosition >
+                                                  audioState.totalDuration
+                                              ? audioState.totalDuration
+                                              : newPosition));
                                     },
                                   ),
                                 ],

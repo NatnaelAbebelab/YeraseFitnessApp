@@ -97,7 +97,7 @@ class CalorieResultScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
-                  color: statusColor.withOpacity(0.2),
+                  color: statusColor.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: statusColor, width: 1.5),
                 ),
@@ -177,9 +177,9 @@ class CalorieResultScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.08),
+        color: Colors.white.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withOpacity(0.15)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
       ),
       child: Column(
         children: [
@@ -191,7 +191,7 @@ class CalorieResultScreen extends StatelessWidget {
           ),
           const TextWidget(text: 'Calories/day', color: Colors.white70),
           const SizedBox(height: 20),
-          Divider(color: Colors.white.withOpacity(0.2)),
+          Divider(color: Colors.white.withValues(alpha: 0.2)),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -209,12 +209,12 @@ class CalorieResultScreen extends StatelessWidget {
   Widget _macroPill(String name, double value, String unit, Color color) {
     return Column(
       children: [
-        TextWidget(text: name, fontSize: 13, color: Colors.white.withOpacity(0.8)),
+        TextWidget(text: name, fontSize: 13, color: Colors.white.withValues(alpha: 0.8)),
         const SizedBox(height: 4),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.2),
+            color: color.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: color, width: 1),
           ),
@@ -295,7 +295,7 @@ class CalorieResultScreen extends StatelessWidget {
     return Text.rich(
       TextSpan(
         text: '$label: ',
-        style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 12),
+        style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
         children: [
           TextSpan(
             text: '${value.toStringAsFixed(0)}g',

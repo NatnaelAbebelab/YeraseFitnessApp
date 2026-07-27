@@ -52,10 +52,10 @@ class _MyPlaylistsScreenState extends State<MyPlaylistsScreen> {
           onPressed: () {
             context.read<PlaylistBloc>().add(LoadMoreUserPlaylists());
           },
-          icon: Icon(Icons.arrow_circle_down_outlined, color: ColorName.primaryColor.withOpacity(0.8), size: 20),
+          icon: Icon(Icons.arrow_circle_down_outlined, color: ColorName.primaryColor.withValues(alpha: 0.8), size: 20),
           label: TextWidget(
             text: "Show More",
-            color: ColorName.primaryColor.withOpacity(0.9),
+            color: ColorName.primaryColor.withValues(alpha: 0.9),
             fontSize: 14,
             weight: FontWeight.w500,
           ),
@@ -83,7 +83,7 @@ class _MyPlaylistsScreenState extends State<MyPlaylistsScreen> {
           fontSize: 20,
           weight: FontWeight.bold,
         ),
-        backgroundColor: ColorName.darkColor.withOpacity(0.85),
+        backgroundColor: ColorName.darkColor.withValues(alpha: 0.85),
         elevation: 2,
         actions: const [
           SizedBox(width: 48),
@@ -123,7 +123,7 @@ class _MyPlaylistsScreenState extends State<MyPlaylistsScreen> {
                         const SizedBox(height: 16),
                         const TextWidget(text: "No Playlists Yet", fontSize: 18, weight: FontWeight.w600, color: Colors.white),
                         const SizedBox(height: 8),
-                        TextWidget(text: "Create a playlist to see it here.", color: Colors.white.withOpacity(0.7), textAlign: TextAlign.center, fontSize: 14),
+                        TextWidget(text: "Create a playlist to see it here.", color: Colors.white.withValues(alpha: 0.7), textAlign: TextAlign.center, fontSize: 14),
                         const SizedBox(height: 20),
                         ElevatedButton.icon(
                           icon: const Icon(Icons.refresh_rounded, size: 18),
@@ -166,7 +166,7 @@ class _MyPlaylistsScreenState extends State<MyPlaylistsScreen> {
                                   title: 'Delete Playlist',
                                   titleColor: Colors.white,
                                   description: 'Are you sure you want to delete the playlist "${capitalizeWords(playlist.name)}"?\nThis action cannot be undone.',
-                                  descriptionColor: Colors.white.withOpacity(0.85),
+                                  descriptionColor: Colors.white.withValues(alpha: 0.85),
                                   actions: [
                                     BottomSheetAction(
                                       text: 'CANCEL',
@@ -187,7 +187,7 @@ class _MyPlaylistsScreenState extends State<MyPlaylistsScreen> {
                               },
                               background: Container(
                                 decoration: BoxDecoration(
-                                  color: Colors.redAccent.withOpacity(0.85),
+                                  color: Colors.redAccent.withValues(alpha: 0.85),
                                   borderRadius: BorderRadius.circular(8.0),
                                 ),
                                 margin: const EdgeInsets.symmetric(vertical: 6.0),
@@ -213,11 +213,11 @@ class _MyPlaylistsScreenState extends State<MyPlaylistsScreen> {
                     child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.error_outline_rounded, color: Colors.redAccent.withOpacity(0.7), size: 48),
+                          Icon(Icons.error_outline_rounded, color: Colors.redAccent.withValues(alpha: 0.7), size: 48),
                           const SizedBox(height: 16),
                           TextWidget(text: "Failed to load playlists", fontSize: 17, weight: FontWeight.w600, color: Colors.white70),
                           const SizedBox(height: 8),
-                          TextWidget(text: state.reason, color: Colors.white.withOpacity(0.6), textAlign: TextAlign.center, fontSize: 13),
+                          TextWidget(text: state.reason, color: Colors.white.withValues(alpha: 0.6), textAlign: TextAlign.center, fontSize: 13),
                           const SizedBox(height: 20),
                           ElevatedButton.icon(
                             icon: const Icon(Icons.refresh_rounded, size: 18),
@@ -266,7 +266,7 @@ class _MyPlaylistsScreenState extends State<MyPlaylistsScreen> {
           width: 56,
           height: 56,
           color: Colors.grey[800],
-          child: Icon(Icons.broken_image_outlined, color: Colors.white.withOpacity(0.3), size: 28),
+          child: Icon(Icons.broken_image_outlined, color: Colors.white.withValues(alpha: 0.3), size: 28),
         ),
       );
     } else {
@@ -277,21 +277,19 @@ class _MyPlaylistsScreenState extends State<MyPlaylistsScreen> {
           color: Colors.grey[850],
           borderRadius: BorderRadius.circular(6.0),
         ),
-        child: Icon(Icons.queue_music, color: Colors.white.withOpacity(0.4), size: 30),
+        child: Icon(Icons.queue_music, color: Colors.white.withValues(alpha: 0.4), size: 30),
       );
     }
 
     String displayName = playlist.name;
     try {
-      if (capitalizeWords != null) {
-        displayName = capitalizeWords(playlist.name);
-      }
+      displayName = capitalizeWords(playlist.name);
     } catch (e) { /* fallback */ }
 
     return Card(
       elevation: 2.0,
       margin: const EdgeInsets.symmetric(vertical: 6.0),
-      color: ColorName.darkColor.withOpacity(0.45),
+      color: ColorName.darkColor.withValues(alpha: 0.45),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
       child: InkWell(
         onTap: () => _navigateToPlaylistDetails(playlist),
@@ -315,7 +313,7 @@ class _MyPlaylistsScreenState extends State<MyPlaylistsScreen> {
                       text: displayName,
                       fontSize: 16,
                       weight: FontWeight.w600,
-                      color: Colors.white.withOpacity(0.95),
+                      color: Colors.white.withValues(alpha: 0.95),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -323,7 +321,7 @@ class _MyPlaylistsScreenState extends State<MyPlaylistsScreen> {
                     TextWidget(
                       text: "${playlist.audios.length} ${playlist.audios.length == 1 ? 'audiobook' : 'audiobooks'}",
                       fontSize: 13,
-                      color: Colors.white.withOpacity(0.7),
+                      color: Colors.white.withValues(alpha: 0.7),
                     ),
                   ],
                 ),

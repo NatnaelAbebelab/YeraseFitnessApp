@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yerase/bloc/calorie_calculator/calorie_calculator_bloc.dart';
-import 'package:yerase/repositories/get_me_repository.dart';
 import 'package:yerase/repositories/package_repository.dart';
 
 import 'bloc/auth/auth_bloc.dart';
@@ -23,7 +22,6 @@ import 'bloc/todo/todo_bloc.dart';
 import 'bloc/package-plan/package_plan_bloc.dart';
 import 'bloc/package_subscription_bloc/package_subscription_bloc.dart';
 import 'bloc/payment-methods/payment_methods_bloc.dart';
-import 'bloc/get-me/user_profile_cubit.dart';
 import 'bloc/subscription/subscription_bloc.dart';
 import 'bloc/profile/profile_bloc.dart';
 import 'bloc/subscription-transaction/transaction_bloc.dart';
@@ -41,7 +39,7 @@ void main() async {
 class MainApp extends StatelessWidget {
   final SharedPreferences prefs;
 
-  MainApp({Key? key, required this.prefs}) : super(key: key);
+  const MainApp({super.key, required this.prefs});
 
 
   @override
@@ -66,7 +64,6 @@ class MainApp extends StatelessWidget {
           BlocProvider(create: (context) => serviceLocator<PackagePlanBloc>()),
           BlocProvider(create: (context) => serviceLocator<PackageSubscriptionBloc>()),
           BlocProvider(create: (context) => serviceLocator<PaymentMethodsBloc>()),
-          BlocProvider<UserProfileCubit>(create: (context) => UserProfileCubit(RepositoryProvider.of<UserProfileRepository>(context))),
           BlocProvider(create: (context) => serviceLocator<SubscriptionBloc>()),
           BlocProvider(create: (context) => serviceLocator<ProfileBloc>()),
           BlocProvider(create: (context) => serviceLocator<TransactionBloc>()),

@@ -33,7 +33,7 @@ class AudioBookRepository {
             'Failed to load audiobooks: status code ${response.statusCode}'));
       }
     } catch (e) {
-      return Left(Failure('Failed to load audiobooks: $e'));
+      return Left(Failure(Failure.userMessage('Failed to load audiobooks: $e')));
     }
   }
 
@@ -56,7 +56,7 @@ class AudioBookRepository {
         return Left(Failure('Failed to load audiobook: status code ${response.statusCode}'));
       }
     } catch (e) {
-      return Left(Failure('Failed to load audiobook: $e'));
+      return Left(Failure(Failure.userMessage('Failed to load audiobook: $e')));
     }
   }
 }

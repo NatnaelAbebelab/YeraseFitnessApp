@@ -9,13 +9,13 @@ class TaskSection extends StatelessWidget {  // Use public name if in separate f
   final void Function(TodoModel) onDelete;
 
   const TaskSection({
-    Key? key,
+    super.key,
     required this.title,
     required this.tasks,
     required this.onEdit,
     required this.onToggle,
     required this.onDelete,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

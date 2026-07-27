@@ -45,7 +45,7 @@ class PackageRepository {
       }
     } catch (e, stackTrace) {
       log('Failed to get all package plans: $e\nStackTrace: $stackTrace');
-      return Left(Failure('Failed to get all package plans: $e. Please check your connection.'));
+      return Left(Failure(Failure.userMessage('Failed to get all package plans: $e. Please check your connection.')));
     }
   }
 
@@ -79,7 +79,7 @@ class PackageRepository {
       }
     } catch (e, stackTrace) {
       log('Failed to get package plan by ID $packageId: $e\nStackTrace: $stackTrace');
-      return Left(Failure('Failed to get package plan details: $e. Please check your connection.'));
+      return Left(Failure(Failure.userMessage('Failed to get package plan details: $e. Please check your connection.')));
     }
   }
 
@@ -137,7 +137,7 @@ class PackageRepository {
       } else if (e is ClientException || e.toString().contains("HttpException")) {
         return Left(Failure('Failed to communicate with the server. Please check your connection or try again later.'));
       }
-      return Left(Failure('An unexpected error occurred while fetching payment methods: ${e.toString()}'));
+      return Left(Failure(Failure.userMessage('An unexpected error occurred while fetching payment methods: $e')));
     }
   }
 
@@ -148,7 +148,7 @@ class PackageRepository {
     required File paymentProofImage,
     int retryCount = 1,
   }) async {
-    Future<http.MultipartRequest> _buildMultipartRequest() async {
+    Future<http.MultipartRequest> buildMultipartRequest() async {
       var request = http.MultipartRequest(
         'POST',
         Uri.parse(UrlConstants.subscribePackagePlan),
@@ -188,11 +188,11 @@ class PackageRepository {
       int maxRetries = 1;
       log('PackageRepository (subscribeToPackage): Attempt ${maxRetries - retryCount + 1} for $userEmail, plan $planId');
 
-      final request = await _buildMultipartRequest();
+      final request = await buildMultipartRequest();
       log('Request fields: ${request.fields}');
-      request.files.forEach((file) {
+      for (var file in request.files) {
         log('Request file: field=${file.field}, filename=${file.filename}, length=${file.length}, contentType=${file.contentType}');
-      });
+      }
 
       final streamedResponse = await client.send(request);
       final response = await http.Response.fromStream(streamedResponse);
@@ -313,7 +313,7 @@ class PackageRepository {
       return Left(Failure('The request timed out. Please try again.'));
     } catch (e, stackTrace) {
       log('PackageRepository (subscribeToPackage): Unexpected error: $e\nStackTrace: $stackTrace');
-      return Left(Failure('An unexpected error occurred during subscription: ${e.toString()}'));
+      return Left(Failure(Failure.userMessage('An unexpected error occurred during subscription: $e')));
     }
   }
 }

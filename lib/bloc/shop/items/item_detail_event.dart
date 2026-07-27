@@ -37,13 +37,6 @@ class AddItemToWishlist extends ShopItemDetailEvent {
   List<Object> get props => [itemId];
 }
 
-class RemoveItemFromWishlist extends ShopItemDetailEvent {
-  final String itemId;
-  const RemoveItemFromWishlist(this.itemId);
-  @override
-  List<Object> get props => [itemId];
-}
-
 class SubmitReview extends ShopItemDetailEvent {
   final String itemId;
   final double rating;

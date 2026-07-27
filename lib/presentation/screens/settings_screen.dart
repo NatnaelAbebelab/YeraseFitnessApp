@@ -166,7 +166,7 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  _buildSettingButton(
+  InkWell _buildSettingButton(
       {required String icon, required String title, Widget? suffix}) {
     return InkWell(
       onTap: () {

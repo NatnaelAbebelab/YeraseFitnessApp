@@ -8,7 +8,6 @@ import 'package:yerase/core/constants/url_constants.dart';
 import 'package:yerase/data/cart_model.dart';
 import 'package:yerase/gen/colors.gen.dart';
 import 'package:yerase/presentation/widgets/background_image_widget.dart';
-import 'package:yerase/presentation/widgets/confirmation_dialog_bottom_sheet.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
 import 'package:yerase/core/utils/show_snackbar.dart' as app_snackbar;
 
@@ -35,28 +34,6 @@ class _CartScreenState extends State<CartScreen> {
 
   void _removeItem(String itemId) {
     context.read<CartBloc>().add(RemoveItemFromCart(itemId));
-  }
-
-  void _showCheckoutConfirmation(double totalPrice) {
-    showReusableConfirmationBottomSheet(
-      context: context,
-      iconData: Icons.payment_rounded,
-      title: "Confirm Your Order",
-      description:
-      "You are about to place an order for a total of Br. ${totalPrice.toStringAsFixed(2)}. Do you want to proceed with the payment?",
-      actions: [
-        BottomSheetAction(text: "Cancel", onPressed: () {}),
-        BottomSheetAction(
-          text: "Confirm & Pay",
-          isPrimary: true,
-          onPressed: () {
-            app_snackbar.showSnackBar(
-                context, "Payment successful! Your order has been placed.");
-            context.pop();
-          },
-        ),
-      ],
-    );
   }
 
   @override

@@ -15,16 +15,10 @@ import 'package:yerase/presentation/modals/interactive_package_detail_modal.dart
 import 'package:yerase/bloc/package_subscription_bloc/package_subscription_bloc.dart';
 import 'package:yerase/presentation/widgets/confirmation_dialog_bottom_sheet.dart';
 
+import 'package:yerase/core/constants/entity_constants.dart';
 import '../../bloc/subscription/subscription_bloc.dart';
 import '../../bloc/auth/auth_bloc.dart';
 import '../../config/router.dart';
-
-const List<String> KNOWN_ENTITIES_ORDERED_FOR_MODAL_LAUNCHER = [
-  "course",
-  "meal plan",
-  "audio book",
-  "schedule appointment",
-];
 
 class ModalPackagesListLauncher extends StatefulWidget {
   final String? title;
@@ -210,36 +204,6 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
   }
 
   void _showSubscriptionNotificationSheet(BuildContext modalContext, PackagePlan package) {
-    Widget descriptionContent = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          'You are about to subscribe to the "${capitalizeWords(package.name)}" package:',
-          style: TextStyle(fontSize: 15, color: Colors.white.withOpacity(0.85), height: 1.5),
-          textAlign: TextAlign.left,
-        ),
-        const SizedBox(height: 10),
-        Text(
-          '1. Price: ETB ${package.price.toStringAsFixed(0)} for ${package.duration} days.',
-          style: TextStyle(fontSize: 15, color: Colors.white.withOpacity(0.85), height: 1.5),
-          textAlign: TextAlign.left,
-        ),
-        const SizedBox(height: 4),
-        Text(
-          '2. Next, you\'ll confirm details and upload payment proof.',
-          style: TextStyle(fontSize: 15, color: Colors.white.withOpacity(0.85), height: 1.5),
-          textAlign: TextAlign.left,
-        ),
-        const SizedBox(height: 15),
-        Text(
-          'Please confirm to proceed.',
-          style: TextStyle(fontSize: 15, color: Colors.white.withOpacity(0.85), height: 1.5),
-          textAlign: TextAlign.left,
-        ),
-      ],
-    );
-
     showReusableConfirmationBottomSheet(
       context: modalContext,
       iconData: Icons.payment_rounded,
@@ -601,7 +565,7 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
           }).toList(),
 
           if (package.offers.where((o) => o.trim().isNotEmpty).isNotEmpty &&
-              KNOWN_ENTITIES_ORDERED_FOR_MODAL_LAUNCHER.any((entity) => package.parsedEntities.contains(entity.toLowerCase())))
+              knownEntities.any((entity) => package.parsedEntities.contains(entity.toLowerCase())))
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6.0),
               child: Divider(
@@ -610,7 +574,7 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
               ),
             ),
 
-          ...KNOWN_ENTITIES_ORDERED_FOR_MODAL_LAUNCHER.map((entityKey) {
+          ...knownEntities.map((entityKey) {
             bool isIncluded = package.parsedEntities.contains(entityKey.toLowerCase());
             String displayText = entityKey
                 .split(' ')

@@ -93,7 +93,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen>
             fontSize: 20,
             weight: FontWeight.w600,
           ),
-          backgroundColor: ColorName.darkColor.withOpacity(0.85),
+          backgroundColor: ColorName.darkColor.withValues(alpha: 0.85),
           elevation: 1,
           bottom: TabBar(
             controller: _tabController,
@@ -173,7 +173,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen>
                   ElevatedButton.icon(
                     icon: const Icon(Icons.refresh, size: 18),
                     label: const TextWidget(text:"Try Refresh", fontSize: 14, color: Colors.black87),
-                    style: ElevatedButton.styleFrom(backgroundColor: ColorName.primaryColor.withOpacity(0.8)),
+                    style: ElevatedButton.styleFrom(backgroundColor: ColorName.primaryColor.withValues(alpha: 0.8)),
                     onPressed: () {
                       context.read<TransactionBloc>().add(const FetchUserProfileForTransaction());
                     },
@@ -340,10 +340,10 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen>
 
     return Card(
       margin: const EdgeInsets.only(bottom: 16.0),
-      color: ColorName.darkColor.withOpacity(0.85),
+      color: ColorName.darkColor.withValues(alpha: 0.85),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.white.withOpacity(0.1)),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
       ),
       elevation: 2,
       child: Padding(
@@ -409,7 +409,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen>
           ElevatedButton.icon(
             icon: const Icon(Icons.refresh, size: 18),
             label: const TextWidget(text: "Try Refresh", fontSize: 14, color: Colors.black87),
-            style: ElevatedButton.styleFrom(backgroundColor: ColorName.primaryColor.withOpacity(0.8)),
+            style: ElevatedButton.styleFrom(backgroundColor: ColorName.primaryColor.withValues(alpha: 0.8)),
             onPressed: onRefresh,
           ),
         ],
@@ -464,10 +464,10 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen>
 
     return Card(
       margin: const EdgeInsets.only(bottom: 16.0),
-      color: ColorName.darkColor.withOpacity(0.85),
+      color: ColorName.darkColor.withValues(alpha: 0.85),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.white.withOpacity(0.1)),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
       ),
       elevation: 2,
       child: Padding(
@@ -503,7 +503,7 @@ class _TransactionHistoryScreenState extends State<TransactionHistoryScreen>
               const SizedBox(height: 8),
               ...transaction.itemsDetail.map((item) => Padding(
                 padding: const EdgeInsets.only(bottom: 4.0),
-                child: TextWidget(text: '• ${item.name.capitalizeFirstLetter()}', color: Colors.white.withOpacity(0.9), fontSize: 14),
+                child: TextWidget(text: '• ${item.name.capitalizeFirstLetter()}', color: Colors.white.withValues(alpha: 0.9), fontSize: 14),
               )),
             ]
           ],

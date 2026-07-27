@@ -6,6 +6,7 @@ class PillTabIndicator extends Decoration {
   final Color color;
   final double radius;
   final double height; // Height of the pill
+  @override
   final EdgeInsetsGeometry padding; // Optional padding for the pill around the tab content
 
   const PillTabIndicator({

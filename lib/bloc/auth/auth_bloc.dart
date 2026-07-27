@@ -183,6 +183,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
 
     try {
+      await Settings.clearUserSettings();
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('userToken');
       await prefs.setBool('accountCreated', false);

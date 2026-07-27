@@ -38,7 +38,7 @@ class ResetPasswordRepository {
       }
     } catch (e, stackTrace) {
       log('[ResetPasswordRepository] Error requesting password reset: $e', error: e, stackTrace: stackTrace);
-      return Left(Failure('An unexpected error occurred: ${e.toString()}'));
+      return Left(Failure(Failure.userMessage('An unexpected error occurred: $e')));
     }
   }
 }

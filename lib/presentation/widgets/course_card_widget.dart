@@ -25,9 +25,7 @@ class CourseCardWidget extends StatelessWidget {
   String formatDuration(int totalMinutes) {
     final hours = totalMinutes ~/ 60;
     final minutes = totalMinutes % 60;
-    final seconds = 0; // Or set to any value if available
 
-    // '${hours}h ${minutes}m ${seconds}s'
     return '${hours}h ${minutes}m';
   }
 

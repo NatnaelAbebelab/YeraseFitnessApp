@@ -27,7 +27,7 @@ class SubscriptionBloc extends Bloc<SubscriptionEvent, SubscriptionState> {
     );
     result.fold(
           (failure) {
-        if (failure == 404 || (failure.reason.toLowerCase().contains("no subscription is found"))) {
+        if (failure.reason.toLowerCase().contains("no subscription is found")) {
           emit(NotSubscribed(message: failure.reason));
         } else {
           emit(SubscriptionError(message: failure.reason));
@@ -47,7 +47,11 @@ class SubscriptionBloc extends Bloc<SubscriptionEvent, SubscriptionState> {
     );
     result.fold(
           (failure) {
-        emit(NotSubscribed(message: failure.reason));
+        if (failure.reason == "NO_SUBSCRIPTION") {
+          emit(const NotSubscribed(message: null));
+        } else {
+          emit(SubscriptionError(message: failure.reason));
+        }
       },
           (subscriptionDetail) => emit(UserSubscriptionLoaded(subscriptionDetail: subscriptionDetail)),
     );

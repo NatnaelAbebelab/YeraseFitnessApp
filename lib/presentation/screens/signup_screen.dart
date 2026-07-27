@@ -29,8 +29,6 @@ class _SignupScreenState extends State<SignupScreen> with SingleTickerProviderSt
   final lastNameController = TextEditingController();
   final signupFormKey = GlobalKey<FormState>();
 
-  bool _obscurePassword = true;
-
   @override
   void dispose() {
     emailController.dispose();

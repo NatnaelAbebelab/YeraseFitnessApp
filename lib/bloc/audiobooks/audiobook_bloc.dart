@@ -53,9 +53,7 @@ class AudioBookBloc extends Bloc<AudioBookEvent, AudioBookState> {
             log("[AudioBookBloc] onDurationChanged: Duration $duration is same as current state's totalDuration. No emit.", name: "AudioBookBloc");
           }
         } else {
-          log("[AudioBookBloc] onDurationChanged: Skipped emitting. Conditions not met. " +
-              "StateActiveID (${s.activeAudioId}) vs CurrentPlayerID ($_currentlyPlayingAudiobookId). " +
-              "StateActiveType (${s.activeAudioSourceType}) vs CurrentPlayerType ($_currentlyPlayingSourceType). " +
+          log("[AudioBookBloc] onDurationChanged: Skipped emitting. Conditions not met. " "StateActiveID (${s.activeAudioId}) vs CurrentPlayerID ($_currentlyPlayingAudiobookId). " "StateActiveType (${s.activeAudioSourceType}) vs CurrentPlayerType ($_currentlyPlayingSourceType). " +
               "Received duration: $duration. StateTotalDuration: ${s.totalDuration}",
               name: "AudioBookBloc");
         }
@@ -236,14 +234,14 @@ class AudioBookBloc extends Bloc<AudioBookEvent, AudioBookState> {
 
     AudioSourceType typeToPlay = event.sourceType ?? AudioSourceType.full;
 
-    log("[AudioBookBloc] TogglePlayPause for ID: ${selectedAudiobookId}, EventSourceType: ${event.sourceType}, Determined typeToPlay: $typeToPlay", name: "AudioBookBloc");
+    log("[AudioBookBloc] TogglePlayPause for ID: $selectedAudiobookId, EventSourceType: ${event.sourceType}, Determined typeToPlay: $typeToPlay", name: "AudioBookBloc");
 
     String audioUrlToPlay;
     String baseForNonHttp;
 
     if (typeToPlay == AudioSourceType.sliced) {
       if (selectedAudiobook.slicedAudio.isEmpty) {
-        log("_onTogglePlayPause: ERROR - Sliced audio URL is empty for ${selectedAudiobookId}.", name: "AudioBookBloc");
+        log("_onTogglePlayPause: ERROR - Sliced audio URL is empty for $selectedAudiobookId.", name: "AudioBookBloc");
         emit(currentState.copyWith(
             activeAudioId: selectedAudiobookId,
             activeAudiobookObject: selectedAudiobook,
@@ -256,7 +254,7 @@ class AudioBookBloc extends Bloc<AudioBookEvent, AudioBookState> {
       baseForNonHttp = getAudiobookSlicedAudio;
     } else {
       if (selectedAudiobook.audio.isEmpty) {
-        log("_onTogglePlayPause: ERROR - Full audio URL is empty for ${selectedAudiobookId}.", name: "AudioBookBloc");
+        log("_onTogglePlayPause: ERROR - Full audio URL is empty for $selectedAudiobookId.", name: "AudioBookBloc");
         emit(currentState.copyWith(
             activeAudioId: selectedAudiobookId,
             activeAudiobookObject: selectedAudiobook,
@@ -301,7 +299,7 @@ class AudioBookBloc extends Bloc<AudioBookEvent, AudioBookState> {
           _currentlyPlayingSourceType = null;
         }
       } else {
-        log("[AudioBookBloc] Player was stopped/initial for current track. Starting playback for ${selectedAudiobookId}", name: "AudioBookBloc");
+        log("[AudioBookBloc] Player was stopped/initial for current track. Starting playback for $selectedAudiobookId", name: "AudioBookBloc");
         emit(currentState.copyWith(
             playbackStatus: PlaybackUiStatus.loading,
             currentPosition: Duration.zero, clearCurrentPosition: true,
@@ -325,7 +323,7 @@ class AudioBookBloc extends Bloc<AudioBookEvent, AudioBookState> {
       }
     }
     else {
-      log("[AudioBookBloc] Starting new track or different source type: ${selectedAudiobookId}, Type: $typeToPlay", name: "AudioBookBloc");
+      log("[AudioBookBloc] Starting new track or different source type: $selectedAudiobookId, Type: $typeToPlay", name: "AudioBookBloc");
       await _audioPlayer.stop();
 
       emit(currentState.copyWith(

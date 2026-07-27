@@ -134,7 +134,7 @@ class AuthRepository {
         return Left(Failure('Failed to create account'));
       }
     } catch (e) {
-      return Left(Failure('Failed to create account: $e'));
+      return Left(Failure(Failure.userMessage('Failed to create account: $e')));
     }
   }
 
@@ -170,7 +170,7 @@ class AuthRepository {
         return Left(Failure('Failed to verify activation code'));
       }
     } catch (e) {
-      return Left(Failure('Verification failed: $e'));
+      return Left(Failure(Failure.userMessage('Verification failed: $e')));
     }
   }
 
@@ -205,7 +205,7 @@ class AuthRepository {
         return Left(Failure('Failed to resend activation code (Status: ${response.statusCode})'));
       }
     } catch (e) {
-      return Left(Failure('Resend code failed: $e'));
+      return Left(Failure(Failure.userMessage('Resend code failed: $e')));
     }
   }
 
@@ -252,7 +252,7 @@ class AuthRepository {
         return Left(Failure(errorMessage));
       }
     } catch (e) {
-      return Left(Failure('An unexpected error occurred: ${e.toString()}'));
+      return Left(Failure(Failure.userMessage('An unexpected error occurred: $e')));
     }
   }
 
@@ -312,7 +312,7 @@ class AuthRepository {
     } catch (e) {
       log("Logout Exception: $e");
       await Settings.clearUserSettings();
-      return Left(Failure('An unexpected error occurred during logout: ${e.toString()}'));
+      return Left(Failure(Failure.userMessage('An unexpected error occurred during logout: $e')));
     }
   }
 

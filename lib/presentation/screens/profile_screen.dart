@@ -48,7 +48,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_outlined, color: Colors.white),
-          onPressed: () => context.goNamed('shell_home'),
+          onPressed: () => context.goNamed(RouteName.shellHome),
         ),
       ),
       extendBodyBehindAppBar: true,
@@ -215,7 +215,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: <Widget>[
           CircleAvatar(
             radius: 50,
-            backgroundColor: ColorName.blurWhiteColor.withOpacity(0.3),
+            backgroundColor: ColorName.blurWhiteColor.withValues(alpha: 0.3),
             backgroundImage: profileImageUrl != null && profileImageUrl.isNotEmpty
                 ? NetworkImage(profileImageUrl)
                 : null,
@@ -261,7 +261,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         required VoidCallback onTap,
       }) {
     return ListTile(
-      leading: Icon(icon, color: ColorName.primaryColor.withOpacity(0.8), size: 26),
+      leading: Icon(icon, color: ColorName.primaryColor.withValues(alpha: 0.8), size: 26),
       title: TextWidget(
         text: title,
         color: Colors.white,

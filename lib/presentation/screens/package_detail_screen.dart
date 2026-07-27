@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:yerase/gen/assets.gen.dart';
 import 'package:yerase/gen/colors.gen.dart';
@@ -13,18 +14,13 @@ import 'package:yerase/presentation/widgets/text_widget.dart';
 import 'package:yerase/utils/string_utils.dart';
 import 'package:yerase/data/payment_method_model.dart';
 import 'package:yerase/bloc/package_subscription_bloc/package_subscription_bloc.dart';
+import 'package:yerase/config/router.dart';
 import 'package:yerase/repositories/package_repository.dart';
 
 import '../../core/settings/settings.dart';
 import '../../core/utils/show_snackbar.dart' as app_snackbar;
+import 'package:yerase/core/constants/entity_constants.dart';
 import '../widgets/confirmation_dialog_bottom_sheet.dart';
-
-const List<String> KNOWN_ENTITIES_ORDERED_DETAIL = [
-  "course",
-  "meal plan",
-  "audio book",
-  "schedule appointment",
-];
 
 class PackageDetailScreen extends StatefulWidget {
   final PackagePlan packagePlan;
@@ -230,7 +226,7 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
               backgroundColor: ColorName.darkColor,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
-                  side: BorderSide(color: ColorName.primaryColor.withOpacity(0.5))),
+                  side: BorderSide(color: ColorName.primaryColor.withValues(alpha: 0.5))),
               title: const TextWidget(
                 text: 'Select Payment Method',
                 color: Colors.white,
@@ -375,7 +371,7 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
           }
           Future.delayed(const Duration(milliseconds: 300), () {
             if (mounted) {
-              Navigator.of(context).popUntil((route) => route.isFirst);
+              context.goNamed(RouteName.shellHome);
             }
           });
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -432,7 +428,7 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
                                   .capitalizeFirstLetter() ??
                                   "No overview available.",
                               fontSize: 15,
-                              color: Colors.white.withOpacity(0.9),
+                              color: Colors.white.withValues(alpha: 0.9),
                               lineHeight: 1.5,
                               textAlign: TextAlign.center,
                             ),
@@ -466,16 +462,16 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
                               .isNotEmpty &&
                               (widget.packagePlan.parsedEntities ?? [])
                                   .any((entity) =>
-                                  KNOWN_ENTITIES_ORDERED_DETAIL.contains(
+                                  knownEntities.contains(
                                       entity.toLowerCase())))
                             Padding(
                               padding:
                               const EdgeInsets.symmetric(vertical: 12.0),
                               child: Divider(
-                                  color: Colors.white.withOpacity(0.35),
+                                  color: Colors.white.withValues(alpha: 0.35),
                                   thickness: 1),
                             ),
-                          ...KNOWN_ENTITIES_ORDERED_DETAIL.map((entityKey) {
+                          ...knownEntities.map((entityKey) {
                             bool isIncluded =
                             (widget.packagePlan.parsedEntities ?? [])
                                 .contains(entityKey.toLowerCase());
@@ -502,11 +498,11 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
                               height: 200,
                               width: double.infinity,
                               decoration: BoxDecoration(
-                                color: Colors.black.withOpacity(0.3),
+                                color: Colors.black.withValues(alpha: 0.3),
                                 borderRadius: BorderRadius.circular(15),
                                 border: Border.all(
                                   color: _paymentProofImage == null
-                                      ? ColorName.primaryColor.withOpacity(0.7)
+                                      ? ColorName.primaryColor.withValues(alpha: 0.7)
                                       : Colors.transparent,
                                   width: _paymentProofImage == null ? 1.5 : 0,
                                 ),
@@ -620,10 +616,10 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
 
   Widget _buildInfoCard(String label, String value, {bool isPrice = false}) {
     return Card(
-      color: ColorName.darkColor.withOpacity(0.85),
+      color: ColorName.darkColor.withValues(alpha: 0.85),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       elevation: 3,
-      shadowColor: Colors.black.withOpacity(0.2),
+      shadowColor: Colors.black.withValues(alpha: 0.2),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
         child: Row(
@@ -632,7 +628,7 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
             TextWidget(
               text: label,
               fontSize: 17,
-              color: Colors.white.withOpacity(0.9),
+              color: Colors.white.withValues(alpha: 0.9),
               weight: FontWeight.w600,
             ),
             TextWidget(
@@ -653,7 +649,7 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
     isIncluded ? Assets.svgs.checkMark : Assets.svgs.closeMark;
     Color iconColor = isIncluded
         ? (isOffer ? Colors.amber.shade600 : Colors.greenAccent.shade400)
-        : Colors.redAccent.shade200.withOpacity(0.8);
+        : Colors.redAccent.shade200.withValues(alpha: 0.8);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7.0),
@@ -672,8 +668,8 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
               text: text,
               fontSize: 14,
               color: isIncluded
-                  ? Colors.white.withOpacity(0.9)
-                  : Colors.white.withOpacity(0.7),
+                  ? Colors.white.withValues(alpha: 0.9)
+                  : Colors.white.withValues(alpha: 0.7),
               lineHeight: 1.4,
               weight: isIncluded ? FontWeight.w500 : FontWeight.normal,
             ),

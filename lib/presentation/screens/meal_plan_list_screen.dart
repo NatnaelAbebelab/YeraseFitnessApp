@@ -30,16 +30,22 @@ class MealPlanFilterOptions {
 
   bool get isAnyFilterActive =>
       selectedCourseName != null ||
-          (recipeCountRange != null && (recipeCountRange!.start > 0 || recipeCountRange!.end < 50));
+      (recipeCountRange != null &&
+          (recipeCountRange!.start > 0 || recipeCountRange!.end < 50));
 
   MealPlanFilterOptions copyWith({
     String? selectedCourseName,
-    bool clearCourseName = false,    RangeValues? recipeCountRange,
+    bool clearCourseName = false,
+    RangeValues? recipeCountRange,
     bool clearRecipeCountRange = false,
   }) {
     return MealPlanFilterOptions(
-      selectedCourseName: clearCourseName ? null : selectedCourseName ?? this.selectedCourseName,
-      recipeCountRange: clearRecipeCountRange ? null : recipeCountRange ?? this.recipeCountRange,
+      selectedCourseName: clearCourseName
+          ? null
+          : selectedCourseName ?? this.selectedCourseName,
+      recipeCountRange: clearRecipeCountRange
+          ? null
+          : recipeCountRange ?? this.recipeCountRange,
     );
   }
 }
@@ -76,35 +82,39 @@ class _MealPlanListScreenState extends State<MealPlanListScreen> {
   }
 
   String? _getCourseIdFromName(String? courseName) {
-    if (courseName == null || courseName.isEmpty || _fetchedCoursesForFilter.isEmpty) return null;
+    if (courseName == null ||
+        courseName.isEmpty ||
+        _fetchedCoursesForFilter.isEmpty) return null;
     try {
       final selectedCourse = _fetchedCoursesForFilter
           .firstWhere((course) => course.title == courseName);
       return selectedCourse.id;
     } catch (e) {
-      log("MealPlanListScreen: Could not find courseId for courseName: $courseName (fetched courses count: ${_fetchedCoursesForFilter.length})", name: "MealPlanListScreen");
+      log("MealPlanListScreen: Could not find courseId for courseName: $courseName (fetched courses count: ${_fetchedCoursesForFilter.length})",
+          name: "MealPlanListScreen");
       return null;
     }
   }
 
   void _fetchCoursesForFilterDropdown({bool forceRefresh = false}) {
     if (forceRefresh || _availableCourseNameFiltersForDropdown.isEmpty) {
-      log("MealPlanListScreen: Fetching courses for filter dropdown (forceRefresh: $forceRefresh, listEmpty: ${_availableCourseNameFiltersForDropdown.isEmpty})", name: "MealPlanListScreen");
-      context.read<CourseBloc>().add(
-          FetchCourses(
+      log("MealPlanListScreen: Fetching courses for filter dropdown (forceRefresh: $forceRefresh, listEmpty: ${_availableCourseNameFiltersForDropdown.isEmpty})",
+          name: "MealPlanListScreen");
+      context.read<CourseBloc>().add(FetchCourses(
             pageSizeConfig: 50,
             isInitialFetch: true,
-          )
-      );
+          ));
     } else {
-      log("MealPlanListScreen: Courses for filter dropdown already populated. Skipping fetch.", name: "MealPlanListScreen");
+      log("MealPlanListScreen: Courses for filter dropdown already populated. Skipping fetch.",
+          name: "MealPlanListScreen");
     }
   }
 
   Future<void> _fetchInitialData({bool isRefresh = false}) async {
     if (!mounted) return;
 
-    final String? selectedCourseId = _getCourseIdFromName(_activeFilters.selectedCourseName);
+    final String? selectedCourseId =
+        _getCourseIdFromName(_activeFilters.selectedCourseName);
     int? minRecipesToSend;
     int? maxRecipesToSend;
 
@@ -115,17 +125,16 @@ class _MealPlanListScreenState extends State<MealPlanListScreen> {
       maxRecipesToSend = _activeFilters.recipeCountRange!.end.round();
     }
 
-    log(
-        "MealPlanListScreen: Fetching initial data. PageSizeConfig: $_uiInitialPageSize. Filters: Course='${_activeFilters.selectedCourseName}', MinRecipes='${minRecipesToSend ?? 'N/A'}', MaxRecipes='${maxRecipesToSend ?? 'N/A'}'",
+    log("MealPlanListScreen: Fetching initial data. PageSizeConfig: $_uiInitialPageSize. Filters: Course='${_activeFilters.selectedCourseName}', MinRecipes='${minRecipesToSend ?? 'N/A'}', MaxRecipes='${maxRecipesToSend ?? 'N/A'}'",
         name: "MealPlanListScreen");
 
     context.read<MealPlanBloc>().add(FetchMealPlanList(
-      pageSizeConfig: _uiInitialPageSize,
-      isInitialFetch: true,
-      courseId: selectedCourseId,
-      minRecipes: minRecipesToSend,
-      maxRecipes: maxRecipesToSend,
-    ));
+          pageSizeConfig: _uiInitialPageSize,
+          isInitialFetch: true,
+          courseId: selectedCourseId,
+          minRecipes: minRecipesToSend,
+          maxRecipes: maxRecipesToSend,
+        ));
   }
 
   @override
@@ -144,7 +153,8 @@ class _MealPlanListScreenState extends State<MealPlanListScreen> {
     }
 
     final mealPlanBloc = context.read<MealPlanBloc>();
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 300 &&
+    if (_scrollController.position.pixels >=
+            _scrollController.position.maxScrollExtent - 300 &&
         mealPlanBloc.canCurrentlyLoadMoreMealPlans &&
         mealPlanBloc.state is! MealPlanLoading &&
         !_isUiLoadingMore) {
@@ -169,9 +179,9 @@ class _MealPlanListScreenState extends State<MealPlanListScreen> {
         maxRecipesToSend = _activeFilters.recipeCountRange!.end.round();
       }
 
-      final String? selectedCourseId = _getCourseIdFromName(_activeFilters.selectedCourseName);
-      log(
-          "MealPlanListScreen: Triggering 'load more'. PageSizeIncrement: $_uiLoadMoreIncrement. Filters: Course='${_activeFilters.selectedCourseName}', MinRecipes='${minRecipesToSend ?? 'N/A'}', MaxRecipes='${maxRecipesToSend ?? 'N/A'}'",
+      final String? selectedCourseId =
+          _getCourseIdFromName(_activeFilters.selectedCourseName);
+      log("MealPlanListScreen: Triggering 'load more'. PageSizeIncrement: $_uiLoadMoreIncrement. Filters: Course='${_activeFilters.selectedCourseName}', MinRecipes='${minRecipesToSend ?? 'N/A'}', MaxRecipes='${maxRecipesToSend ?? 'N/A'}'",
           name: "MealPlanListScreen");
 
       mealPlanBloc.add(FetchMealPlanList(
@@ -209,7 +219,8 @@ class _MealPlanListScreenState extends State<MealPlanListScreen> {
   void _showFilterModal() {
     if (!mounted) return;
 
-    log("MealPlanListScreen: Filter button clicked. Forcing refresh of course filter options.", name: "MealPlanListScreen");
+    log("MealPlanListScreen: Filter button clicked. Forcing refresh of course filter options.",
+        name: "MealPlanListScreen");
     _fetchCoursesForFilterDropdown(forceRefresh: true);
 
     showModalBottomSheet<void>(
@@ -232,18 +243,22 @@ class _MealPlanListScreenState extends State<MealPlanListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final Color appBarActiveBackgroundColor = ColorName.darkColor.withOpacity(0.85);
+    final Color appBarActiveBackgroundColor =
+        ColorName.darkColor.withValues(alpha: 0.85);
 
     return MultiBlocListener(
       listeners: [
         BlocListener<MealPlanBloc, MealPlanState>(
           listener: (context, state) {
             if (!mounted) return;
-            if (_isUiLoadingMore && (state is MealPlansLoaded || state is MealPlanError)) {
+            if (_isUiLoadingMore &&
+                (state is MealPlansLoaded || state is MealPlanError)) {
               setState(() => _isUiLoadingMore = false);
             }
             if (state is MealPlanError) {
-              app_snackbar.showSnackBar(context, state.message ?? "Error loading meal plans", isError: true);
+              app_snackbar.showSnackBar(
+                  context, state.message ?? "Error loading meal plans",
+                  isError: true);
             }
             if (state is MealPlansLoaded) {
               log("MealPlanListScreen: MealPlansLoaded with ${state.mealPlans.length} plans. CanLoadMore: ${context.read<MealPlanBloc>().canCurrentlyLoadMoreMealPlans}",
@@ -256,8 +271,9 @@ class _MealPlanListScreenState extends State<MealPlanListScreen> {
             if (courseState is CourseLoaded) {
               _populateCourseNameFilterOptionsFromCourses(courseState.courses);
             } else if (courseState is CourseError) {
-              log("MealPlanListScreen: Error loading courses for filter from CourseBloc: ${courseState.reason}", name: "MealPlanListScreen");
-              if(mounted) {
+              log("MealPlanListScreen: Error loading courses for filter from CourseBloc: ${courseState.reason}",
+                  name: "MealPlanListScreen");
+              if (mounted) {
                 setState(() {
                   _fetchedCoursesForFilter = [];
                   _availableCourseNameFiltersForDropdown = [];
@@ -271,9 +287,15 @@ class _MealPlanListScreenState extends State<MealPlanListScreen> {
         extendBodyBehindAppBar: true,
         appBar: AppBar(
           title: _showAppBarTitle
-              ? const TextWidget(text: 'Meal Plans', color: Colors.white, fontSize: 20, weight: FontWeight.w600)
+              ? const TextWidget(
+                  text: 'Meal Plans',
+                  color: Colors.white,
+                  fontSize: 20,
+                  weight: FontWeight.w600)
               : null,
-          backgroundColor: _showAppBarTitle ? appBarActiveBackgroundColor : Colors.transparent,
+          backgroundColor: _showAppBarTitle
+              ? appBarActiveBackgroundColor
+              : Colors.transparent,
           elevation: _showAppBarTitle ? 2.0 : 0.0,
           surfaceTintColor: Colors.transparent,
           iconTheme: const IconThemeData(color: Colors.white),
@@ -297,12 +319,13 @@ class _MealPlanListScreenState extends State<MealPlanListScreen> {
                     if (!_isUiLoadingMore) {
                       bool wasPreviouslyEmptyOrInitial = true;
                       final previousState = blocInstance.state;
-                      if(previousState is MealPlansLoaded) {
-                        wasPreviouslyEmptyOrInitial = previousState.mealPlans.isEmpty;
-                      } else if (previousState is! MealPlanInitial){
+                      if (previousState is MealPlansLoaded) {
+                        wasPreviouslyEmptyOrInitial =
+                            previousState.mealPlans.isEmpty;
+                      } else if (previousState is! MealPlanInitial) {
                         wasPreviouslyEmptyOrInitial = false;
                       }
-                      if(wasPreviouslyEmptyOrInitial) showPageLoader = true;
+                      if (wasPreviouslyEmptyOrInitial) showPageLoader = true;
                     }
                   }
 
@@ -321,99 +344,128 @@ class _MealPlanListScreenState extends State<MealPlanListScreen> {
                             duration: const Duration(milliseconds: 200),
                             child: Padding(
                               padding: EdgeInsets.only(
-                                left: 16.0, right: 16.0,
-                                top: kToolbarHeight + MediaQuery.of(context).padding.top + 10,
+                                left: 16.0,
+                                right: 16.0,
+                                top: kToolbarHeight +
+                                    MediaQuery.of(context).padding.top +
+                                    10,
                                 bottom: 8.0,
                               ),
                               child: _showAppBarTitle
                                   ? const SizedBox.shrink()
                                   : TextWidget(
-                                text: 'All Meal Plans',
-                                fontSize: 30, weight: FontWeight.bold, color: ColorName.primaryColor,
-                              ),
+                                      text: 'All Meal Plans',
+                                      fontSize: 30,
+                                      weight: FontWeight.bold,
+                                      color: ColorName.primaryColor,
+                                    ),
                             ),
                           ),
                         ),
                       ),
                       SliverToBoxAdapter(
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16.0, vertical: 8.0),
                           child: ElevatedButton.icon(
-                            icon: Icon(Icons.filter_list_outlined, color: ColorName.darkColor),
-                            label: TextWidget(text: 'Apply Filters', color: ColorName.darkColor, weight: FontWeight.w600),
+                            icon: Icon(Icons.filter_list_outlined,
+                                color: ColorName.darkColor),
+                            label: TextWidget(
+                                text: 'Apply Filters',
+                                color: ColorName.darkColor,
+                                weight: FontWeight.w600),
                             onPressed: _showFilterModal,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: ColorName.primaryColor,
-                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 20, vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8)),
                             ),
                           ),
                         ),
                       ),
-
                       if (showPageLoader && mealPlansToDisplay.isEmpty)
-                        const SliverFillRemaining(child: Center(child: CircularProgressIndicator(color: ColorName.primaryColor)))
-                      else if (state is MealPlanError && mealPlansToDisplay.isEmpty)
+                        const SliverFillRemaining(
+                            child: Center(
+                                child: CircularProgressIndicator(
+                                    color: ColorName.primaryColor)))
+                      else if (state is MealPlanError &&
+                          mealPlansToDisplay.isEmpty)
                         SliverFillRemaining(
                           child: Center(
                             child: Padding(
                               padding: const EdgeInsets.all(20.0),
                               child: TextWidget(
-                                text: state.message ?? 'Failed to load meal plans. Pull to refresh.',
-                                fontSize: 16, color: Colors.white70, textAlign: TextAlign.center,
+                                text: state.message ??
+                                    'Failed to load meal plans. Pull to refresh.',
+                                fontSize: 16,
+                                color: Colors.white70,
+                                textAlign: TextAlign.center,
                               ),
                             ),
                           ),
                         )
-                      else if (mealPlansToDisplay.isEmpty && state is! MealPlanLoading && !_isUiLoadingMore)
-                          SliverFillRemaining(
-                            child: Center(
-                              child: Padding(
-                                padding: const EdgeInsets.all(20.0),
-                                child: TextWidget(
-                                  text: _activeFilters.isAnyFilterActive
-                                      ? 'No meal plans match your current filters.'
-                                      : 'No meal plans available yet. Pull to refresh.',
-                                  fontSize: 16, color: Colors.white70, textAlign: TextAlign.center,
-                                ),
-                              ),
-                            ),
-                          )
-                        else
-                          SliverPadding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-                            sliver: SliverList(
-                              delegate: SliverChildBuilderDelegate(
-                                    (BuildContext context, int index) {
-                                  final mealPlan = mealPlansToDisplay[index];
-                                  return _buildVerticalMealPlanCard(context, mealPlan);
-                                },
-                                childCount: mealPlansToDisplay.length,
+                      else if (mealPlansToDisplay.isEmpty &&
+                          state is! MealPlanLoading &&
+                          !_isUiLoadingMore)
+                        SliverFillRemaining(
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(20.0),
+                              child: TextWidget(
+                                text: _activeFilters.isAnyFilterActive
+                                    ? 'No meal plans match your current filters.'
+                                    : 'No meal plans available yet. Pull to refresh.',
+                                fontSize: 16,
+                                color: Colors.white70,
+                                textAlign: TextAlign.center,
                               ),
                             ),
                           ),
-
+                        )
+                      else
+                        SliverPadding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16.0, vertical: 12.0),
+                          sliver: SliverList(
+                            delegate: SliverChildBuilderDelegate(
+                              (BuildContext context, int index) {
+                                final mealPlan = mealPlansToDisplay[index];
+                                return _buildVerticalMealPlanCard(
+                                    context, mealPlan);
+                              },
+                              childCount: mealPlansToDisplay.length,
+                            ),
+                          ),
+                        ),
                       SliverToBoxAdapter(
                         child: Builder(builder: (sliverContext) {
-                          final mealPlanBlocInstance = sliverContext.read<MealPlanBloc>();
-                          bool canShowLoadMoreButton = mealPlanBlocInstance.canCurrentlyLoadMoreMealPlans &&
+                          final mealPlanBlocInstance =
+                              sliverContext.read<MealPlanBloc>();
+                          bool canShowLoadMoreButton = mealPlanBlocInstance
+                                  .canCurrentlyLoadMoreMealPlans &&
                               mealPlansToDisplay.isNotEmpty &&
                               state is! MealPlanLoading &&
                               !_isUiLoadingMore;
 
-                          if (_isUiLoadingMore && mealPlansToDisplay.isNotEmpty) {
+                          if (_isUiLoadingMore &&
+                              mealPlansToDisplay.isNotEmpty) {
                             return const Center(
                               child: Padding(
                                 padding: EdgeInsets.symmetric(vertical: 20.0),
-                                child: CircularProgressIndicator(color: ColorName.primaryColor),
+                                child: CircularProgressIndicator(
+                                    color: ColorName.primaryColor),
                               ),
                             );
                           } else if (canShowLoadMoreButton) {
                             return Center(
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 16.0),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 16.0),
                                 child: ElevatedButton.icon(
-                                  icon: Icon(Icons.downloading_outlined, color: ColorName.darkColor),
+                                  icon: Icon(Icons.downloading_outlined,
+                                      color: ColorName.darkColor),
                                   label: TextWidget(
                                     text: 'Load More',
                                     color: ColorName.darkColor,
@@ -423,25 +475,31 @@ class _MealPlanListScreenState extends State<MealPlanListScreen> {
                                   onPressed: _triggerLoadMoreMealPlans,
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: ColorName.primaryColor,
-                                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 24, vertical: 12),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(8)),
                                   ),
                                 ),
                               ),
                             );
-                          } else if (mealPlansToDisplay.isNotEmpty && !mealPlanBlocInstance.canCurrentlyLoadMoreMealPlans) {
+                          } else if (mealPlansToDisplay.isNotEmpty &&
+                              !mealPlanBlocInstance
+                                  .canCurrentlyLoadMoreMealPlans) {
                             return Container(
-                              padding: const EdgeInsets.symmetric(vertical: 20.0),
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 20.0),
                               alignment: Alignment.center,
                               child: TextWidget(
-                                text: "You've reached the end! No more meal plans.",
-                                color: Colors.white54, fontSize: 12,
+                                text:
+                                    "You've reached the end! No more meal plans.",
+                                color: Colors.white54,
+                                fontSize: 12,
                               ),
                             );
                           }
                           return const SizedBox(height: 30);
-                        }
-                        ),
+                        }),
                       ),
                     ],
                   );
@@ -455,7 +513,8 @@ class _MealPlanListScreenState extends State<MealPlanListScreen> {
   }
 
   Widget _buildVerticalMealPlanCard(BuildContext context, MealPlan mealPlan) {
-    final String courseCategory = mealPlan.courseName.isNotEmpty ? mealPlan.courseName : "General";
+    final String courseCategory =
+        mealPlan.courseName.isNotEmpty ? mealPlan.courseName : "General";
     return GestureDetector(
       onTap: () {
         context.pushNamed(
@@ -482,20 +541,34 @@ class _MealPlanListScreenState extends State<MealPlanListScreen> {
                   child: CachedNetworkImage(
                     imageUrl: getMealPlanThumbnailUrl + mealPlan.thumbnail,
                     fit: BoxFit.cover,
-                    placeholder: (context, url) => Container(color: Colors.grey[800], child: const Center(child: CircularProgressIndicator(strokeWidth: 2,color: ColorName.primaryColor))),
-                    errorWidget: (context, url, error) => Container(color: Colors.grey[700], child: Center(child: Icon(Icons.broken_image_outlined, color: Colors.white54, size: 50))),
+                    placeholder: (context, url) => Container(
+                        color: Colors.grey[800],
+                        child: const Center(
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: ColorName.primaryColor))),
+                    errorWidget: (context, url, error) => Container(
+                        color: Colors.grey[700],
+                        child: Center(
+                            child: Icon(Icons.broken_image_outlined,
+                                color: Colors.white54, size: 50))),
                   ),
                 ),
                 Positioned(
                   top: 8.0,
                   right: 8.0,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: ColorName.primaryColor.withOpacity(0.85),
+                      color: ColorName.primaryColor.withValues(alpha: 0.85),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: TextWidget(text: capitalizeWords(courseCategory), fontSize: 10, weight: FontWeight.w600, color: ColorName.darkColor),
+                    child: TextWidget(
+                        text: capitalizeWords(courseCategory),
+                        fontSize: 10,
+                        weight: FontWeight.w600,
+                        color: ColorName.darkColor),
                   ),
                 ),
                 Positioned(
@@ -503,14 +576,25 @@ class _MealPlanListScreenState extends State<MealPlanListScreen> {
                   left: 0,
                   right: 0,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                          colors: [Colors.black.withOpacity(0.7), Colors.black.withOpacity(0.0)],
-                          begin: Alignment.bottomCenter, end: Alignment.topCenter, stops: const [0.0, 0.9]
-                      ),
+                          colors: [
+                            Colors.black.withValues(alpha: 0.7),
+                            Colors.black.withValues(alpha: 0.0)
+                          ],
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          stops: const [0.0, 0.9]),
                     ),
-                    child: TextWidget(text: capitalizeWords(mealPlan.name), fontSize: 18, weight: FontWeight.bold, color: Colors.white, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    child: TextWidget(
+                        text: capitalizeWords(mealPlan.name),
+                        fontSize: 18,
+                        weight: FontWeight.bold,
+                        color: Colors.white,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis),
                   ),
                 ),
               ],
@@ -521,11 +605,11 @@ class _MealPlanListScreenState extends State<MealPlanListScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if(mealPlan.overview.isNotEmpty) ...[
+                  if (mealPlan.overview.isNotEmpty) ...[
                     TextWidget(
                       text: mealPlan.overview.capitalizeFirstLetter(),
                       fontSize: 13,
-                      color: Colors.black.withOpacity(0.75),
+                      color: Colors.black.withValues(alpha: 0.75),
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -534,13 +618,14 @@ class _MealPlanListScreenState extends State<MealPlanListScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Icon(Icons.restaurant_menu_outlined, size: 16, color: ColorName.primaryColor),
+                      Icon(Icons.restaurant_menu_outlined,
+                          size: 16, color: ColorName.primaryColor),
                       const SizedBox(width: 5),
                       TextWidget(
                         text: '${mealPlan.recipeCount} recipes',
                         fontSize: 12,
                         weight: FontWeight.w500,
-                        color: Colors.black.withOpacity(0.8),
+                        color: Colors.black.withValues(alpha: 0.8),
                       ),
                     ],
                   ),

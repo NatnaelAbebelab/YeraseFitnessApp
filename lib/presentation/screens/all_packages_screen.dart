@@ -2,22 +2,17 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:yerase/bloc/package-plan/package_plan_bloc.dart';
 import 'package:yerase/data/package_plan_model.dart';
 import 'package:yerase/gen/assets.gen.dart';
 import 'package:yerase/gen/colors.gen.dart';
-import 'package:yerase/presentation/screens/package_detail_screen.dart';
+import 'package:yerase/config/router.dart';
 import 'package:yerase/presentation/widgets/button_widget.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
+import 'package:yerase/core/constants/entity_constants.dart';
 import 'package:yerase/utils/string_utils.dart';
 import '../widgets/background_image_widget.dart';
-
-const List<String> KNOWN_ENTITIES_ORDERED_FOR_ALL_PACKAGES = [
-  "course",
-  "meal plan",
-  "audio book",
-  "schedule appointment",
-];
 
 class AllPackagesScreen extends StatefulWidget {
   const AllPackagesScreen({super.key});
@@ -36,12 +31,7 @@ class _AllPackagesScreenState extends State<AllPackagesScreen> {
 
   void _handleGetNowPressed(BuildContext context, PackagePlan package) {
     log("[AllPackagesScreen] _handleGetNowPressed for package: ${package.name}. Navigating to PackageDetailScreen.");
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => PackageDetailScreen(packagePlan: package),
-      ),
-    );
+    context.pushNamed(RouteName.packageDetail, extra: package);
   }
 
   @override
@@ -71,9 +61,11 @@ class _AllPackagesScreenState extends State<AllPackagesScreen> {
             child: BlocBuilder<PackagePlanBloc, PackagePlanState>(
               builder: (context, state) {
                 log("[AllPackagesScreen BUILDER] State is ${state.runtimeType}");
-                if (state is PackagePlanLoading || state is PackagePlanInitial) {
+                if (state is PackagePlanLoading ||
+                    state is PackagePlanInitial) {
                   return const Center(
-                    child: CircularProgressIndicator(color: ColorName.primaryColor),
+                    child: CircularProgressIndicator(
+                        color: ColorName.primaryColor),
                   );
                 } else if (state is AllPackagePlansLoaded) {
                   if (state.packages.isEmpty) {
@@ -92,7 +84,8 @@ class _AllPackagesScreenState extends State<AllPackagesScreen> {
                   log("[AllPackagesScreen BUILDER] Packages sorted for display by price.");
 
                   return ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0, vertical: 20.0),
                     itemCount: displayPackages.length,
                     itemBuilder: (context, index) {
                       final package = displayPackages[index];
@@ -102,13 +95,13 @@ class _AllPackagesScreenState extends State<AllPackagesScreen> {
                       );
                     },
                   );
-
                 } else if (state is PackagePlanError) {
                   return Center(
                     child: Padding(
                       padding: const EdgeInsets.all(20.0),
                       child: TextWidget(
-                        text: 'Error loading plans: ${state.message}\nPlease try again later.',
+                        text:
+                            'Error loading plans: ${state.message}\nPlease try again later.',
                         color: Colors.redAccent,
                         fontSize: 16,
                         textAlign: TextAlign.center,
@@ -118,7 +111,8 @@ class _AllPackagesScreenState extends State<AllPackagesScreen> {
                 }
                 log("[AllPackagesScreen BUILDER] Fallback - returning 'Loading plans...' text.");
                 return const Center(
-                  child: TextWidget(text: 'Loading plans...', color: Colors.white70),
+                  child: TextWidget(
+                      text: 'Loading plans...', color: Colors.white70),
                 );
               },
             ),
@@ -129,9 +123,9 @@ class _AllPackagesScreenState extends State<AllPackagesScreen> {
   }
 
   Widget _buildVerticalPackageCard(
-      BuildContext context, {
-        required PackagePlan package,
-      }) {
+    BuildContext context, {
+    required PackagePlan package,
+  }) {
     double price = package.price;
     Color cardBackgroundColor = ColorName.darkColor;
     Color titleColor = ColorName.primaryColor;
@@ -140,24 +134,27 @@ class _AllPackagesScreenState extends State<AllPackagesScreen> {
     Color buttonBackgroundColor = ColorName.primaryColor;
     Color buttonContentColor = ColorName.darkColor ?? Colors.black;
 
-    List<String> visibleOffers = package.offers.where((offer) => offer.trim().isNotEmpty).toList();
+    List<String> visibleOffers =
+        package.offers.where((offer) => offer.trim().isNotEmpty).toList();
     bool hasVisibleOffers = visibleOffers.isNotEmpty;
 
-    List<String> includedKnownEntities = KNOWN_ENTITIES_ORDERED_FOR_ALL_PACKAGES
-        .where((knownEntityKey) => package.parsedEntities.contains(knownEntityKey.toLowerCase()))
+    List<String> includedKnownEntities = knownEntities
+        .where((knownEntityKey) =>
+            package.parsedEntities.contains(knownEntityKey.toLowerCase()))
         .toList();
     bool packageContainsAnyKnownEntities = includedKnownEntities.isNotEmpty;
 
-    bool showIncludedHeader = hasVisibleOffers || packageContainsAnyKnownEntities;
-
+    bool showIncludedHeader =
+        hasVisibleOffers || packageContainsAnyKnownEntities;
 
     return Card(
       elevation: 4.0,
       margin: const EdgeInsets.only(bottom: 16.0),
-      color: cardBackgroundColor.withOpacity(0.85),
+      color: cardBackgroundColor.withValues(alpha: 0.85),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(15.0),
-        side: BorderSide(color: Colors.white.withOpacity(0.2), width: 0.5),
+        side:
+            BorderSide(color: Colors.white.withValues(alpha: 0.2), width: 0.5),
       ),
       child: Padding(
         padding: const EdgeInsets.all(20.0),
@@ -177,7 +174,7 @@ class _AllPackagesScreenState extends State<AllPackagesScreen> {
               TextWidget(
                 text: package.overview.capitalizeFirstLetter(),
                 fontSize: 13,
-                color: Colors.white.withOpacity(0.8),
+                color: Colors.white.withValues(alpha: 0.8),
                 lineHeight: 1.4,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
@@ -197,7 +194,7 @@ class _AllPackagesScreenState extends State<AllPackagesScreen> {
                         child: TextWidget(
                           text: 'Br.',
                           fontSize: 16,
-                          color: priceColor.withOpacity(0.8),
+                          color: priceColor.withValues(alpha: 0.8),
                           weight: FontWeight.w600,
                         ),
                       ),
@@ -212,7 +209,7 @@ class _AllPackagesScreenState extends State<AllPackagesScreen> {
                         child: TextWidget(
                           text: '/${package.duration} days',
                           fontSize: 13,
-                          color: priceColor.withOpacity(0.7),
+                          color: priceColor.withValues(alpha: 0.7),
                           weight: FontWeight.w500,
                         ),
                       ),
@@ -235,14 +232,16 @@ class _AllPackagesScreenState extends State<AllPackagesScreen> {
               ],
             ),
             const SizedBox(height: 15),
-            Divider(color: Colors.white.withOpacity(0.15)),
+            Divider(color: Colors.white.withValues(alpha: 0.15)),
             const SizedBox(height: 10),
-
             if (showIncludedHeader) ...[
-              const TextWidget(text: "What's Included:", color: Colors.white, weight: FontWeight.w600, fontSize: 14),
+              const TextWidget(
+                  text: "What's Included:",
+                  color: Colors.white,
+                  weight: FontWeight.w600,
+                  fontSize: 14),
               const SizedBox(height: 8),
             ],
-
             ...visibleOffers.map((offerText) {
               return _buildFeatureCheckMark(
                 text: capitalizeWords(offerText),
@@ -251,14 +250,18 @@ class _AllPackagesScreenState extends State<AllPackagesScreen> {
                 textColor: featureTextColor,
               );
             }),
-
-            if (hasVisibleOffers && KNOWN_ENTITIES_ORDERED_FOR_ALL_PACKAGES.isNotEmpty)
+            if (hasVisibleOffers && knownEntities.isNotEmpty)
               const SizedBox(height: 4),
-
-            if (KNOWN_ENTITIES_ORDERED_FOR_ALL_PACKAGES.isNotEmpty)
-              ...KNOWN_ENTITIES_ORDERED_FOR_ALL_PACKAGES.map((entityKey) {
-                bool isIncluded = package.parsedEntities.contains(entityKey.toLowerCase());
-                String displayText = entityKey.split(' ').map((word) => word.isNotEmpty ? word[0].toUpperCase() + word.substring(1) : '').join(' ');
+            if (knownEntities.isNotEmpty)
+              ...knownEntities.map((entityKey) {
+                bool isIncluded =
+                    package.parsedEntities.contains(entityKey.toLowerCase());
+                String displayText = entityKey
+                    .split(' ')
+                    .map((word) => word.isNotEmpty
+                        ? word[0].toUpperCase() + word.substring(1)
+                        : '')
+                    .join(' ');
                 return _buildFeatureCheckMark(
                   text: displayText,
                   isChecked: isIncluded,
@@ -279,7 +282,8 @@ class _AllPackagesScreenState extends State<AllPackagesScreen> {
     required Color textColor,
   }) {
     Color iconColor;
-    String iconAsset = isChecked ? Assets.svgs.checkMark : Assets.svgs.closeMark;
+    String iconAsset =
+        isChecked ? Assets.svgs.checkMark : Assets.svgs.closeMark;
     if (isChecked) {
       if (isOffer) {
         iconColor = Colors.greenAccent.shade400;
@@ -306,7 +310,7 @@ class _AllPackagesScreenState extends State<AllPackagesScreen> {
             child: TextWidget(
               text: text,
               fontSize: 13,
-              color: isChecked ? textColor : textColor.withOpacity(0.6),
+              color: isChecked ? textColor : textColor.withValues(alpha: 0.6),
               lineHeight: 1.3,
             ),
           ),

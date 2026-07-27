@@ -42,8 +42,6 @@ class ReusableConfirmationBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     final effectiveBackgroundColor = backgroundColor;
     final effectiveTitleColor = titleColor ?? ColorName.primaryColor;
     final effectiveDescriptionColor = descriptionColor ?? Colors.white.withOpacity(0.85);

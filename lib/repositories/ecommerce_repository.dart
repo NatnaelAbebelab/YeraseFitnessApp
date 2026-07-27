@@ -89,26 +89,13 @@ class ShopRepository {
           log("API response is not a JSON Map (status 200).", name: "ShopRepository");
           return Left(Failure("API response is not structured as expected for shop items."));
         }
-      } else if (response.statusCode == 404) {
-        try {
-          final errorJson = jsonDecode(response.body);
-          if (errorJson is Map<String, dynamic> &&
-              errorJson['result'] == 'error' &&
-              (errorJson['message'] as String?)?.toLowerCase().contains('items are not found') == true) {
-            log("Interpreting 404 as 'No items found for filter', returning empty list with no next page.", name: "ShopRepository");
-            return Right({'items': <ShopItem>[], 'hasNextPage': false});
-          }
-        } catch (e) {
-          log("Could not parse 404 error body or structure mismatch: $e", name: "ShopRepository");
-        }
-        return Left(Failure('Items not found. API Error: ${response.statusCode}, Body: ${response.body}'));
       } else {
         log("Failed to get shop items. Status: ${response.statusCode}, Body: ${response.body}", name: "ShopRepository");
         return Left(Failure('Failed to get shop items. API Error: ${response.statusCode}'));
       }
     } catch (e, stackTrace) {
       log('Exception in getShopItems: $e', error: e, stackTrace: stackTrace, name: "ShopRepository");
-      return Left(Failure('Failed to process shop items request: $e'));
+      return Left(Failure(Failure.userMessage('Failed to process shop items request: $e')));
     }
   }
 
@@ -156,7 +143,7 @@ class ShopRepository {
       }
     } catch (e, stackTrace) {
       log('Exception in getShopCategories: $e', error: e, stackTrace: stackTrace, name: "ShopRepository");
-      return Left(Failure('Failed to process shop categories request: $e'));
+      return Left(Failure(Failure.userMessage('Failed to process shop categories request: $e')));
     }
   }
 
@@ -178,7 +165,7 @@ class ShopRepository {
           try {
             final shopItemDetail = ShopItemDetailData.fromJson(content);
             return Right(shopItemDetail);
-          } catch (e, s) {
+          } catch (e) {
             return Left(Failure('Error parsing shop item data: ${e.toString()}'));
           }
         } else {
@@ -196,8 +183,8 @@ class ShopRepository {
         }
         return Left(Failure(errorMessage));
       }
-    } catch (e, s) {
-      return Left(Failure('Exception while loading shop item detail: ${e.toString()}'));
+    } catch (e) {
+      return Left(Failure(Failure.userMessage('Exception while loading shop item detail: $e')));
     }
   }
 
@@ -241,7 +228,7 @@ class ShopRepository {
 
       final Map<String, dynamic> requestBody = {
         "item": itemId,
-        "quantity": effectiveQuantity.toString(),
+        "quantity": effectiveQuantity,
       };
 
       if (effectiveColor != null && effectiveColor.isNotEmpty) {
@@ -278,9 +265,9 @@ class ShopRepository {
         }
         return Left(Failure(errorMessage));
       }
-    } catch (e, s) {
+    } catch (e) {
       if (e is Failure) return Left(e);
-      return Left(Failure('Exception occurred while adding item to cart: ${e.toString()}'));
+      return Left(Failure(Failure.userMessage('Exception occurred while adding item to cart: $e')));
     }
   }
 
@@ -318,7 +305,7 @@ class ShopRepository {
       }
     } catch (e, s) {
       log('ShopRepository: Exception while adding item $itemId to wishlist: $e', error: e, stackTrace: s, name: "ShopRepository.addItemToWishlist");
-      return Left(Failure('Exception occurred while adding item to wishlist: ${e.toString()}'));
+      return Left(Failure(Failure.userMessage('Exception occurred while adding item to wishlist: $e')));
     }
   }
 
@@ -365,7 +352,7 @@ class ShopRepository {
       }
     } catch (e, s) {
       log('ShopRepository: Exception while removing item $itemId from wishlist: $e', error: e, stackTrace: s, name: "ShopRepository.removeItemFromWishlist");
-      return Left(Failure('Exception occurred while removing item from wishlist: ${e.toString()}'));
+      return Left(Failure(Failure.userMessage('Exception occurred while removing item from wishlist: $e')));
     }
   }
 
@@ -415,7 +402,7 @@ class ShopRepository {
       }
     } catch (e, stackTrace) {
       log('Exception in submitReview: $e', error: e, stackTrace: stackTrace, name: "ShopRepository.submitReview");
-      return Left(Failure('An unexpected error occurred: ${e.toString()}'));
+      return Left(Failure(Failure.userMessage('An unexpected error occurred: $e')));
     }
   }
 
@@ -467,7 +454,7 @@ class ShopRepository {
       }
     } catch (e, stackTrace) {
       log('Exception in getWishlistItems: $e', error: e, stackTrace: stackTrace, name: "ShopRepository.getWishlistItems");
-      return Left(Failure('Failed to process wishlist request: $e'));
+      return Left(Failure(Failure.userMessage('Failed to process wishlist request: $e')));
     }
   }
 
@@ -499,7 +486,7 @@ class ShopRepository {
       }
     } catch (e, s) {
       log('Exception in getCartItems: $e', error: e, stackTrace: s, name: "ShopRepository.getCartItems");
-      return Left(Failure('Failed to process cart request: $e'));
+      return Left(Failure(Failure.userMessage('Failed to process cart request: $e')));
     }
   }
 
@@ -511,7 +498,10 @@ class ShopRepository {
       final response = await client.delete(uri);
       log("Remove from Cart API Status: ${response.statusCode}", name: "ShopRepository.removeItemFromCart");
 
-      if (response.statusCode == 200 || response.statusCode == 204) {
+      if (response.statusCode == 204) {
+        return const Right('Item removed successfully.');
+      }
+      if (response.statusCode == 200) {
         final responseData = jsonDecode(response.body) as Map<String, dynamic>;
         final message = responseData['message'] as String? ?? 'Item removed successfully.';
         if (responseData['result'] == 'success') {
@@ -524,7 +514,7 @@ class ShopRepository {
       }
     } catch (e, s) {
       log('Exception in removeItemFromCart: $e', error: e, stackTrace: s, name: "ShopRepository.removeItemFromCart");
-      return Left(Failure('An exception occurred: $e'));
+      return Left(Failure(Failure.userMessage('An exception occurred: $e')));
     }
   }
 
@@ -593,7 +583,7 @@ class ShopRepository {
       }
     } catch (e, s) {
       log('Exception in confirmPayment: $e', error: e, stackTrace: s, name: "ShopRepository.confirmPayment");
-      return Left(Failure('An exception occurred: $e'));
+      return Left(Failure(Failure.userMessage('An exception occurred: $e')));
     }
   }
 }

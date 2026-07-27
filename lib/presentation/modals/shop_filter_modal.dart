@@ -11,23 +11,22 @@ String capitalizeWords(String input) {
   }).join(' ');
 }
 
-
 class ShopFilterModal extends StatefulWidget {
   final ShopFilterOptions currentFilters;
   final List<String> availableShopCategories;
   final Function(ShopFilterOptions) onApplyFilters;
   final double maxPriceLimit;
 
-const ShopFilterModal({
-  super.key,
-  required this.currentFilters,
-  required this.availableShopCategories,
-  required this.onApplyFilters,
-  this.maxPriceLimit = 50000.0,
-});
+  const ShopFilterModal({
+    super.key,
+    required this.currentFilters,
+    required this.availableShopCategories,
+    required this.onApplyFilters,
+    this.maxPriceLimit = 50000.0,
+  });
 
-@override
-State<ShopFilterModal> createState() => _ShopFilterModalState();
+  @override
+  State<ShopFilterModal> createState() => _ShopFilterModalState();
 }
 
 class _ShopFilterModalState extends State<ShopFilterModal> {
@@ -46,17 +45,19 @@ class _ShopFilterModalState extends State<ShopFilterModal> {
     }
     _tempShopFilters = _tempShopFilters.copyWith(
       selectedPriceRange: RangeValues(
-        (_tempShopFilters.selectedPriceRange?.start ?? _minPrice).clamp(_minPrice, widget.maxPriceLimit),
-        (_tempShopFilters.selectedPriceRange?.end ?? widget.maxPriceLimit).clamp(_minPrice, widget.maxPriceLimit),
+        (_tempShopFilters.selectedPriceRange?.start ?? _minPrice)
+            .clamp(_minPrice, widget.maxPriceLimit),
+        (_tempShopFilters.selectedPriceRange?.end ?? widget.maxPriceLimit)
+            .clamp(_minPrice, widget.maxPriceLimit),
       ),
     );
-    if (_tempShopFilters.selectedPriceRange!.start > _tempShopFilters.selectedPriceRange!.end) {
+    if (_tempShopFilters.selectedPriceRange!.start >
+        _tempShopFilters.selectedPriceRange!.end) {
       _tempShopFilters = _tempShopFilters.copyWith(
           selectedPriceRange: RangeValues(
-            _tempShopFilters.selectedPriceRange!.end,
-            _tempShopFilters.selectedPriceRange!.end,
-          )
-      );
+        _tempShopFilters.selectedPriceRange!.end,
+        _tempShopFilters.selectedPriceRange!.end,
+      ));
     }
   }
 
@@ -84,12 +85,11 @@ class _ShopFilterModalState extends State<ShopFilterModal> {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.3),
+                  color: Colors.black.withValues(alpha: 0.3),
                   blurRadius: 10,
                   spreadRadius: 2,
                 )
-              ]
-          ),
+              ]),
           child: Column(
             children: [
               Padding(
@@ -115,22 +115,27 @@ class _ShopFilterModalState extends State<ShopFilterModal> {
               Expanded(
                 child: ListView(
                   controller: controller,
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
                   children: [
                     if (widget.availableShopCategories.isNotEmpty) ...[
                       _buildFilterSectionTitle('Category', onDarkMutedColor),
                       Wrap(
                         spacing: 8.0,
                         runSpacing: 8.0,
-                        children: widget.availableShopCategories.map((categoryName) {
-                          final bool isSelected = _tempShopFilters.selectedCategoryName == categoryName;
+                        children:
+                            widget.availableShopCategories.map((categoryName) {
+                          final bool isSelected =
+                              _tempShopFilters.selectedCategoryName ==
+                                  categoryName;
                           return ChoiceChip(
                             label: Text(capitalizeWords(categoryName)),
                             selected: isSelected,
                             onSelected: (selected) {
                               setState(() {
                                 _tempShopFilters = _tempShopFilters.copyWith(
-                                  selectedCategoryName: selected ? categoryName : null,
+                                  selectedCategoryName:
+                                      selected ? categoryName : null,
                                   clearCategory: !selected && isSelected,
                                 );
                               });
@@ -138,13 +143,19 @@ class _ShopFilterModalState extends State<ShopFilterModal> {
                             backgroundColor: Colors.grey.shade800,
                             selectedColor: ColorName.primaryColor,
                             labelStyle: TextStyle(
-                              color: isSelected ? ColorName.darkColor : onDarkMutedColor,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                              color: isSelected
+                                  ? ColorName.darkColor
+                                  : onDarkMutedColor,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
                             ),
                             checkmarkColor: ColorName.darkColor,
                             shape: StadiumBorder(
                               side: BorderSide(
-                                color: isSelected ? ColorName.primaryColor : Colors.grey.shade700,
+                                color: isSelected
+                                    ? ColorName.primaryColor
+                                    : Colors.grey.shade700,
                               ),
                             ),
                           );
@@ -154,31 +165,50 @@ class _ShopFilterModalState extends State<ShopFilterModal> {
                     ],
                     _buildFilterSectionTitle('Price Range', onDarkMutedColor),
                     RangeSlider(
-                      values: _tempShopFilters.selectedPriceRange ?? RangeValues(_minPrice, widget.maxPriceLimit),
+                      values: _tempShopFilters.selectedPriceRange ??
+                          RangeValues(_minPrice, widget.maxPriceLimit),
                       min: _minPrice,
                       max: widget.maxPriceLimit,
-                      divisions: (widget.maxPriceLimit - _minPrice) ~/ (widget.maxPriceLimit > 500 ? 50 : 10),
+                      divisions: (widget.maxPriceLimit - _minPrice) ~/
+                          (widget.maxPriceLimit > 500 ? 50 : 10),
                       labels: RangeLabels(
-                        _formatPriceLabel(_tempShopFilters.selectedPriceRange?.start ?? _minPrice),
-                        _formatPriceLabel(_tempShopFilters.selectedPriceRange?.end ?? widget.maxPriceLimit),
+                        _formatPriceLabel(
+                            _tempShopFilters.selectedPriceRange?.start ??
+                                _minPrice),
+                        _formatPriceLabel(
+                            _tempShopFilters.selectedPriceRange?.end ??
+                                widget.maxPriceLimit),
                       ),
                       onChanged: (RangeValues values) {
                         setState(() {
-                          final newStart = values.start > values.end ? values.end : values.start;
+                          final newStart = values.start > values.end
+                              ? values.end
+                              : values.start;
                           final newEnd = values.end;
-                          _tempShopFilters = _tempShopFilters.copyWith(selectedPriceRange: RangeValues(newStart, newEnd));
+                          _tempShopFilters = _tempShopFilters.copyWith(
+                              selectedPriceRange:
+                                  RangeValues(newStart, newEnd));
                         });
                       },
                       activeColor: ColorName.primaryColor,
-                      inactiveColor: ColorName.primaryColor.withOpacity(0.3),
+                      inactiveColor:
+                          ColorName.primaryColor.withValues(alpha: 0.3),
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(_formatPriceLabel(_tempShopFilters.selectedPriceRange?.start ?? _minPrice),
-                            style: TextStyle(color: onDarkMutedColor, fontSize: 12)),
-                        Text(_formatPriceLabel(_tempShopFilters.selectedPriceRange?.end ?? widget.maxPriceLimit),
-                            style: TextStyle(color: onDarkMutedColor, fontSize: 12)),
+                        Text(
+                            _formatPriceLabel(
+                                _tempShopFilters.selectedPriceRange?.start ??
+                                    _minPrice),
+                            style: TextStyle(
+                                color: onDarkMutedColor, fontSize: 12)),
+                        Text(
+                            _formatPriceLabel(
+                                _tempShopFilters.selectedPriceRange?.end ??
+                                    widget.maxPriceLimit),
+                            style: TextStyle(
+                                color: onDarkMutedColor, fontSize: 12)),
                       ],
                     ),
                     const SizedBox(height: 30),
@@ -194,17 +224,22 @@ class _ShopFilterModalState extends State<ShopFilterModal> {
                         onPressed: () {
                           setState(() {
                             _tempShopFilters = ShopFilterOptions(
-                              selectedPriceRange: RangeValues(_minPrice, widget.maxPriceLimit),
+                              selectedPriceRange:
+                                  RangeValues(_minPrice, widget.maxPriceLimit),
                             );
                           });
                         },
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
-                          side: BorderSide(color: onDarkMutedColor.withOpacity(0.5)),
+                          side: BorderSide(
+                              color: onDarkMutedColor.withValues(alpha: 0.5)),
                           foregroundColor: onDarkMutedColor,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
                         ),
-                        child: const Text('Reset', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        child: const Text('Reset',
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 16)),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -218,9 +253,12 @@ class _ShopFilterModalState extends State<ShopFilterModal> {
                           backgroundColor: ColorName.primaryColor,
                           foregroundColor: ColorName.darkColor,
                           padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
                         ),
-                        child: const Text('Apply Filters', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        child: const Text('Apply Filters',
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 16)),
                       ),
                     ),
                   ],
@@ -245,4 +283,3 @@ class _ShopFilterModalState extends State<ShopFilterModal> {
     );
   }
 }
-

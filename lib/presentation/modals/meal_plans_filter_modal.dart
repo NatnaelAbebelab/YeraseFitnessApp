@@ -179,7 +179,7 @@ class _MealPlanFilterModalState extends State<MealPlanFilterModal> {
                         });
                       },
                       activeColor: ColorName.primaryColor,
-                      inactiveColor: ColorName.primaryColor.withOpacity(0.3),
+                      inactiveColor: ColorName.primaryColor.withValues(alpha: 0.3),
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -209,7 +209,7 @@ class _MealPlanFilterModalState extends State<MealPlanFilterModal> {
                         },
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
-                          side: BorderSide(color: Colors.white70.withOpacity(0.5)),
+                          side: BorderSide(color: Colors.white70.withValues(alpha: 0.5)),
                           foregroundColor: onDarkMutedColor,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),

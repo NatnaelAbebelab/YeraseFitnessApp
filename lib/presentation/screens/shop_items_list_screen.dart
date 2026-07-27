@@ -157,7 +157,7 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final Color appBarActiveBackgroundColor = ColorName.darkColor.withOpacity(0.85);
+    final Color appBarActiveBackgroundColor = ColorName.darkColor.withValues(alpha: 0.85);
     final theme = Theme.of(context);
 
     return MultiBlocListener(
@@ -206,12 +206,12 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
               : null,
           backgroundColor: _showAppBarTitle ? appBarActiveBackgroundColor : Colors.transparent,
           elevation: _showAppBarTitle ? 2.0 : 0.0,
-          shadowColor: Colors.black.withOpacity(0.3),
+          shadowColor: Colors.black.withValues(alpha: 0.3),
           surfaceTintColor: Colors.transparent,
           scrolledUnderElevation: _showAppBarTitle ? 3.0 : 0.0,
           leading: IconButton(
               icon: Icon(Icons.arrow_back_outlined),
-              onPressed: () => context.goNamed('shell_home'))
+              onPressed: () => context.goNamed(RouteName.shellHome))
         ),
         body: Stack(
           children: [
@@ -384,10 +384,10 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
           log("ShopItemListScreen: 'Show More' TextButton tapped.", name: "ShopItemListScreen");
           context.read<ShopItemBloc>().add(const LoadMoreShopItems());
         },
-        icon: Icon(Icons.arrow_circle_down_outlined, color: ColorName.primaryColor.withOpacity(0.8), size: 20),
+        icon: Icon(Icons.arrow_circle_down_outlined, color: ColorName.primaryColor.withValues(alpha: 0.8), size: 20),
         label: TextWidget(
           text: "Show More",
-          color: ColorName.primaryColor.withOpacity(0.9),
+          color: ColorName.primaryColor.withValues(alpha: 0.9),
           fontSize: 14,
           weight: FontWeight.w500,
         ),
@@ -401,7 +401,7 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
         ),
       );
     } else if (itemState is ShopItemLoaded && !itemState.hasMore && itemState.items.isNotEmpty) {
-      return TextWidget(text: "You've reached the end!", color: Colors.white70.withOpacity(0.8), fontSize: 12);
+      return TextWidget(text: "You've reached the end!", color: Colors.white70.withValues(alpha: 0.8), fontSize: 12);
     }
     return const SizedBox.shrink();
   }

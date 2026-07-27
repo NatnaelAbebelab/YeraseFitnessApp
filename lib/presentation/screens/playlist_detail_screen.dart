@@ -155,7 +155,8 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
                                       text: '15 mins',
                                       fontSize: 14,
                                       weight: FontWeight.w400,
-                                      color: Colors.black.withOpacity(0.6),
+                                      color:
+                                          Colors.black.withValues(alpha: 0.6),
                                     ),
                                     trailing: const Icon(
                                       Icons.favorite,
@@ -177,7 +178,8 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
                                       text: '15 mins',
                                       fontSize: 14,
                                       weight: FontWeight.w400,
-                                      color: Colors.black.withOpacity(0.6),
+                                      color:
+                                          Colors.black.withValues(alpha: 0.6),
                                     ),
                                     trailing: const Icon(
                                       Icons.favorite_outline,
@@ -198,7 +200,8 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
                                       text: '15 mins',
                                       fontSize: 14,
                                       weight: FontWeight.w400,
-                                      color: Colors.black.withOpacity(0.6),
+                                      color:
+                                          Colors.black.withValues(alpha: 0.6),
                                     ),
                                     trailing: const Icon(
                                       Icons.favorite_outline,
@@ -219,7 +222,8 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
                                       text: '15 mins',
                                       fontSize: 14,
                                       weight: FontWeight.w400,
-                                      color: Colors.black.withOpacity(0.6),
+                                      color:
+                                          Colors.black.withValues(alpha: 0.6),
                                     ),
                                     trailing: const Icon(
                                       Icons.favorite_outline,

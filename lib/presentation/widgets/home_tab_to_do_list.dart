@@ -86,14 +86,14 @@ class _HomeWeeklyTodoState extends State<HomeWeeklyTodo>
 
     if (isSelected) {
       textColor = Colors.black;
-      circleFillColor = ColorName.primaryColor.withOpacity(0.9);
+      circleFillColor = ColorName.primaryColor.withValues(alpha: 0.9);
       shadows = null;
     } else if (isToday) {
       textColor = ColorName.primaryColor;
       circleFillColor = Colors.transparent;
       shadows = [
         BoxShadow(
-          color: ColorName.primaryColor.withOpacity(0.4),
+          color: ColorName.primaryColor.withValues(alpha: 0.4),
           blurRadius: 8,
           spreadRadius: 0,
           offset: const Offset(0, 0),
@@ -128,21 +128,23 @@ class _HomeWeeklyTodoState extends State<HomeWeeklyTodo>
 
   @override
   Widget build(BuildContext context) {
-    final Brightness platformBrightness = MediaQuery.platformBrightnessOf(context);
+    final Brightness platformBrightness =
+        MediaQuery.platformBrightnessOf(context);
     final bool isDarkMode = platformBrightness == Brightness.dark;
     const double lightModeIncompleteOpacity = 0.1;
     const double lightModeCompletedOpacity = 0.1;
 
     final Color defaultTextColor = isDarkMode ? Colors.white : Colors.white;
-    final Color completedTextColor = isDarkMode ? Colors.white38 : Colors.white38;
+    final Color completedTextColor =
+        isDarkMode ? Colors.white38 : Colors.white38;
 
     final Color tileBackgroundColor = isDarkMode
-        ? ColorName.primaryColor.withOpacity(0.1)
-        : ColorName.primaryColor.withOpacity(lightModeIncompleteOpacity);
+        ? ColorName.primaryColor.withValues(alpha: 0.1)
+        : ColorName.primaryColor.withValues(alpha: lightModeIncompleteOpacity);
 
     final Color completedTileBackgroundColor = isDarkMode
-        ? ColorName.primaryColor.withOpacity(0.1)
-        : ColorName.primaryColor.withOpacity(lightModeCompletedOpacity);
+        ? ColorName.primaryColor.withValues(alpha: 0.1)
+        : ColorName.primaryColor.withValues(alpha: lightModeCompletedOpacity);
 
     return BlocListener<TodoBloc, TodoState>(
       listener: (context, state) {
@@ -160,9 +162,10 @@ class _HomeWeeklyTodoState extends State<HomeWeeklyTodo>
               controller: _tabController,
               indicatorColor: Colors.transparent,
               indicator: const BoxDecoration(),
-              labelPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+              labelPadding:
+                  const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
               splashFactory: NoSplash.splashFactory,
-              overlayColor: MaterialStateProperty.all(Colors.transparent),
+              overlayColor: WidgetStateProperty.all(Colors.transparent),
               tabs: List.generate(weekDays.length, (index) => _buildTab(index)),
             ),
             Expanded(
@@ -182,7 +185,8 @@ class _HomeWeeklyTodoState extends State<HomeWeeklyTodo>
                   return ReorderableListView.builder(
                     itemCount: tasks.length,
                     buildDefaultDragHandles: false,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     onReorder: (oldIndex, newIndex) {
                       setState(() {
                         if (newIndex > oldIndex) {
@@ -192,7 +196,8 @@ class _HomeWeeklyTodoState extends State<HomeWeeklyTodo>
                         tasks.insert(newIndex, item);
                       });
                     },
-                    proxyDecorator: (Widget child, int index, Animation<double> animation) {
+                    proxyDecorator:
+                        (Widget child, int index, Animation<double> animation) {
                       return Material(
                         elevation: 6.0,
                         color: Colors.transparent,
@@ -212,40 +217,55 @@ class _HomeWeeklyTodoState extends State<HomeWeeklyTodo>
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        color: isDone ? completedTileBackgroundColor : tileBackgroundColor,
+                        color: isDone
+                            ? completedTileBackgroundColor
+                            : tileBackgroundColor,
                         child: InkWell(
                           borderRadius: BorderRadius.circular(12),
                           onTap: () {
-                            final todoBloc = BlocProvider.of<TodoBloc>(context, listen: false);
-                            final originalTodo = todoBloc.state.todos.firstWhere(
-                                    (t) => t.id == task["id"],
-                                orElse: () => TodoModel(id: '', name: 'Unknown Task', createdAt: DateTime.now()));
+                            final todoBloc = BlocProvider.of<TodoBloc>(context,
+                                listen: false);
+                            final originalTodo = todoBloc.state.todos
+                                .firstWhere((t) => t.id == task["id"],
+                                    orElse: () => TodoModel(
+                                        id: '',
+                                        name: 'Unknown Task',
+                                        createdAt: DateTime.now()));
                             if (originalTodo.id.isNotEmpty) {
-                              todoBloc.add(ToggleTodoCompletionEvent(todo: originalTodo));
+                              todoBloc.add(ToggleTodoCompletionEvent(
+                                  todo: originalTodo));
                             }
                           },
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8.0, vertical: 4.0),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 ReorderableDragStartListener(
                                   index: idx,
                                   child: const Padding(
-                                    padding: EdgeInsets.only(right: 8.0, left: 4.0),
-                                    child: Icon(Icons.drag_indicator, color: Colors.grey, size: 20),
+                                    padding:
+                                        EdgeInsets.only(right: 8.0, left: 4.0),
+                                    child: Icon(Icons.drag_indicator,
+                                        color: Colors.grey, size: 20),
                                   ),
                                 ),
                                 Expanded(
                                   child: Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 8.0),
                                     child: Text(
                                       task["title"],
                                       style: TextStyle(
                                         fontSize: 15,
                                         fontWeight: FontWeight.w500,
-                                        decoration: isDone ? TextDecoration.lineThrough : TextDecoration.none,
-                                        color: isDone ? completedTextColor : defaultTextColor,
+                                        decoration: isDone
+                                            ? TextDecoration.lineThrough
+                                            : TextDecoration.none,
+                                        color: isDone
+                                            ? completedTextColor
+                                            : defaultTextColor,
                                         decorationColor: completedTextColor,
                                         decorationThickness: 1.5,
                                       ),
@@ -258,25 +278,36 @@ class _HomeWeeklyTodoState extends State<HomeWeeklyTodo>
                                   scale: 1.1,
                                   child: Checkbox(
                                     visualDensity: VisualDensity.compact,
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(6)),
                                     value: isDone,
                                     onChanged: (value) {
-                                      final todoBloc = BlocProvider.of<TodoBloc>(context, listen: false);
-                                      final originalTodo = todoBloc.state.todos.firstWhere(
-                                              (t) => t.id == task["id"],
-                                          orElse: () => TodoModel(id: '', name: 'Unknown Task', createdAt: DateTime.now()));
+                                      final todoBloc =
+                                          BlocProvider.of<TodoBloc>(context,
+                                              listen: false);
+                                      final originalTodo = todoBloc.state.todos
+                                          .firstWhere((t) => t.id == task["id"],
+                                              orElse: () => TodoModel(
+                                                  id: '',
+                                                  name: 'Unknown Task',
+                                                  createdAt: DateTime.now()));
                                       if (originalTodo.id.isNotEmpty) {
-                                        todoBloc.add(ToggleTodoCompletionEvent(todo: originalTodo));
+                                        todoBloc.add(ToggleTodoCompletionEvent(
+                                            todo: originalTodo));
                                       }
                                     },
                                     activeColor: ColorName.primaryColor,
                                     checkColor: Colors.black,
-                                    side: MaterialStateBorderSide.resolveWith(
-                                          (states) {
-                                        if (states.contains(MaterialState.selected)) {
-                                          return BorderSide(width: 1.5, color: ColorName.primaryColor);
+                                    side: WidgetStateBorderSide.resolveWith(
+                                      (states) {
+                                        if (states
+                                            .contains(WidgetState.selected)) {
+                                          return BorderSide(
+                                              width: 1.5,
+                                              color: ColorName.primaryColor);
                                         }
-                                        return BorderSide(width: 1.5, color: Colors.white54);
+                                        return BorderSide(
+                                            width: 1.5, color: Colors.white54);
                                       },
                                     ),
                                   ),

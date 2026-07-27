@@ -17,14 +17,16 @@ import 'package:yerase/presentation/screens/playlist_player_screen.dart';
 import 'package:yerase/presentation/screens/playlist_screen.dart';
 import 'package:yerase/presentation/screens/recipe_screen.dart';
 import 'package:yerase/presentation/screens/settings_screen.dart';
-import 'package:yerase/presentation/screens/shopping_cart_screen.dart';
 import 'package:yerase/presentation/screens/splash_screen.dart';
 import 'package:yerase/presentation/screens/todo_screen.dart';
 import 'package:yerase/presentation/screens/weight_selector_screen.dart';
 import 'package:yerase/presentation/screens/wishlist_screen.dart';
 import '../bloc/shop/items/item_detail_bloc.dart';
+import '../data/package_plan_model.dart';
 import '../dependency_injection.dart';
 import '../presentation/screens/all_packages_screen.dart';
+import '../presentation/screens/package_detail_screen.dart';
+import '../presentation/screens/upgrade_subscription_screen.dart';
 import '../presentation/screens/audio_player_screen.dart';
 import '../presentation/screens/audiobook_library_screen.dart';
 import '../presentation/screens/calorie_calculator_screen.dart';
@@ -61,12 +63,14 @@ class RouteName {
   static const String courses = '/courses';
   static const String items = '/shop';
   static const String audioBooks = '/audiobooks';
+  static const String shellHome = 'shell_home';
+  static const String shellCourses = 'shell_courses';
+  static const String shellItems = 'shell_items';
 
   // Top-level routes
   static const String courseDetail = '/courseDetail';
   static const String settings = '/settings';
   static const String checkout = '/checkout';
-  static const String shoppingCart = '/shoppingCart';
   static const String recipe = '/recipe';
   static const String mealplans = '/meal-plans';
   static const String mealPlanDetail = 'detail';
@@ -91,6 +95,8 @@ class RouteName {
   static const String ecommercePaymentConfirmation = '/payment-confirmation';
   static const String paymentMethods = '/payment-methods';
   static const String calorieCalculator = '/calorie-calculator';
+  static const String packageDetail = '/packageDetail';
+  static const String upgradeSubscription = '/upgradeSubscription';
 }
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -107,17 +113,17 @@ final goRouter = GoRouter(
       routes: [
         GoRoute(
           path: RouteName.home,
-          name: 'shell_home', // Unique name
+          name: RouteName.shellHome,
           builder: (context, state) => const HomeTab(),
         ),
         GoRoute(
           path: RouteName.courses,
-          name: 'shell_courses', // Unique name
+          name: RouteName.shellCourses,
           builder: (context, state) => const CourseListScreen(),
         ),
         GoRoute(
           path: RouteName.items,
-          name: 'shell_items', // Unique name
+          name: RouteName.shellItems,
           builder: (context, state) => const ShopItemListScreen(),
         ),
         // Audiobook route REMOVED from ShellRoute
@@ -186,7 +192,6 @@ final goRouter = GoRouter(
     GoRoute(path: RouteName.activation, name: RouteName.activation, builder: (context, state) => ActivationCodeScreen(email: (state.extra as Map<String, dynamic>)['email'])),
     GoRoute(path: RouteName.settings, name: RouteName.settings, builder: (context, state) => const SettingsScreen()),
     GoRoute(path: RouteName.checkout, name: RouteName.checkout, builder: (context, state) => const CheckoutScreen()),
-    GoRoute(path: RouteName.shoppingCart, name: RouteName.shoppingCart, builder: (context, state) => const ShoppingCartScreen()),
     GoRoute(path: RouteName.recipe, name: RouteName.recipe, builder: (context, state) => const RecipeScreen()),
     GoRoute(path: RouteName.playlist, name: RouteName.playlist, builder: (context, state) => const PlaylistScreen()),
     GoRoute(path: RouteName.playlistDetail, name: RouteName.playlistDetail, builder: (context, state) => const PlaylistDetailScreen()),
@@ -221,6 +226,16 @@ final goRouter = GoRouter(
       path: RouteName.calorieCalculator,
       name: RouteName.calorieCalculator,
       builder: (context, state) => const CalorieCalculatorScreen(),
+    ),
+    GoRoute(
+      path: RouteName.packageDetail,
+      name: RouteName.packageDetail,
+      builder: (context, state) => PackageDetailScreen(packagePlan: state.extra as PackagePlan),
+    ),
+    GoRoute(
+      path: RouteName.upgradeSubscription,
+      name: RouteName.upgradeSubscription,
+      builder: (context, state) => const UpgradeSubscriptionScreen(),
     ),
   ],
 );

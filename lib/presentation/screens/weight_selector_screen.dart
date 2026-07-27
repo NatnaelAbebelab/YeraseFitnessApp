@@ -100,10 +100,8 @@ class _WeightSelectorScreenState extends State<WeightSelectorScreen> {
               listener: (context, state) {
                 if (state is CreateAccountSuccess) {
                   _setAccountCreatedTrue();
-                  context.pushNamed(
-                    RouteName.activation,
-                    extra: {'email': state.email},
-                  );
+                  showSnackBar(context, 'Account created successfully! Please sign in.');
+                  context.goNamed(RouteName.login);
                 } else if (state is CreateAccountFail) {
                   showSnackBar(context, state.reason, isError: true);
                 }

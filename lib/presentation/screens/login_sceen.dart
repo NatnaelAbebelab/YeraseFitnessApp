@@ -90,7 +90,7 @@ class _LoginSceenState extends State<LoginSceen>
     );
   }
 
-  _buildLogin() {
+  SizedBox _buildLogin() {
     return SizedBox(
       width: 100.sw,
       child: Padding(
@@ -157,71 +157,61 @@ class _LoginSceenState extends State<LoginSceen>
                 ),
               ),
               const SizedBox(height: 20),
-            BlocConsumer<AuthBloc, AuthState>(
-              listener: (context, state) {
-                if (state is LoginSuccess) {
-                  _saveLoginFlag();
-                  context.goNamed('shell_home');
-                } else if (state is LoginFail) {
-                  const String notActivatedMessageIndicator =
-                      "Your account is not activated.";
+              BlocConsumer<AuthBloc, AuthState>(
+                listener: (context, state) {
+                  if (state is LoginSuccess) {
+                    _saveLoginFlag();
+                    context.goNamed(RouteName.shellHome);
+                  } else if (state is LoginFail) {
+                    const String notActivatedMessageIndicator =
+                        "Your account is not activated.";
 
-                  if (state.reason.contains(notActivatedMessageIndicator)) {
-                    showSnackBar(
-                      context,
-                      state.reason,
-                      isError: true
-                    );
-                    final emailForActivation = emailController.text.trim();
+                    if (state.reason.contains(notActivatedMessageIndicator)) {
+                      showSnackBar(context, state.reason, isError: true);
+                      final emailForActivation = emailController.text.trim();
 
-                    if (emailForActivation.isNotEmpty) {
-                      context.goNamed(
-                        RouteName.activation,
-                        extra: {
-                          'email': emailForActivation,
-                        },
-                      );
+                      if (emailForActivation.isNotEmpty) {
+                        context.goNamed(
+                          RouteName.activation,
+                          extra: {
+                            'email': emailForActivation,
+                          },
+                        );
+                      } else {
+                        showSnackBar(
+                            context, "Could not retrieve email for activation.",
+                            isError: true);
+                      }
                     } else {
-                      showSnackBar(
-                        context,
-                        "Could not retrieve email for activation.",
-                        isError: true
-                      );
+                      showSnackBar(context, state.reason, isError: true);
                     }
-                  } else {
-                    showSnackBar(
-                      context,
-                      state.reason,
-                      isError: true
-                    );
                   }
-                }
-              },
-              builder: (context, state) {
-                return ButtonWidget(
-                  width: 60.sw,
-                  borderRadius: BorderRadius.circular(20),
-                  child: state is LoginLoading
-                      ? const LoadingWidget()
-                      : const TextWidget(
-                    text: 'Sign In',
-                    fontSize: 20,
-                    weight: FontWeight.w600,
-                  ),
-                  onPressed: () {
-                    if (loginFormKey.currentState!.validate()) {
-                      context.read<AuthBloc>().add(
-                        LoginUser(
-                          email: emailController.text,
-                          password: passwordController.text,
-                        ),
-                      );
-                    }
-                  },
-                );
-              },
-            ),
-            const SizedBox(height: 5),
+                },
+                builder: (context, state) {
+                  return ButtonWidget(
+                    width: 60.sw,
+                    borderRadius: BorderRadius.circular(20),
+                    child: state is LoginLoading
+                        ? const LoadingWidget()
+                        : const TextWidget(
+                            text: 'Sign In',
+                            fontSize: 20,
+                            weight: FontWeight.w600,
+                          ),
+                    onPressed: () {
+                      if (loginFormKey.currentState!.validate()) {
+                        context.read<AuthBloc>().add(
+                              LoginUser(
+                                email: emailController.text,
+                                password: passwordController.text,
+                              ),
+                            );
+                      }
+                    },
+                  );
+                },
+              ),
+              const SizedBox(height: 5),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

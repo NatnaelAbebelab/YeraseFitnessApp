@@ -40,7 +40,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   bool _isLoading = true;
 
   final ImagePicker _picker = ImagePicker();
-  final DateFormat _internalDateFormatter = DateFormat('yyyy-MM-dd');
   final DateFormat _displayDateFormatter = DateFormat('MMM dd, yyyy');
 
 

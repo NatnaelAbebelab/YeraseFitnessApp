@@ -16,15 +16,9 @@ import 'package:yerase/repositories/package_repository.dart';
 import 'package:yerase/core/settings/settings.dart';
 import 'package:yerase/utils/string_utils.dart';
 
+import 'package:yerase/core/constants/entity_constants.dart';
 import '../../bloc/auth/auth_bloc.dart';
 import '../../bloc/subscription/subscription_bloc.dart';
-
-const List<String> KNOWN_ENTITIES_FOR_MODAL_DETAIL = [
-  "course",
-  "meal plan",
-  "audio book",
-  "schedule appointment",
-];
 
 class InteractivePackageDetailModal extends StatefulWidget {
   final PackagePlan packagePlan;
@@ -323,7 +317,7 @@ class _InteractivePackageDetailModalState
                           child: TextWidget(
                             text: widget.packagePlan.overview.capitalizeFirstLetter(),
                             fontSize: 14,
-                            color: Colors.white.withOpacity(0.85),
+                            color: Colors.white.withValues(alpha: 0.85),
                             lineHeight: 1.4,
                             textAlign: TextAlign.center,
                           ),
@@ -346,12 +340,12 @@ class _InteractivePackageDetailModalState
                             .where((offer) => offer.trim().isNotEmpty)
                             .map((offer) => _buildDetailListItem(text: offer.capitalizeFirstLetter(), isIncluded: true, isOffer: true)),
                       if (widget.packagePlan.offers.where((o) => o.trim().isNotEmpty).isNotEmpty &&
-                          (widget.packagePlan.parsedEntities).any((entity) => KNOWN_ENTITIES_FOR_MODAL_DETAIL.contains(entity.toLowerCase())))
+                          (widget.packagePlan.parsedEntities).any((entity) => knownEntities.contains(entity.toLowerCase())))
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8.0),
-                          child: Divider(color: Colors.white.withOpacity(0.2), thickness: 0.5),
+                          child: Divider(color: Colors.white.withValues(alpha: 0.2), thickness: 0.5),
                         ),
-                      ...KNOWN_ENTITIES_FOR_MODAL_DETAIL.map((entityKey) {
+                      ...knownEntities.map((entityKey) {
                         bool isIncluded = (widget.packagePlan.parsedEntities).contains(entityKey.toLowerCase());
                         String displayText = entityKey.split(' ').map((word) => word.isNotEmpty ? word[0].toUpperCase() + word.substring(1) : '').join(' ');
                         return _buildDetailListItem(text: displayText, isIncluded: isIncluded);
@@ -375,7 +369,7 @@ class _InteractivePackageDetailModalState
                         ],
                       )
                           : DropdownButtonFormField<PaymentMethodModel>(
-                        value: _selectedPaymentMethod,
+                        initialValue: _selectedPaymentMethod,
                         items: _paymentMethods.map((PaymentMethodModel method) {
                           return DropdownMenuItem<PaymentMethodModel>(
                             value: method,
@@ -395,11 +389,11 @@ class _InteractivePackageDetailModalState
                               fontSize: 14,
                             ),
                           ),
-                          hintStyle: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 14),
+                          hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 14),
                           filled: true,
-                          fillColor: Colors.black.withOpacity(0.2),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.white.withOpacity(0.3))),
-                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.white.withOpacity(0.3))),
+                          fillColor: Colors.black.withValues(alpha: 0.2),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.3))),
+                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.3))),
                           focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: ColorName.primaryColor, width: 1.5)),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
                         ),
@@ -422,10 +416,10 @@ class _InteractivePackageDetailModalState
                           height: 150,
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.3),
+                            color: Colors.black.withValues(alpha: 0.3),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: _paymentProofImage == null ? ColorName.primaryColor.withOpacity(0.6) : Colors.transparent,
+                              color: _paymentProofImage == null ? ColorName.primaryColor.withValues(alpha: 0.6) : Colors.transparent,
                               width: _paymentProofImage == null ? 1 : 0,
                             ),
                           ),
@@ -488,7 +482,7 @@ class _InteractivePackageDetailModalState
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          TextWidget(text: label, fontSize: 14, color: Colors.white.withOpacity(0.8)),
+          TextWidget(text: label, fontSize: 14, color: Colors.white.withValues(alpha: 0.8)),
           TextWidget(text: value, fontSize: 14, color: Colors.white, weight: FontWeight.w600),
         ],
       ),
@@ -499,7 +493,7 @@ class _InteractivePackageDetailModalState
     String iconAsset = isIncluded ? Assets.svgs.checkMark : Assets.svgs.closeMark;
     Color iconColor = isIncluded
         ? (isOffer ? Colors.amber.shade700 : Colors.greenAccent.shade400)
-        : Colors.redAccent.shade200.withOpacity(0.8);
+        : Colors.redAccent.shade200.withValues(alpha: 0.8);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5.0),
@@ -512,7 +506,7 @@ class _InteractivePackageDetailModalState
             child: TextWidget(
               text: text,
               fontSize: 13,
-              color: isIncluded ? Colors.white.withOpacity(0.9) : Colors.white.withOpacity(0.65),
+              color: isIncluded ? Colors.white.withValues(alpha: 0.9) : Colors.white.withValues(alpha: 0.65),
               lineHeight: 1.3,
             ),
           ),

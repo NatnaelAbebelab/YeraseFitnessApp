@@ -14,7 +14,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     on<GetFilterCategories>(_onGetFilterCategories);
   }
 
-  _getCategories(GetCategories event, Emitter emit) async {
+  Future<void> _getCategories(GetCategories event, Emitter emit) async {
     emit(CategoryLoading());
     final res = await courseRepository.getCategories();
     res.fold(

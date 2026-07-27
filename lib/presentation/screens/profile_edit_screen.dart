@@ -48,7 +48,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     );
   }
 
-  _buildProfileEdit() {
+  Positioned _buildProfileEdit() {
     return Positioned.fill(
       top: 40,
       child: Container(

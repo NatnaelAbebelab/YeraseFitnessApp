@@ -2,13 +2,14 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:yerase/gen/colors.gen.dart';
-import 'package:yerase/presentation/screens/upgrade_subscription_screen.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
 import 'package:yerase/utils/string_utils.dart';
 import '../../bloc/auth/auth_bloc.dart';
 import '../../bloc/subscription/subscription_bloc.dart';
+import '../../config/router.dart';
 import '../../core/settings/settings.dart';
 import '../../core/utils/show_snackbar.dart';
 import '../../data/subscription_models.dart' as sub_model;
@@ -16,7 +17,6 @@ import '../../gen/assets.gen.dart';
 import '../../utils/number_utils.dart';
 import '../widgets/background_image_widget.dart';
 import '../widgets/confirmation_dialog_bottom_sheet.dart';
-import 'all_packages_screen.dart';
 
 class SubscriptionDetailScreen extends StatefulWidget {
   const SubscriptionDetailScreen({super.key});
@@ -161,13 +161,7 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
         BottomSheetAction(
           text: 'PROCEED',
           onPressed: () {
-            Navigator.push(
-              screenContext,
-              MaterialPageRoute(
-                builder: (_) => UpgradeSubscriptionScreen(
-                ),
-              ),
-            );
+            screenContext.pushNamed(RouteName.upgradeSubscription);
           },
           isPrimary: true,
         ),
@@ -614,10 +608,6 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
     return {'text': text, 'color': bgColor};
   }
 
-  bool _isActiveNow(sub_model.SubscriptionDetail sub) {
-    return sub.isEffectivelyActiveForDisplay;
-  }
-
   int _getRemainingDays(sub_model.SubscriptionDetail sub) {
     if (!sub.isEffectivelyActiveForDisplay) return 0;
     final endDate = sub.calculatedEndDate;
@@ -866,10 +856,7 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
                     borderRadius: BorderRadius.circular(30)),
               ),
               onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const AllPackagesScreen()),
-                );
+                context.pushNamed(RouteName.packages);
               },
               child: const Text("Explore Plans"),
             ),
@@ -941,13 +928,7 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
               side: const BorderSide(color: ColorName.primaryColor, width: 1),
             ),
             onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => UpgradeSubscriptionScreen(
-                  ),
-                ),
-              );
+              context.pushNamed(RouteName.upgradeSubscription);
             },
           ),
         ),

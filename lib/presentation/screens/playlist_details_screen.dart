@@ -93,7 +93,7 @@ class AudioListItem extends StatelessWidget {
       },
       background: Container(
         margin: itemMargin,
-        decoration: BoxDecoration(color: Colors.redAccent.withOpacity(0.85), borderRadius: itemBorderRadius),
+        decoration: BoxDecoration(color: Colors.redAccent.withValues(alpha: 0.85), borderRadius: itemBorderRadius),
         padding: const EdgeInsets.symmetric(horizontal: 20.0),
         alignment: Alignment.centerRight,
         child: const Icon(Icons.delete_sweep_rounded, color: Colors.white, size: 28),
@@ -101,7 +101,7 @@ class AudioListItem extends StatelessWidget {
       child: Card(
         margin: itemMargin,
         shape: RoundedRectangleBorder(borderRadius: itemBorderRadius),
-        color: ColorName.darkColor.withOpacity(0.45),
+        color: ColorName.darkColor.withValues(alpha: 0.45),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           borderRadius: itemBorderRadius,
@@ -134,9 +134,9 @@ class AudioListItem extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      TextWidget(text: capitalizeWords(audioItem.title), weight: FontWeight.w600, color: Colors.white.withOpacity(0.95), fontSize: 16, maxLines: 2, overflow: TextOverflow.ellipsis),
+                      TextWidget(text: capitalizeWords(audioItem.title), weight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.95), fontSize: 16, maxLines: 2, overflow: TextOverflow.ellipsis),
                       const SizedBox(height: 5),
-                      TextWidget(text: 'Duration: ${audioItem.duration ~/ 60}:${(audioItem.duration % 60).toString().padLeft(2, '0')}', color: Colors.white.withOpacity(0.7), fontSize: 13),
+                      TextWidget(text: 'Duration: ${audioItem.duration ~/ 60}:${(audioItem.duration % 60).toString().padLeft(2, '0')}', color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
                     ],
                   ),
                 ),
@@ -229,11 +229,11 @@ class _PlaylistDetailsScreenState extends State<PlaylistDetailsScreen> {
       child: Material(
         color: ColorName.darkColor.withAlpha(250),
         elevation: 16,
-        shadowColor: Colors.black.withOpacity(0.6),
+        shadowColor: Colors.black.withValues(alpha: 0.6),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: ColorName.primaryColor.withOpacity(0.4), width: 1.0)),
+            border: Border(top: BorderSide(color: ColorName.primaryColor.withValues(alpha: 0.4), width: 1.0)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -282,7 +282,7 @@ class _PlaylistDetailsScreenState extends State<PlaylistDetailsScreen> {
                         else
                           TextWidget(
                               text: capitalizeWords(audiobook.category.name.isNotEmpty ? audiobook.category.name : "Audiobook" ),
-                              color: Colors.white.withOpacity(0.65),
+                              color: Colors.white.withValues(alpha: 0.65),
                               fontSize: 13),
                       ],
                     ),
@@ -363,11 +363,11 @@ class _PlaylistDetailsScreenState extends State<PlaylistDetailsScreen> {
                           children: [
                             TextWidget(
                                 text: _formatAudioDurationScreen(audioState.currentPosition ?? Duration.zero),
-                                color: Colors.white.withOpacity(0.6),
+                                color: Colors.white.withValues(alpha: 0.6),
                                 fontSize: 11),
                             TextWidget(
                                 text: _formatAudioDurationScreen(audioState.totalDuration ?? Duration.zero),
-                                color: Colors.white.withOpacity(0.6),
+                                color: Colors.white.withValues(alpha: 0.6),
                                 fontSize: 11),
                           ],
                         ),
@@ -384,7 +384,7 @@ class _PlaylistDetailsScreenState extends State<PlaylistDetailsScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
                   decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.25),
+                      color: Colors.black.withValues(alpha: 0.25),
                       borderRadius: BorderRadius.circular(6)),
                   child: Scrollbar(
                     controller: _timedTextScrollControllerMini,
@@ -402,7 +402,7 @@ class _PlaylistDetailsScreenState extends State<PlaylistDetailsScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 1.5),
                           child: TextWidget(
                             text: segment.text,
-                            color: isHighlighted ? ColorName.primaryColor.withOpacity(0.95) : Colors.white.withOpacity(0.65),
+                            color: isHighlighted ? ColorName.primaryColor.withValues(alpha: 0.95) : Colors.white.withValues(alpha: 0.65),
                             fontSize: isHighlighted ? 14 : 13.5,
                             weight: isHighlighted ? FontWeight.w600 : FontWeight.normal,
                             textAlign: TextAlign.center,
@@ -421,7 +421,7 @@ class _PlaylistDetailsScreenState extends State<PlaylistDetailsScreen> {
                   padding: const EdgeInsets.only(top: 8.0, bottom: 4.0),
                   child: TextWidget(
                       text: "Synced text not available.",
-                      color: Colors.white.withOpacity(0.5),
+                      color: Colors.white.withValues(alpha: 0.5),
                       fontSize: 12,
                       textAlign: TextAlign.center),
                 ),
@@ -456,7 +456,7 @@ class _PlaylistDetailsScreenState extends State<PlaylistDetailsScreen> {
             context.goNamed(RouteName.audioBooks);
           },
         ),
-        backgroundColor: ColorName.darkColor.withOpacity(0.85),
+        backgroundColor: ColorName.darkColor.withValues(alpha: 0.85),
         elevation: 2,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
@@ -505,7 +505,7 @@ class _PlaylistDetailsScreenState extends State<PlaylistDetailsScreen> {
                                           padding: const EdgeInsets.all(20.0),
                                           margin: const EdgeInsets.all(20.0),
                                           decoration: BoxDecoration(
-                                            color: ColorName.darkColor.withOpacity(0.75),
+                                            color: ColorName.darkColor.withValues(alpha: 0.75),
                                             borderRadius: BorderRadius.circular(12),
                                           ),
                                           child: Column(
@@ -514,9 +514,9 @@ class _PlaylistDetailsScreenState extends State<PlaylistDetailsScreen> {
                                             children: [
                                               Icon(Icons.music_off_outlined, size: 70, color: ColorName.primaryColor),
                                               const SizedBox(height: 20),
-                                              Text('This playlist is empty.', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold, color: Colors.white.withOpacity(0.9)), textAlign: TextAlign.center),
+                                              Text('This playlist is empty.', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold, color: Colors.white.withValues(alpha: 0.9)), textAlign: TextAlign.center),
                                               const SizedBox(height: 12),
-                                              Text('Pull down to refresh.', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.white.withOpacity(0.7)), textAlign: TextAlign.center),
+                                              Text('Pull down to refresh.', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.white.withValues(alpha: 0.7)), textAlign: TextAlign.center),
                                             ],
                                           ),
                                         ),
@@ -546,7 +546,7 @@ class _PlaylistDetailsScreenState extends State<PlaylistDetailsScreen> {
                                         padding: const EdgeInsets.all(20.0),
                                         margin: const EdgeInsets.all(20.0),
                                         decoration: BoxDecoration(
-                                          color: Theme.of(context).cardColor.withOpacity(0.85),
+                                          color: Theme.of(context).cardColor.withValues(alpha: 0.85),
                                           borderRadius: BorderRadius.circular(12),
                                         ),
                                         child: Column(

@@ -30,7 +30,7 @@ class _GenderSelectorScreenState extends State<GenderSelectorScreen> {
     );
   }
 
-  _buildGenderSelection() {
+  Container _buildGenderSelection() {
     return Container(
       width: 100.sw,
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -81,7 +81,7 @@ class _GenderSelectorScreenState extends State<GenderSelectorScreen> {
     );
   }
 
-  _buildGenderButton({
+  Column _buildGenderButton({
     required String text,
     required Widget icon,
     required Function() onTab,

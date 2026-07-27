@@ -3,8 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yerase/bloc/auth/auth_bloc.dart';
 import 'package:yerase/gen/colors.gen.dart';
 import 'package:yerase/presentation/widgets/button_widget.dart';
-import 'package:yerase/presentation/widgets/loading_widget.dart';
-import 'package:yerase/presentation/widgets/text_field_widget.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
 import 'package:yerase/core/utils/show_snackbar.dart';
 
@@ -59,7 +57,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       backgroundColor: Colors.transparent,
       elevation: 0,
       builder: (BuildContext dialogContext) {
-        final theme = Theme.of(dialogContext);
         final Color sheetBackgroundColor = ColorName.darkColor;
         final Color titleColor = ColorName.primaryColor;
         final Color contentTextColor = Colors.white.withOpacity(0.85);

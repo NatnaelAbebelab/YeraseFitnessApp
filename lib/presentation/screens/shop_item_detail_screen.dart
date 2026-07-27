@@ -7,9 +7,7 @@ import 'package:yerase/presentation/widgets/text_widget.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:yerase/presentation/widgets/confirmation_dialog_bottom_sheet.dart';
 import 'package:yerase/utils/string_utils.dart';
-import '../../bloc/shop/items/item_bloc.dart';
 import '../../bloc/shop/items/item_detail_bloc.dart';
-import '../../bloc/shop/items/item_event.dart';
 import '../../config/router.dart';
 import '../../data/shop_item_detail_model.dart';
 import '../../core/utils/show_snackbar.dart' as app_snackbar;
@@ -548,7 +546,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                   iconTheme: IconThemeData(color: Colors.white),
                   leading: IconButton(
                       icon: Icon(Icons.arrow_back_outlined),
-                      onPressed: () => context.goNamed('shell_items')),
+                      onPressed: () => context.goNamed(RouteName.shellItems)),
                 ),
                 body: const Center(
                     child: CircularProgressIndicator(
@@ -568,7 +566,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                   iconTheme: IconThemeData(color: Colors.white),
                   leading: IconButton(
                       icon: Icon(Icons.arrow_back_outlined),
-                      onPressed: () => context.goNamed('shell_items')),
+                      onPressed: () => context.goNamed(RouteName.shellItems)),
                 ),
                 body: Center(
                   child: Padding(
@@ -586,8 +584,8 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                             label: const Text("Retry"),
                             onPressed: () {
                               context
-                                  .read<ShopItemBloc>()
-                                  .add(ShopItemDetail(itemId: widget.itemId));
+                                  .read<ShopItemDetailBloc>()
+                                  .add(FetchShopItemDetail(widget.itemId));
                             },
                             style: ElevatedButton.styleFrom(
                                 backgroundColor: ColorName.primaryColor,
@@ -615,7 +613,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                         if (context.canPop()) {
                           context.pop();
                         } else {
-                          context.goNamed('shell_items');
+                          context.goNamed(RouteName.shellItems);
                         }
                       }),
                 ),
@@ -706,7 +704,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                       if (context.canPop()) {
                         context.pop();
                       } else {
-                        context.goNamed('shell_items');
+                        context.goNamed(RouteName.shellItems);
                       }
                     }),
                 backgroundColor: _showAppBarBackground

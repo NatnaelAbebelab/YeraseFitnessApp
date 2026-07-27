@@ -24,7 +24,6 @@ class ShopItemCard extends StatelessWidget {
         ? 'https://placehold.co/400x500/EBF0F9/7F8C9A?text=${Uri.encodeComponent(item.name)}' // Placeholder with item name
         : 'https://placehold.co/400x500/EBF0F9/7F8C9A?text=No+Image'; // Generic placeholder
 
-
     return GestureDetector(
       onTap: () {
         // TODO: Implement navigation to item detail screen
@@ -36,7 +35,8 @@ class ShopItemCard extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12.0),
         ),
-        clipBehavior: Clip.antiAlias, // Ensures image respects card's rounded corners
+        clipBehavior:
+            Clip.antiAlias, // Ensures image respects card's rounded corners
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -48,20 +48,24 @@ class ShopItemCard extends StatelessWidget {
                 child: Image.network(
                   placeholderImageUrl, // Use fullThumbnailUrl in production
                   fit: BoxFit.cover,
-                  loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? loadingProgress) {
+                  loadingBuilder: (BuildContext context, Widget child,
+                      ImageChunkEvent? loadingProgress) {
                     if (loadingProgress == null) return child;
                     return Center(
                       child: CircularProgressIndicator(
                         strokeWidth: 2.0,
                         value: loadingProgress.expectedTotalBytes != null
-                            ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
+                            ? loadingProgress.cumulativeBytesLoaded /
+                                loadingProgress.expectedTotalBytes!
                             : null,
                       ),
                     );
                   },
-                  errorBuilder: (BuildContext context, Object exception, StackTrace? stackTrace) {
+                  errorBuilder: (BuildContext context, Object exception,
+                      StackTrace? stackTrace) {
                     return Center(
-                      child: Icon(Icons.broken_image_outlined, color: Colors.grey[400], size: 48),
+                      child: Icon(Icons.broken_image_outlined,
+                          color: Colors.grey[400], size: 48),
                     );
                   },
                 ),
@@ -93,18 +97,19 @@ class ShopItemCard extends StatelessWidget {
                   Text(
                     // Format price - assuming item.price is a string like "1500"
                     // You'll likely want a currency symbol and proper formatting
-                    item.price != null ? '\$${item.price}' : 'Price N/A',
+                    '\$${item.price}',
                     style: TextStyle(
                       fontSize: 16.0,
                       fontWeight: FontWeight.bold,
-                      color: Theme.of(context).primaryColorDark, // Or a distinct color
+                      color: Theme.of(context)
+                          .primaryColorDark, // Or a distinct color
                     ),
                   ),
                   const SizedBox(height: 6.0),
                   // Optional: Display category or stock status
-                  if (item.category != null && item.category!.isNotEmpty)
+                  if (item.category.isNotEmpty)
                     Text(
-                      item.category!,
+                      item.category,
                       style: TextStyle(fontSize: 12.0, color: Colors.grey[700]),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

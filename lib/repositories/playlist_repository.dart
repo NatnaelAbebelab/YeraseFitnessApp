@@ -72,7 +72,7 @@ class PlaylistRepository {
       if (e is FormatException) {
         return Left(Failure('Failed to parse server response: Invalid format.'));
       }
-      return Left(Failure('An unexpected error occurred: $e'));
+      return Left(Failure(Failure.userMessage('An unexpected error occurred: $e')));
     }
   }
 
@@ -103,7 +103,7 @@ class PlaylistRepository {
       }
     } catch (e, s) {
       log('Error in getPlaylistDetails: $e', stackTrace: s);
-      return Left(Failure('Failed to load playlist details: $e'));
+      return Left(Failure(Failure.userMessage('Failed to load playlist details: $e')));
     }
   }
 
@@ -144,7 +144,7 @@ class PlaylistRepository {
       }
     } catch (e, s) {
       log('Error in createPlaylist: $e', stackTrace: s);
-      return Left(Failure('Failed to create playlist: $e'));
+      return Left(Failure(Failure.userMessage('Failed to create playlist: $e')));
     }
   }
 
@@ -190,7 +190,7 @@ class PlaylistRepository {
       }
     } catch (e, s) {
       log('Error in addAudioToPlaylist: $e', stackTrace: s);
-      return Left(Failure('Failed to add audio to playlist: $e'));
+      return Left(Failure(Failure.userMessage('Failed to add audio to playlist: $e')));
     }
   }
 
@@ -226,7 +226,7 @@ class PlaylistRepository {
       }
     } catch (e, s) {
       log('Error in removeAudioFromPlaylist: $e', stackTrace: s);
-      return Left(Failure('Failed to remove audio from playlist: $e'));
+      return Left(Failure(Failure.userMessage('Failed to remove audio from playlist: $e')));
     }
   }
 
@@ -252,7 +252,7 @@ class PlaylistRepository {
       }
     } catch (e, s) {
       log('Error in deletePlaylist: $e', stackTrace: s);
-      return Left(Failure('Failed to delete playlist: $e'));
+      return Left(Failure(Failure.userMessage('Failed to delete playlist: $e')));
     }
   }
 }

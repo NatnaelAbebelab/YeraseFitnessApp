@@ -33,9 +33,20 @@ class SubscriptionPackageInfo {
       name: json['name'] as String,
       overview: json['overview'] as String,
       offers: List<String>.from(json['offers'] as List),
-      entity: (json['entity'] as List).isNotEmpty
-          ? (json['entity'][0] as String).split(',').map((e) => e.trim()).toList()
-          : [],
+      entity: (() {
+        final List<String> result = [];
+        final entityData = json['entity'];
+        if (entityData is List) {
+          for (var item in entityData) {
+            if (item is String) {
+              result.addAll(item.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty));
+            }
+          }
+        } else if (entityData is String) {
+          result.addAll(entityData.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty));
+        }
+        return result.toSet().toList();
+      })(),
       price: json['price'] as String,
       duration: json['duration'] as int,
       subscribers: json['subscribers'] as String,

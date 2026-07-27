@@ -13,19 +13,12 @@ class CourseBloc extends Bloc<CourseEvent, CourseState> {
   List<Course> _loadedCoursesInternal = []; // Internal cache of all currently loaded courses
   bool _canLoadMoreInternal = true; // Internal flag
 
-  // These configure how the pageSize increases
-  final int _basePageSize; // The number of items to load initially / for a filter refresh
-  final int _pageSizeIncrement; // How many *more* items to add to the total when "loading more"
-
   int _currentApiPageSizeToRequest;
 
   CourseBloc({
     required this.courseRepository,
     int initialPageSize = 10, // Default for first load
-    int loadMorePageSizeIncrement = 10, // Default for how much to increase page_size by
-  })  : _basePageSize = initialPageSize,
-        _pageSizeIncrement = loadMorePageSizeIncrement,
-        _currentApiPageSizeToRequest = initialPageSize, // Start with the base size
+  })  : _currentApiPageSizeToRequest = initialPageSize, // Start with the base size
         super(CourseInitial()) {
     on<GetCourses>(_onGetCourses); // Handler for your existing simple GetCourses
     on<FetchCourses>(_onFetchCourses);

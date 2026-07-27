@@ -43,7 +43,7 @@ class TodoRepository {
       }
     } catch (e) {
       log('GetAllTodos exception: $e');
-      return Left(Failure('Failed to load todos: An unexpected error occurred. $e'));
+      return Left(Failure(Failure.userMessage('Failed to load todos: An unexpected error occurred. $e')));
     }
   }
 
@@ -73,7 +73,7 @@ class TodoRepository {
       }
     } catch (e) {
       log('AddTodo exception: $e');
-      return Left(Failure('Failed to add todo: An unexpected error occurred. $e'));
+      return Left(Failure(Failure.userMessage('Failed to add todo: An unexpected error occurred. $e')));
     }
   }
 
@@ -106,7 +106,7 @@ class TodoRepository {
       }
     } catch (e) {
       log('UpdateTodo exception: $e');
-      return Left(Failure('Failed to update todo: An unexpected error occurred. $e'));
+      return Left(Failure(Failure.userMessage('Failed to update todo: An unexpected error occurred. $e')));
     }
   }
 
@@ -126,7 +126,7 @@ class TodoRepository {
       }
     } catch (e) {
       log('DeleteTodo exception: $e');
-      return Left(Failure('Failed to delete todo: An unexpected error occurred. $e'));
+      return Left(Failure(Failure.userMessage('Failed to delete todo: An unexpected error occurred. $e')));
     }
   }
 }

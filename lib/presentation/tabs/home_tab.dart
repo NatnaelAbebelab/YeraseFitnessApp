@@ -31,6 +31,14 @@ class _HomeTabState extends State<HomeTab> {
   int? _currentlyExpandedFAQIndex;
 
   @override
+  void initState() {
+    super.initState();
+    if (context.read<CourseBloc>().state is CourseInitial) {
+      context.read<CourseBloc>().add(GetCourses());
+    }
+  }
+
+  @override
   void dispose() {
     searchController.dispose();
     super.dispose();
@@ -99,7 +107,7 @@ class _HomeTabState extends State<HomeTab> {
                 ),
                 InkWell(
                   onTap: () {
-                    context.goNamed('shell_courses');
+                    context.goNamed(RouteName.shellCourses);
                   },
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
@@ -188,7 +196,7 @@ class _HomeTabState extends State<HomeTab> {
                     ),
                     text: 'Courses',
                     onPressed: () {
-                      context.goNamed('shell_courses');
+                      context.goNamed(RouteName.shellCourses);
                     },
                   ),
                   _buildFilterButton(
@@ -221,7 +229,7 @@ class _HomeTabState extends State<HomeTab> {
                     ),
                     text: 'E-commerce',
                     onPressed: () {
-                      context.goNamed('shell_items');
+                      context.goNamed(RouteName.shellItems);
                     },
                   )
                 ],
@@ -238,7 +246,7 @@ class _HomeTabState extends State<HomeTab> {
                 ),
                 InkWell(
                   onTap: () {
-                    context.goNamed('shell_items');
+                    context.goNamed(RouteName.shellItems);
                   },
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
@@ -509,7 +517,7 @@ class _HomeTabState extends State<HomeTab> {
                     boxShadow: isCurrentlyExpanded
                         ? [
                       BoxShadow(
-                        color: ColorName.primaryColor.withOpacity(0.5),
+                        color: ColorName.primaryColor.withValues(alpha: 0.5),
                         blurRadius: 8.0,
                         spreadRadius: 1.0,
                         offset: const Offset(0, 1),
@@ -554,7 +562,7 @@ class _HomeTabState extends State<HomeTab> {
                           padding: const EdgeInsets.only(top: 8.0),
                           child: TextWidget(
                             text: item.answer,
-                            color: Colors.white.withOpacity(0.85),
+                            color: Colors.white.withValues(alpha: 0.85),
                             fontSize: 14,
                             lineHeight: 1.5,
                           ),

@@ -47,7 +47,7 @@ class ProfileRepository {
         } catch (e, stackTrace) {
           log('[ProfileRepository] Error parsing fetch profile JSON: $e', error: e, stackTrace: stackTrace);
           log('[ProfileRepository] Failing JSON Body: ${response.body}');
-          return Left(Failure('Error parsing user profile data: ${e.toString()}'));
+          return Left(Failure(Failure.userMessage('Error parsing user profile data: $e')));
         }
       } else {
         String errorMessage = 'Failed to fetch profile. Status: ${response.statusCode}.';
@@ -63,7 +63,7 @@ class ProfileRepository {
       }
     } catch (e, stackTrace) {
       log('[ProfileRepository] Exception during fetch profile HTTP request: $e', error: e, stackTrace: stackTrace);
-      return Left(Failure('An unexpected error occurred while fetching your profile: ${e.toString()}'));
+      return Left(Failure(Failure.userMessage('An unexpected error occurred while fetching your profile: $e')));
     }
   }
 
@@ -116,7 +116,7 @@ class ProfileRepository {
         );
       } catch (e) {
         log("[ProfileRepository] Error adding profile image: $e", error: e);
-        return Left(Failure("Error preparing profile image: ${e.toString()}"));
+        return Left(Failure(Failure.userMessage("Error preparing profile image: $e")));
       }
     }
 
@@ -153,14 +153,15 @@ class ProfileRepository {
       } else {
         String errorMessage = 'Update failed. Status: ${response.statusCode}.';
         if (responseData != null) {
-          if (responseData['message'] is String) errorMessage = responseData['message'];
-          else if (responseData['detail'] is String) errorMessage = responseData['detail'];
+          if (responseData['message'] is String) {
+            errorMessage = responseData['message'];
+          } else if (responseData['detail'] is String) errorMessage = responseData['detail'];
         } else if (response.body.isNotEmpty) errorMessage = response.body;
         return Left(Failure(errorMessage));
       }
     } catch (e, stackTrace) {
       log('[ProfileRepository] Update HTTP Exception: $e', error: e, stackTrace: stackTrace);
-      return Left(Failure('Network or unexpected error during update: ${e.toString()}'));
+      return Left(Failure(Failure.userMessage('Network or unexpected error during update: $e')));
     }
   }
 }

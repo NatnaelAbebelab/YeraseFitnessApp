@@ -131,7 +131,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
     );
   }
 
-  _buildRecipeTile({
+  Padding _buildRecipeTile({
     required String title,
     required String description,
     required String imagePath,
@@ -157,7 +157,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
                   topLeft: Radius.circular(60),
                 ),
                 border: Border.all(
-                  color: ColorName.primaryColor.withOpacity(0.7),
+                  color: ColorName.primaryColor.withValues(alpha: 0.7),
                 ),
               ),
               child: Row(

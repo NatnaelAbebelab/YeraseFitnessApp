@@ -112,16 +112,13 @@ class CourseRepository {
           log('API Error in getPaginatedFilteredCourses: ${responseData['message']}');
           return Left(Failure(responseData['message'] ?? 'Failed to parse paginated courses'));
         }
-      } else if (response.statusCode == 404) {
-        log('HTTP Error in getPaginatedFilteredCourses: ${response.statusCode} - ${response.body}');
-        return Left(Failure('No course detail not found.'));
       } else {
         log('HTTP Error in getPaginatedFilteredCourses: ${response.statusCode} - ${response.body}');
         return Left(Failure('Failed to get courses (Status: ${response.statusCode})'));
       }
     } catch (e) {
       log('Exception in getPaginatedFilteredCourses: $e');
-      return Left(Failure('Failed to get courses: $e'));
+      return Left(Failure(Failure.userMessage('Failed to get courses: $e')));
     }
   }
 
@@ -144,7 +141,6 @@ class CourseRepository {
         }
       } else if (response.statusCode == 404){
         log('HTTP Error in getCourseDetails: ${response.statusCode} - ${response.body}', name: 'CourseRepository');
-        final responseData = jsonDecode(response.body) as Map<String, dynamic>; // Try to parse error
         return Left(Failure('Course not found.'));
       } else {
         log('HTTP Error in getCourseDetails: ${response.statusCode} - ${response.body}', name: 'CourseRepository');
@@ -153,7 +149,7 @@ class CourseRepository {
       }
     } catch (e, s) {
       log('Exception in getCourseDetails: $e\n$s', name: 'CourseRepository', error: e, stackTrace: s);
-      return Left(Failure('An unexpected error occurred: $e'));
+      return Left(Failure(Failure.userMessage('An unexpected error occurred: $e')));
     }
   }
 }

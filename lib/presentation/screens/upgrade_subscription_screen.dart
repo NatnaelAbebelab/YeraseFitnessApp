@@ -11,14 +11,8 @@ import '../../bloc/auth/auth_bloc.dart';
 import '../../bloc/subscription/subscription_bloc.dart';
 import '../../core/utils/show_snackbar.dart' as app_snackbar;
 import '../modals/interactive_package_detail_modal.dart';
+import 'package:yerase/core/constants/entity_constants.dart';
 import '../widgets/background_image_widget.dart';
-
-const List<String> KNOWN_ENTITIES_FOR_UPGRADE_CARD = [
-  "course",
-  "meal plan",
-  "audio book",
-  "schedule appointment",
-];
 
 class UpgradeSubscriptionScreen extends StatefulWidget {
   const UpgradeSubscriptionScreen({
@@ -234,19 +228,16 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
                               app_snackbar.showSnackBar(context, "This is already your current plan.");
                               return;
                             }
-                            bool isActuallyAnUpgrade = true;
-
                             log("[UpgradeScreen OnTap] Selected Package: ${package.name}, ID: ${package.id}");
                             log("[UpgradeScreen OnTap] Current Active Plan ID from state: $currentPlanIdFromState");
                             log("[UpgradeScreen OnTap] isUserSubscribedAndActive: $isUserSubscribedAndActive");
-                            log("[UpgradeScreen OnTap] isActuallyAnUpgrade: $isActuallyAnUpgrade");
-                            log("[UpgradeScreen OnTap] subscriptionRecordIdFromState to be passed: ${isActuallyAnUpgrade ? subscriptionRecordIdFromState : null}");
+                            log("[UpgradeScreen OnTap] subscriptionRecordIdFromState to be passed: $subscriptionRecordIdFromState");
 
                             _launchInteractivePackageSubscriptionFlow(
                               context,
                               package,
-                              isUpgrade: isActuallyAnUpgrade,
-                              currentSubscriptionRecordId: isActuallyAnUpgrade ? subscriptionRecordIdFromState : null,
+                              isUpgrade: true,
+                              currentSubscriptionRecordId: subscriptionRecordIdFromState,
                             );
                           },
                         );
@@ -290,12 +281,11 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
     Color priceColor = Colors.white;
     Color featureTextColor = Colors.white70;
     Color buttonBackgroundColor = ColorName.primaryColor;
-    Color buttonContentColor = ColorName.darkColor ?? Colors.black;
 
     List<String> visibleOffers = package.offers.where((offer) => offer.trim().isNotEmpty).toList();
     bool hasVisibleOffers = visibleOffers.isNotEmpty;
 
-    List<String> includedKnownEntities = KNOWN_ENTITIES_FOR_UPGRADE_CARD
+    List<String> includedKnownEntities = knownEntities
         .where((knownEntityKey) => package.parsedEntities.contains(knownEntityKey.toLowerCase()))
         .toList();
     bool packageContainsAnyKnownEntities = includedKnownEntities.isNotEmpty;
@@ -423,11 +413,11 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
               );
             }),
 
-            if (hasVisibleOffers && KNOWN_ENTITIES_FOR_UPGRADE_CARD.isNotEmpty)
+            if (hasVisibleOffers && knownEntities.isNotEmpty)
               const SizedBox(height: 4),
 
-            if (KNOWN_ENTITIES_FOR_UPGRADE_CARD.isNotEmpty)
-              ...KNOWN_ENTITIES_FOR_UPGRADE_CARD.map((entityKey) {
+            if (knownEntities.isNotEmpty)
+              ...knownEntities.map((entityKey) {
                 bool isIncluded = package.parsedEntities.contains(entityKey.toLowerCase());
                 String displayText = entityKey.split(' ').map((word) => word.isNotEmpty ? word[0].toUpperCase() + word.substring(1) : '').join(' ');
                 return _buildFeatureCheckMark(

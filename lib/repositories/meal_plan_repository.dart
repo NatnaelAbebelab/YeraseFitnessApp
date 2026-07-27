@@ -29,7 +29,7 @@ class MealPlanRepository {
         return Left(Failure('Failed to load meal plans. Status code: ${response.statusCode}'));
       }
     } catch (e) {
-      return Left(Failure(e.toString()));
+      return Left(Failure(Failure.userMessage(e.toString())));
     }
   }
 
@@ -73,14 +73,12 @@ class MealPlanRepository {
         } else {
           return Left(Failure(jsonData['message'] as String? ?? 'Error fetching meal plans'));
         }
-      } else if (response.statusCode == 404) {
-        return Left(Failure('No meal plan found.'));
       } else {
         return Left(Failure('Failed to load meal plans. Status code: ${response.statusCode}'));
       }
     } catch (e, s) {
       log('Exception in getPaginatedFilteredMealPlans: $e\n$s', name: 'MealPlanRepository', error: e, stackTrace: s);
-      return Left(Failure('An unexpected error occurred: ${e.toString()}'));
+      return Left(Failure(Failure.userMessage('An unexpected error occurred: $e')));
     }
   }
 
@@ -109,7 +107,7 @@ class MealPlanRepository {
       }
     } catch (e, s) {
       log('Exception in getMealPlanDetailById: $e\n$s', name: 'MealPlanRepository', error: e, stackTrace: s);
-      return Left(Failure('An unexpected error occurred: ${e.toString()}'));
+      return Left(Failure(Failure.userMessage('An unexpected error occurred: $e')));
     }
   }
 

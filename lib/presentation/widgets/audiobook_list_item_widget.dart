@@ -48,7 +48,7 @@ class AudiobookListItemWidget extends StatelessWidget {
 
     if (isLoading) {
       iconData = Icons.hourglass_empty_rounded;
-      iconColor = ColorName.primaryColor.withOpacity(0.7);
+      iconColor = ColorName.primaryColor.withValues(alpha: 0.7);
     } else if (isPlaying) {
       iconData = Icons.pause_circle_filled_rounded;
       iconColor = ColorName.primaryColor;
@@ -68,13 +68,13 @@ class AudiobookListItemWidget extends StatelessWidget {
 
     return Card(
       key: ValueKey(audiobook.id),
-      color: isActive ? ColorName.darkColor.withOpacity(0.9) : ColorName.darkColor.withOpacity(0.7),
+      color: isActive ? ColorName.darkColor.withValues(alpha: 0.9) : ColorName.darkColor.withValues(alpha: 0.7),
       elevation: isActive ? 5 : 2,
       margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 0),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
         side: BorderSide(
-          color: isActive ? ColorName.primaryColor.withOpacity(0.5) : Colors.transparent,
+          color: isActive ? ColorName.primaryColor.withValues(alpha: 0.5) : Colors.transparent,
           width: 1,
         ),
       ),
@@ -131,7 +131,7 @@ class AudiobookListItemWidget extends StatelessWidget {
                     const SizedBox(height: 5),
                     TextWidget(
                       text: 'Duration: ${_formatAudioDurationListItem(Duration(seconds: audiobook.duration))}',
-                      color: Colors.white.withOpacity(0.55),
+                      color: Colors.white.withValues(alpha: 0.55),
                       fontSize: 12.5,
                     ),
                   ],

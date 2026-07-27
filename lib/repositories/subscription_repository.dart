@@ -64,7 +64,7 @@ class SubscriptionRepository {
       }
     } catch (e, stackTrace) {
       log('[SubscriptionRepository] Error checking subscription: $e', error: e, stackTrace: stackTrace);
-      return Left(Failure('An unexpected error occurred while checking subscription: $e'));
+      return Left(Failure(Failure.userMessage('An unexpected error occurred while checking subscription: $e')));
     }
   }
 
@@ -88,11 +88,11 @@ class SubscriptionRepository {
       final Map<String, dynamic> responseData = jsonDecode(response.body);
 
       if (response.statusCode == 200 && responseData['result'] == 'success') {
-        if (responseData['content'] != null) {
+        if (responseData['content'] != null && responseData['content'] is Map<String, dynamic>) {
           final subscriptionDetail = SubscriptionDetail.fromJson(responseData['content'] as Map<String, dynamic>);
           return Right(subscriptionDetail);
         } else {
-          return Left(Failure("User subscription fetch successful, but no content found."));
+          return Left(Failure("NO_SUBSCRIPTION"));
         }
       } else {
         final String message = responseData['message'] as String? ?? 'Failed to get user subscription';
@@ -100,7 +100,7 @@ class SubscriptionRepository {
       }
     } catch (e, stackTrace) {
       log('[SubscriptionRepository] Error getting user subscription: $e', error: e, stackTrace: stackTrace);
-      return Left(Failure('An unexpected error occurred while getting user subscription: $e'));
+      return Left(Failure(Failure.userMessage('An unexpected error occurred while getting user subscription: $e')));
     }
   }
 
@@ -180,7 +180,7 @@ class SubscriptionRepository {
     }
     catch (e, stackTrace) {
       log('[SubscriptionRepository] Error upgrading subscription: $e', error: e, stackTrace: stackTrace);
-      return Left(Failure('An unexpected error occurred during upgrade: ${e.toString()}'));
+      return Left(Failure(Failure.userMessage('An unexpected error occurred during upgrade: $e')));
     }
   }
 }

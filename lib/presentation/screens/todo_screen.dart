@@ -29,7 +29,14 @@ class _TodoScreenState extends State<TodoScreen> with TickerProviderStateMixin {
 
   late TabController _tabController;
   final List<String> _daysOfWeek = [
-    'All Tasks', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
+    'All Tasks',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
   ];
   String _selectedDayFilter = 'All Tasks';
 
@@ -79,23 +86,42 @@ class _TodoScreenState extends State<TodoScreen> with TickerProviderStateMixin {
 
   DateTime _getDateForDayOfWeek(String dayName, DateTime referenceDate) {
     if (!_daysOfWeek.sublist(1).contains(dayName)) {
-      return DateTime(referenceDate.year, referenceDate.month, referenceDate.day);
+      return DateTime(
+          referenceDate.year, referenceDate.month, referenceDate.day);
     }
     int targetWeekday;
     switch (dayName) {
-      case 'Monday': targetWeekday = DateTime.monday; break;
-      case 'Tuesday': targetWeekday = DateTime.tuesday; break;
-      case 'Wednesday': targetWeekday = DateTime.wednesday; break;
-      case 'Thursday': targetWeekday = DateTime.thursday; break;
-      case 'Friday': targetWeekday = DateTime.friday; break;
-      case 'Saturday': targetWeekday = DateTime.saturday; break;
-      case 'Sunday': targetWeekday = DateTime.sunday; break;
-      default: return DateTime(referenceDate.year, referenceDate.month, referenceDate.day);
+      case 'Monday':
+        targetWeekday = DateTime.monday;
+        break;
+      case 'Tuesday':
+        targetWeekday = DateTime.tuesday;
+        break;
+      case 'Wednesday':
+        targetWeekday = DateTime.wednesday;
+        break;
+      case 'Thursday':
+        targetWeekday = DateTime.thursday;
+        break;
+      case 'Friday':
+        targetWeekday = DateTime.friday;
+        break;
+      case 'Saturday':
+        targetWeekday = DateTime.saturday;
+        break;
+      case 'Sunday':
+        targetWeekday = DateTime.sunday;
+        break;
+      default:
+        return DateTime(
+            referenceDate.year, referenceDate.month, referenceDate.day);
     }
     DateTime resultDate = referenceDate;
     int currentWeekday = resultDate.weekday;
-    resultDate = resultDate.subtract(Duration(days: currentWeekday - DateTime.monday));
-    resultDate = resultDate.add(Duration(days: targetWeekday - DateTime.monday));
+    resultDate =
+        resultDate.subtract(Duration(days: currentWeekday - DateTime.monday));
+    resultDate =
+        resultDate.add(Duration(days: targetWeekday - DateTime.monday));
     return DateTime(resultDate.year, resultDate.month, resultDate.day);
   }
 
@@ -106,7 +132,8 @@ class _TodoScreenState extends State<TodoScreen> with TickerProviderStateMixin {
 
     if (existingTodo == null && _selectedDayFilter != 'All Tasks') {
       selectedDayForDialog = _selectedDayFilter;
-      selectedDueDate = _getDateForDayOfWeek(selectedDayForDialog!, DateTime.now());
+      selectedDueDate =
+          _getDateForDayOfWeek(selectedDayForDialog, DateTime.now());
     }
 
     showDialog(
@@ -140,47 +167,65 @@ class _TodoScreenState extends State<TodoScreen> with TickerProviderStateMixin {
                         borderSide: BorderSide(color: Colors.white54),
                       ),
                       focusedBorder: UnderlineInputBorder(
-                          borderSide: BorderSide(color: ColorName.primaryColor)),
+                          borderSide:
+                              BorderSide(color: ColorName.primaryColor)),
                       errorStyle: TextStyle(color: Colors.redAccent[100]),
                     ),
                     dropdownColor: Colors.grey[800],
-                    value: selectedDayForDialog,
+                    initialValue: selectedDayForDialog,
                     items: [
                       const DropdownMenuItem<String>(
                         value: null,
-                        child: TextWidget(text: 'None (Use Manual Due Date)', color: Colors.white70, type: TextType.small),
+                        child: TextWidget(
+                            text: 'None (Use Manual Due Date)',
+                            color: Colors.white70,
+                            type: TextType.small),
                       ),
-                      ..._daysOfWeek.where((day) => day != 'All Tasks').map((day) => DropdownMenuItem(
-                        value: day,
-                        child: TextWidget(text: day, color: Colors.white, type: TextType.small),
-                      ))
+                      ..._daysOfWeek
+                          .where((day) => day != 'All Tasks')
+                          .map((day) => DropdownMenuItem(
+                                value: day,
+                                child: TextWidget(
+                                    text: day,
+                                    color: Colors.white,
+                                    type: TextType.small),
+                              ))
                     ].toList(),
                     onChanged: (value) {
                       setStateDialog(() {
                         selectedDayForDialog = value;
                         if (value != null) {
-                          selectedDueDate = _getDateForDayOfWeek(value, DateTime.now());
+                          selectedDueDate =
+                              _getDateForDayOfWeek(value, DateTime.now());
                         }
                       });
                     },
                   ),
                   const SizedBox(height: 15),
                   TextButton.icon(
-                    style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 10)),
-                    icon: Icon(Icons.calendar_today_outlined, color: ColorName.primaryColor, size: 20),
+                    style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 10)),
+                    icon: Icon(Icons.calendar_today_outlined,
+                        color: ColorName.primaryColor, size: 20),
                     label: TextWidget(
                       text: selectedDueDate == null
-                          ? (existingTodo == null ? 'Set Due Date (Required)' : 'Set Due Date (Optional)')
+                          ? (existingTodo == null
+                              ? 'Set Due Date (Required)'
+                              : 'Set Due Date (Optional)')
                           : 'Due: ${DateFormat.yMMMd().format(selectedDueDate!)}',
-                      color: selectedDueDate == null && existingTodo == null ? Colors.orangeAccent[100]! : Colors.white,
+                      color: selectedDueDate == null && existingTodo == null
+                          ? Colors.orangeAccent[100]!
+                          : Colors.white,
                       type: TextType.small,
                     ),
                     onPressed: () async {
                       final DateTime? picked = await showDatePicker(
                         context: context,
                         initialDate: selectedDueDate ?? DateTime.now(),
-                        firstDate: DateTime.now().subtract(const Duration(days: 30)),
-                        lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
+                        firstDate:
+                            DateTime.now().subtract(const Duration(days: 30)),
+                        lastDate:
+                            DateTime.now().add(const Duration(days: 365 * 2)),
                         builder: (context, child) {
                           return Theme(
                             data: ThemeData.dark().copyWith(
@@ -190,7 +235,8 @@ class _TodoScreenState extends State<TodoScreen> with TickerProviderStateMixin {
                                 surface: Colors.grey[800]!,
                                 onSurface: Colors.white,
                               ),
-                              dialogBackgroundColor: Colors.grey[850],
+                              dialogTheme: DialogThemeData(
+                                  backgroundColor: Colors.grey[850]),
                             ),
                             child: child!,
                           );
@@ -211,23 +257,28 @@ class _TodoScreenState extends State<TodoScreen> with TickerProviderStateMixin {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const TextWidget(text: 'Cancel', type: TextType.small, color: Colors.white70),
+            child: const TextWidget(
+                text: 'Cancel', type: TextType.small, color: Colors.white70),
           ),
           TextButton(
             onPressed: () {
               final String taskName = taskNameController.text.trim();
               if (taskName.isEmpty) {
-                app_snackbar.showSnackBar(context, "Task name cannot be empty.", isError: true);
+                app_snackbar.showSnackBar(context, "Task name cannot be empty.",
+                    isError: true);
                 return;
               }
 
               if (existingTodo == null && selectedDueDate == null) {
-                app_snackbar.showSnackBar(context, "Due date is required for new tasks.", isError: true);
+                app_snackbar.showSnackBar(
+                    context, "Due date is required for new tasks.",
+                    isError: true);
                 return;
               }
 
               final String currentId = existingTodo?.id ?? uuid.v4();
-              final DateTime createdAt = existingTodo?.createdAt ?? DateTime.now();
+              final DateTime createdAt =
+                  existingTodo?.createdAt ?? DateTime.now();
               final modelToSave = TodoModel(
                 id: currentId,
                 name: taskName,
@@ -239,15 +290,20 @@ class _TodoScreenState extends State<TodoScreen> with TickerProviderStateMixin {
 
               if (existingTodo == null) {
                 _todoBloc.add(AddTodoEvent(todo: modelToSave));
-                app_snackbar.showSnackBar(context, "'${modelToSave.name}' added.");
+                app_snackbar.showSnackBar(
+                    context, "'${modelToSave.name}' added.");
               } else {
                 _todoBloc.add(UpdateTodoEvent(updatedTodo: modelToSave));
-                app_snackbar.showSnackBar(context, "'${modelToSave.name}' updated.");
+                app_snackbar.showSnackBar(
+                    context, "'${modelToSave.name}' updated.");
               }
               Navigator.of(dialogContext).pop();
               taskNameController.clear();
             },
-            child: TextWidget(text: 'Save', type: TextType.small, color: ColorName.primaryColor),
+            child: TextWidget(
+                text: 'Save',
+                type: TextType.small,
+                color: ColorName.primaryColor),
           ),
         ],
       ),
@@ -262,8 +318,11 @@ class _TodoScreenState extends State<TodoScreen> with TickerProviderStateMixin {
     String taskName = todo.name;
     bool wasCompleted = todo.isCompleted;
     _todoBloc.add(ToggleTodoCompletionEvent(todo: todo));
-    app_snackbar.showSnackBar(context,
-        wasCompleted ? "'$taskName' marked as active." : "'$taskName' marked as completed.");
+    app_snackbar.showSnackBar(
+        context,
+        wasCompleted
+            ? "'$taskName' marked as active."
+            : "'$taskName' marked as completed.");
   }
 
   PreferredSizeWidget _buildTopAppBar() {
@@ -326,7 +385,9 @@ class _TodoScreenState extends State<TodoScreen> with TickerProviderStateMixin {
               listener: (context, state) {
                 if (state.errorMessage?.contains("Please log in") ?? false) {
                   if (_currentUserEmailOnScreen != null) {
-                    setState(() { _currentUserEmailOnScreen = null; });
+                    setState(() {
+                      _currentUserEmailOnScreen = null;
+                    });
                   }
                 }
               },
@@ -336,35 +397,52 @@ class _TodoScreenState extends State<TodoScreen> with TickerProviderStateMixin {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.person_off_outlined, size: 60, color: Colors.white70),
+                        const Icon(Icons.person_off_outlined,
+                            size: 60, color: Colors.white70),
                         const SizedBox(height: 16),
                         const TextWidget(
                           text: "Please log in to manage your tasks.",
-                          color: Colors.white70, type: TextType.small, textAlign: TextAlign.center,
+                          color: Colors.white70,
+                          type: TextType.small,
+                          textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 20),
                         ElevatedButton(
                           onPressed: () {
                             log("Navigate to login screen");
                           },
-                          style: ElevatedButton.styleFrom(backgroundColor: ColorName.primaryColor),
-                          child: const TextWidget(text: "Login", color: Colors.black, type: TextType.small),
+                          style: ElevatedButton.styleFrom(
+                              backgroundColor: ColorName.primaryColor),
+                          child: const TextWidget(
+                              text: "Login",
+                              color: Colors.black,
+                              type: TextType.small),
                         )
                       ],
                     ),
                   );
                 }
 
-                final bool isUserLikelyLoggedIn = _currentUserEmailOnScreen != null && _currentUserEmailOnScreen!.isNotEmpty;
-                if (state.isLoading && state.todos.isEmpty && isUserLikelyLoggedIn) {
-                  return const Center(child: CircularProgressIndicator(color: ColorName.primaryColor));
+                final bool isUserLikelyLoggedIn =
+                    _currentUserEmailOnScreen != null &&
+                        _currentUserEmailOnScreen!.isNotEmpty;
+                if (state.isLoading &&
+                    state.todos.isEmpty &&
+                    isUserLikelyLoggedIn) {
+                  return const Center(
+                      child: CircularProgressIndicator(
+                          color: ColorName.primaryColor));
                 }
 
                 if (state.errorMessage != null) {
                   return Center(
                     child: Padding(
                       padding: const EdgeInsets.all(16.0),
-                      child: TextWidget(text: 'Error: ${state.errorMessage}', color: Colors.redAccent, type: TextType.small, textAlign: TextAlign.center),
+                      child: TextWidget(
+                          text: 'Error: ${state.errorMessage}',
+                          color: Colors.redAccent,
+                          type: TextType.small,
+                          textAlign: TextAlign.center),
                     ),
                   );
                 }
@@ -376,13 +454,18 @@ class _TodoScreenState extends State<TodoScreen> with TickerProviderStateMixin {
       ),
       floatingActionButton: FloatingActionButton(
         shape: const CircleBorder(),
-        backgroundColor: (_currentUserEmailOnScreen != null && _currentUserEmailOnScreen!.isNotEmpty)
+        backgroundColor: (_currentUserEmailOnScreen != null &&
+                _currentUserEmailOnScreen!.isNotEmpty)
             ? ColorName.primaryColor
             : Colors.grey[700],
-        onPressed: (_currentUserEmailOnScreen != null && _currentUserEmailOnScreen!.isNotEmpty)
+        onPressed: (_currentUserEmailOnScreen != null &&
+                _currentUserEmailOnScreen!.isNotEmpty)
             ? () => _showTaskDialog()
-            : () => app_snackbar.showSnackBar(context, "Please log in to add tasks.", isError: true),
-        tooltip: (_currentUserEmailOnScreen != null && _currentUserEmailOnScreen!.isNotEmpty)
+            : () => app_snackbar.showSnackBar(
+                context, "Please log in to add tasks.",
+                isError: true),
+        tooltip: (_currentUserEmailOnScreen != null &&
+                _currentUserEmailOnScreen!.isNotEmpty)
             ? 'Add Task'
             : 'Login to add tasks',
         child: const Icon(Icons.add, color: Colors.black),
@@ -397,7 +480,8 @@ class _TodoScreenState extends State<TodoScreen> with TickerProviderStateMixin {
     if (_selectedDayFilter == 'All Tasks') {
       tasksForSelectedFilter = allTasksFromBloc;
     } else {
-      DateTime expectedDateForFilter = _getDateForDayOfWeek(_selectedDayFilter, now);
+      DateTime expectedDateForFilter =
+          _getDateForDayOfWeek(_selectedDayFilter, now);
       tasksForSelectedFilter = allTasksFromBloc.where((task) {
         if (task.dueDate == null) return false;
         return task.dueDate!.year == expectedDateForFilter.year &&
@@ -406,30 +490,38 @@ class _TodoScreenState extends State<TodoScreen> with TickerProviderStateMixin {
       }).toList();
     }
 
-    final activeTasks = tasksForSelectedFilter.where((t) => !t.isCompleted).toList();
-    final completedTasks = tasksForSelectedFilter.where((t) => t.isCompleted).toList();
+    final activeTasks =
+        tasksForSelectedFilter.where((t) => !t.isCompleted).toList();
+    final completedTasks =
+        tasksForSelectedFilter.where((t) => t.isCompleted).toList();
 
     if (tasksForSelectedFilter.isEmpty) {
       if (allTasksFromBloc.isEmpty && _selectedDayFilter == 'All Tasks') {
         return Center(
           child: TextWidget(
-            text: 'No tasks added yet.\nTap the "+" button to add your first task!',
-            type: TextType.small, color: Colors.white70, textAlign: TextAlign.center,
+            text:
+                'No tasks added yet.\nTap the "+" button to add your first task!',
+            type: TextType.small,
+            color: Colors.white70,
+            textAlign: TextAlign.center,
           ),
         );
-      }
-      else if (_selectedDayFilter != 'All Tasks') {
+      } else if (_selectedDayFilter != 'All Tasks') {
         return Center(
           child: TextWidget(
             text: 'No tasks due on $_selectedDayFilter for the current week.',
-            type: TextType.small, color: Colors.white70, textAlign: TextAlign.center,
+            type: TextType.small,
+            color: Colors.white70,
+            textAlign: TextAlign.center,
           ),
         );
       } else {
         return Center(
           child: TextWidget(
             text: 'No tasks match the current view.',
-            type: TextType.small, color: Colors.white70, textAlign: TextAlign.center,
+            type: TextType.small,
+            color: Colors.white70,
+            textAlign: TextAlign.center,
           ),
         );
       }
@@ -455,11 +547,14 @@ class _TodoScreenState extends State<TodoScreen> with TickerProviderStateMixin {
     bool isSpecificWeekDayTab = _selectedDayFilter != 'All Tasks';
     DateTime? expectedDateForThisTab;
     if (isSpecificWeekDayTab) {
-      expectedDateForThisTab = _getDateForDayOfWeek(_selectedDayFilter, DateTime.now());
+      expectedDateForThisTab =
+          _getDateForDayOfWeek(_selectedDayFilter, DateTime.now());
     }
 
     bool hideDateSubtitleOnDayTab = false;
-    if (isSpecificWeekDayTab && todo.dueDate != null && expectedDateForThisTab != null &&
+    if (isSpecificWeekDayTab &&
+        todo.dueDate != null &&
+        expectedDateForThisTab != null &&
         todo.dueDate!.year == expectedDateForThisTab.year &&
         todo.dueDate!.month == expectedDateForThisTab.month &&
         todo.dueDate!.day == expectedDateForThisTab.day) {
@@ -468,15 +563,27 @@ class _TodoScreenState extends State<TodoScreen> with TickerProviderStateMixin {
 
     List<Widget> subtitleChildren = [];
     if (!hideDateSubtitleOnDayTab && todo.dueDate != null) {
-      subtitleChildren.add(Icon(Icons.event_note_outlined, size: 14, color: todo.isCompleted ? Colors.white38 : Colors.white70));
+      subtitleChildren.add(Icon(Icons.event_note_outlined,
+          size: 14, color: todo.isCompleted ? Colors.white38 : Colors.white70));
       subtitleChildren.add(const SizedBox(width: 4));
-      String formattedDateString = DateFormat('EEE MMM d, y').format(todo.dueDate!);
-      subtitleChildren.add(TextWidget(text: formattedDateString, type: TextType.small, color: todo.isCompleted ? Colors.white38 : Colors.white70));
-    }
-    else if (!hideDateSubtitleOnDayTab && todo.dueDate == null && todo.dayOfWeek != null && todo.dayOfWeek!.isNotEmpty && _selectedDayFilter == 'All Tasks') {
-      subtitleChildren.add(Icon(Icons.calendar_view_week_outlined, size: 14, color: todo.isCompleted ? Colors.white38 : Colors.white70));
+      String formattedDateString =
+          DateFormat('EEE MMM d, y').format(todo.dueDate!);
+      subtitleChildren.add(TextWidget(
+          text: formattedDateString,
+          type: TextType.small,
+          color: todo.isCompleted ? Colors.white38 : Colors.white70));
+    } else if (!hideDateSubtitleOnDayTab &&
+        todo.dueDate == null &&
+        todo.dayOfWeek != null &&
+        todo.dayOfWeek!.isNotEmpty &&
+        _selectedDayFilter == 'All Tasks') {
+      subtitleChildren.add(Icon(Icons.calendar_view_week_outlined,
+          size: 14, color: todo.isCompleted ? Colors.white38 : Colors.white70));
       subtitleChildren.add(const SizedBox(width: 4));
-      subtitleChildren.add(TextWidget(text: todo.dayOfWeek!, type: TextType.small, color: todo.isCompleted ? Colors.white38 : Colors.white70));
+      subtitleChildren.add(TextWidget(
+          text: todo.dayOfWeek!,
+          type: TextType.small,
+          color: todo.isCompleted ? Colors.white38 : Colors.white70));
     }
 
     return Padding(
@@ -491,16 +598,36 @@ class _TodoScreenState extends State<TodoScreen> with TickerProviderStateMixin {
             return false;
           } else if (direction == DismissDirection.endToStart) {
             return await showDialog<bool>(
-                context: context,
-                builder: (BuildContext context) => AlertDialog(
-                  backgroundColor: Colors.grey[850],
-                  title: const TextWidget(text: "Confirm Delete", color: Colors.white, type: TextType.small),
-                  content: TextWidget(text: "Are you sure you want to delete '${todo.name}'?", color: Colors.white70, type: TextType.small),
-                  actions: <Widget>[
-                    TextButton(onPressed: () => Navigator.of(context).pop(false), child: const TextWidget(text: "Cancel", color: Colors.white70, type: TextType.small)),
-                    TextButton(onPressed: () => Navigator.of(context).pop(true), child: const TextWidget(text: "Delete", color: Colors.redAccent, type: TextType.small)),
-                  ],
-                )) ?? false;
+                    context: context,
+                    builder: (BuildContext context) => AlertDialog(
+                          backgroundColor: Colors.grey[850],
+                          title: const TextWidget(
+                              text: "Confirm Delete",
+                              color: Colors.white,
+                              type: TextType.small),
+                          content: TextWidget(
+                              text:
+                                  "Are you sure you want to delete '${todo.name}'?",
+                              color: Colors.white70,
+                              type: TextType.small),
+                          actions: <Widget>[
+                            TextButton(
+                                onPressed: () =>
+                                    Navigator.of(context).pop(false),
+                                child: const TextWidget(
+                                    text: "Cancel",
+                                    color: Colors.white70,
+                                    type: TextType.small)),
+                            TextButton(
+                                onPressed: () =>
+                                    Navigator.of(context).pop(true),
+                                child: const TextWidget(
+                                    text: "Delete",
+                                    color: Colors.redAccent,
+                                    type: TextType.small)),
+                          ],
+                        )) ??
+                false;
           }
           return false;
         },
@@ -513,34 +640,39 @@ class _TodoScreenState extends State<TodoScreen> with TickerProviderStateMixin {
         },
         child: ListTile(
           onTap: () => _toggleComplete(todo),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          tileColor: todo.isCompleted ? Colors.grey[800]?.withOpacity(0.6) : Colors.white.withOpacity(0.15),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          tileColor: todo.isCompleted
+              ? Colors.grey[800]?.withValues(alpha: 0.6)
+              : Colors.white.withValues(alpha: 0.15),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           title: TextWidget(
               text: todo.name,
               color: todo.isCompleted ? Colors.white54 : Colors.white,
               decoration: todo.isCompleted ? TextDecoration.lineThrough : null,
               decorationColor: Colors.white54,
-              decorationThickness: 1.5
-          ),
+              decorationThickness: 1.5),
           subtitle: subtitleChildren.isNotEmpty
               ? Padding(
-            padding: const EdgeInsets.only(top: 4.0),
-            child: Row(mainAxisSize: MainAxisSize.min, children: subtitleChildren),
-          )
+                  padding: const EdgeInsets.only(top: 4.0),
+                  child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: subtitleChildren),
+                )
               : null,
           trailing: Checkbox(
               value: todo.isCompleted,
               onChanged: (value) => _toggleComplete(todo),
               activeColor: ColorName.primaryColor,
               checkColor: Colors.black,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-              side: MaterialStateBorderSide.resolveWith((states) => BorderSide(
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6)),
+              side: WidgetStateBorderSide.resolveWith((states) => BorderSide(
                   width: 1.5,
-                  color: states.contains(MaterialState.selected)
+                  color: states.contains(WidgetState.selected)
                       ? ColorName.primaryColor
-                      : Colors.white54))
-          ),
+                      : Colors.white54))),
         ),
       ),
     );

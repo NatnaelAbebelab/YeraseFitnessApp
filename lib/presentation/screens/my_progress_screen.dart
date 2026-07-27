@@ -32,7 +32,7 @@ class _MyProgressScreenState extends State<MyProgressScreen> {
     ),
   ];
 
-  showBMICalculator() {
+  void showBMICalculator() {
     showModalBottomSheet(
       context: context,
       clipBehavior: Clip.antiAlias,
@@ -260,7 +260,7 @@ class _MyProgressScreenState extends State<MyProgressScreen> {
     );
   }
 
-  _buidMainPage() {
+  Padding _buidMainPage() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 15, vertical: 40),
       child: SingleChildScrollView(

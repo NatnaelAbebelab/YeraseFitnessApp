@@ -26,7 +26,7 @@ class UserProfileRepository {
         return Left(Failure('Error fetching profile (code: ${response.statusCode})'));
       }
     } catch (e) {
-      return Left(Failure('Exception while fetching profile: $e'));
+      return Left(Failure(Failure.userMessage('Exception while fetching profile: $e')));
     }
   }
 }
