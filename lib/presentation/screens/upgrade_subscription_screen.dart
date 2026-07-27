@@ -41,13 +41,16 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
       final subscriptionState = context.read<SubscriptionBloc>().state;
       if (subscriptionState is UserSubscriptionLoaded &&
           subscriptionState.subscriptionDetail.isEffectivelyActiveForDisplay) {
-        if (_currentActivePlanId != subscriptionState.subscriptionDetail.package.id) {
+        if (_currentActivePlanId !=
+            subscriptionState.subscriptionDetail.package.id) {
           if (mounted) {
             setState(() {
-              _currentActivePlanId = subscriptionState.subscriptionDetail.package.id;
+              _currentActivePlanId =
+                  subscriptionState.subscriptionDetail.package.id;
             });
           } else {
-            _currentActivePlanId = subscriptionState.subscriptionDetail.package.id;
+            _currentActivePlanId =
+                subscriptionState.subscriptionDetail.package.id;
           }
           log("[UpgradeScreen] Updated _currentActivePlanId (from state): $_currentActivePlanId, Record ID: ${subscriptionState.subscriptionDetail.id}");
         }
@@ -74,11 +77,11 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
   }
 
   void _launchInteractivePackageSubscriptionFlow(
-      BuildContext screenContext,
-      PackagePlan package, {
-        required bool isUpgrade,
-        String? currentSubscriptionRecordId,
-      }) {
+    BuildContext screenContext,
+    PackagePlan package, {
+    required bool isUpgrade,
+    String? currentSubscriptionRecordId,
+  }) {
     log("[UpgradeScreen] Launching Modal for package '${package.name}'. isUpgrade: $isUpgrade, currentSubscriptionRecordID for modal: $currentSubscriptionRecordId");
 
     showModalBottomSheet(
@@ -102,7 +105,8 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
             ),
           ],
           child: ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20.0)),
+            borderRadius:
+                const BorderRadius.vertical(top: Radius.circular(20.0)),
             child: Container(
               color: ColorName.darkColor,
               child: InteractivePackageDetailModal(
@@ -113,10 +117,12 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
                   Navigator.of(bottomSheetContext).pop();
                   app_snackbar.showSnackBar(screenContext, message);
 
-                  final authState = BlocProvider.of<AuthBloc>(screenContext).state;
+                  final authState =
+                      BlocProvider.of<AuthBloc>(screenContext).state;
                   if (authState is UserProfileLoaded) {
-                    BlocProvider.of<SubscriptionBloc>(screenContext)
-                        .add(FetchUserActiveSubscription(userId: authState.userProfile.userId.toString()));
+                    BlocProvider.of<SubscriptionBloc>(screenContext).add(
+                        FetchUserActiveSubscription(
+                            userId: authState.userProfile.userId.toString()));
                   }
                   if (Navigator.canPop(screenContext)) {
                     Navigator.of(screenContext).pop();
@@ -148,7 +154,8 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
           listener: (context, state) {
             log("[UpgradeScreen] AuthBloc Listener: State is ${state.runtimeType}");
             if (state is UserProfileLoaded) {
-              context.read<SubscriptionBloc>().add(FetchUserActiveSubscription(userId: state.userProfile.id.toString()));
+              context.read<SubscriptionBloc>().add(FetchUserActiveSubscription(
+                  userId: state.userProfile.id.toString()));
             } else {
               if (_currentActivePlanId != null) {
                 setState(() {
@@ -180,30 +187,36 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
               padding: EdgeInsets.only(top: totalTopPadding),
               child: BlocBuilder<PackagePlanBloc, PackagePlanState>(
                 builder: (context, state) {
-                  if (state is PackagePlanLoading || state is PackagePlanInitial) {
+                  if (state is PackagePlanLoading ||
+                      state is PackagePlanInitial) {
                     return const Center(
-                      child: CircularProgressIndicator(color: ColorName.primaryColor),
+                      child: CircularProgressIndicator(
+                          color: ColorName.primaryColor),
                     );
                   } else if (state is AllPackagePlansLoaded) {
                     if (state.packages.isEmpty) {
                       return const Center(
                         child: TextWidget(
-                          text: 'No subscription plans available at the moment.',
+                          text:
+                              'No subscription plans available at the moment.',
                           color: Colors.white70,
                           fontSize: 16,
                           textAlign: TextAlign.center,
                         ),
                       );
                     }
-                    List<PackagePlan> displayPackages = List.from(state.packages);
+                    List<PackagePlan> displayPackages =
+                        List.from(state.packages);
                     displayPackages.sort((a, b) => a.price.compareTo(b.price));
 
                     return ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16.0, vertical: 20.0),
                       itemCount: displayPackages.length,
                       itemBuilder: (context, index) {
                         final package = displayPackages[index];
-                        final bool isCurrentPlan = package.id == _currentActivePlanId;
+                        final bool isCurrentPlan =
+                            package.id == _currentActivePlanId;
 
                         return _buildVerticalPackageCard(
                           context,
@@ -211,33 +224,44 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
                           isCurrentActivePlan: isCurrentPlan,
                           onGetNowPressed: () {
                             final authState = context.read<AuthBloc>().state;
-                            final subscriptionState = context.read<SubscriptionBloc>().state;
+                            final subscriptionState =
+                                context.read<SubscriptionBloc>().state;
 
                             String? currentPlanIdFromState;
                             String? subscriptionRecordIdFromState;
                             bool isUserSubscribedAndActive = false;
 
-                            if (authState is UserProfileLoaded && subscriptionState is UserSubscriptionLoaded &&
-                                subscriptionState.subscriptionDetail.isEffectivelyActiveForDisplay) {
-                              currentPlanIdFromState = subscriptionState.subscriptionDetail.package.id;
-                              subscriptionRecordIdFromState = subscriptionState.subscriptionDetail.id;
+                            if (authState is UserProfileLoaded &&
+                                subscriptionState is UserSubscriptionLoaded &&
+                                subscriptionState.subscriptionDetail
+                                    .isEffectivelyActiveForDisplay) {
+                              currentPlanIdFromState = subscriptionState
+                                  .subscriptionDetail.package.id;
+                              subscriptionRecordIdFromState =
+                                  subscriptionState.subscriptionDetail.id;
                               isUserSubscribedAndActive = true;
                             }
 
                             if (isCurrentPlan) {
-                              app_snackbar.showSnackBar(context, "This is already your current plan.");
+                              app_snackbar.showSnackBar(context,
+                                  "This is already your current plan.");
                               return;
                             }
+                            bool isActuallyAnUpgrade = true;
+
                             log("[UpgradeScreen OnTap] Selected Package: ${package.name}, ID: ${package.id}");
                             log("[UpgradeScreen OnTap] Current Active Plan ID from state: $currentPlanIdFromState");
                             log("[UpgradeScreen OnTap] isUserSubscribedAndActive: $isUserSubscribedAndActive");
-                            log("[UpgradeScreen OnTap] subscriptionRecordIdFromState to be passed: $subscriptionRecordIdFromState");
+                            log("[UpgradeScreen OnTap] isActuallyAnUpgrade: $isActuallyAnUpgrade");
+                            log("[UpgradeScreen OnTap] subscriptionRecordIdFromState to be passed: ${isActuallyAnUpgrade ? subscriptionRecordIdFromState : null}");
 
                             _launchInteractivePackageSubscriptionFlow(
                               context,
                               package,
-                              isUpgrade: true,
-                              currentSubscriptionRecordId: subscriptionRecordIdFromState,
+                              isUpgrade: isActuallyAnUpgrade,
+                              currentSubscriptionRecordId: isActuallyAnUpgrade
+                                  ? subscriptionRecordIdFromState
+                                  : null,
                             );
                           },
                         );
@@ -248,7 +272,8 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
                       child: Padding(
                         padding: const EdgeInsets.all(20.0),
                         child: TextWidget(
-                          text: 'Error loading plans: ${state.message}\nPlease try again later.',
+                          text:
+                              'Error loading plans: ${state.message}\nPlease try again later.',
                           color: Colors.redAccent,
                           fontSize: 16,
                           textAlign: TextAlign.center,
@@ -257,7 +282,8 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
                     );
                   }
                   return const Center(
-                    child: TextWidget(text: 'Loading plans...', color: Colors.white70),
+                    child: TextWidget(
+                        text: 'Loading plans...', color: Colors.white70),
                   );
                 },
               ),
@@ -269,38 +295,42 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
   }
 
   Widget _buildVerticalPackageCard(
-      BuildContext context, {
-        required PackagePlan package,
-        required VoidCallback onGetNowPressed,
-        bool isCurrentActivePlan = false,
-      }) {
-
+    BuildContext context, {
+    required PackagePlan package,
+    required VoidCallback onGetNowPressed,
+    bool isCurrentActivePlan = false,
+  }) {
     double price = package.price;
     Color cardBackgroundColor = ColorName.darkColor;
     Color titleColor = ColorName.primaryColor;
     Color priceColor = Colors.white;
     Color featureTextColor = Colors.white70;
     Color buttonBackgroundColor = ColorName.primaryColor;
+    Color buttonContentColor = ColorName.darkColor ?? Colors.black;
 
-    List<String> visibleOffers = package.offers.where((offer) => offer.trim().isNotEmpty).toList();
+    List<String> visibleOffers =
+        package.offers.where((offer) => offer.trim().isNotEmpty).toList();
     bool hasVisibleOffers = visibleOffers.isNotEmpty;
 
     List<String> includedKnownEntities = knownEntities
-        .where((knownEntityKey) => package.parsedEntities.contains(knownEntityKey.toLowerCase()))
+        .where((knownEntityKey) =>
+            package.parsedEntities.contains(knownEntityKey.toLowerCase()))
         .toList();
     bool packageContainsAnyKnownEntities = includedKnownEntities.isNotEmpty;
 
-    bool showIncludedHeader = hasVisibleOffers || packageContainsAnyKnownEntities;
+    bool showIncludedHeader =
+        hasVisibleOffers || packageContainsAnyKnownEntities;
 
     return Card(
       elevation: 4.0,
       margin: const EdgeInsets.only(bottom: 16.0),
-      color: cardBackgroundColor.withOpacity(0.85),
+      color: cardBackgroundColor.withValues(alpha: 0.85),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(15.0),
         side: isCurrentActivePlan
             ? BorderSide(color: ColorName.primaryColor, width: 2.0)
-            : BorderSide(color: Colors.white.withOpacity(0.2), width: 0.5),
+            : BorderSide(
+                color: Colors.white.withValues(alpha: 0.2), width: 0.5),
       ),
       child: Padding(
         padding: const EdgeInsets.all(20.0),
@@ -311,7 +341,8 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
               Align(
                 alignment: Alignment.topRight,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: ColorName.primaryColor,
                     borderRadius: BorderRadius.circular(12),
@@ -325,7 +356,6 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
                 ),
               ),
             if (isCurrentActivePlan) const SizedBox(height: 8),
-
             TextWidget(
               text: capitalizeWords(package.name),
               fontSize: 20,
@@ -339,7 +369,7 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
               TextWidget(
                 text: package.overview.capitalizeFirstLetter(),
                 fontSize: 13,
-                color: Colors.white.withOpacity(0.8),
+                color: Colors.white.withValues(alpha: 0.8),
                 lineHeight: 1.4,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
@@ -359,7 +389,7 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
                         child: TextWidget(
                           text: 'Br.',
                           fontSize: 16,
-                          color: priceColor.withOpacity(0.8),
+                          color: priceColor.withValues(alpha: 0.8),
                           weight: FontWeight.w600,
                         ),
                       ),
@@ -374,7 +404,7 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
                         child: TextWidget(
                           text: '/${package.duration} days',
                           fontSize: 13,
-                          color: priceColor.withOpacity(0.7),
+                          color: priceColor.withValues(alpha: 0.7),
                           weight: FontWeight.w500,
                         ),
                       ),
@@ -385,7 +415,9 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
                   height: 45,
                   width: isCurrentActivePlan ? 120 : 110,
                   borderRadius: BorderRadius.circular(20),
-                  backgroundColor: isCurrentActivePlan ? Colors.grey.shade700 : buttonBackgroundColor,
+                  backgroundColor: isCurrentActivePlan
+                      ? Colors.grey.shade700
+                      : buttonBackgroundColor,
                   onPressed: onGetNowPressed,
                   child: TextWidget(
                     text: isCurrentActivePlan ? 'Selected' : 'Get Now',
@@ -397,14 +429,16 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
               ],
             ),
             const SizedBox(height: 15),
-            Divider(color: Colors.white.withOpacity(0.15)),
+            Divider(color: Colors.white.withValues(alpha: 0.15)),
             const SizedBox(height: 10),
-
             if (showIncludedHeader) ...[
-              const TextWidget(text: "What's Included:", color: Colors.white, weight: FontWeight.w600, fontSize: 14),
+              const TextWidget(
+                  text: "What's Included:",
+                  color: Colors.white,
+                  weight: FontWeight.w600,
+                  fontSize: 14),
               const SizedBox(height: 8),
             ],
-
             ...visibleOffers.map((offerText) {
               return _buildFeatureCheckMark(
                 text: capitalizeWords(offerText),
@@ -412,14 +446,18 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
                 textColor: featureTextColor,
               );
             }),
-
             if (hasVisibleOffers && knownEntities.isNotEmpty)
               const SizedBox(height: 4),
-
             if (knownEntities.isNotEmpty)
               ...knownEntities.map((entityKey) {
-                bool isIncluded = package.parsedEntities.contains(entityKey.toLowerCase());
-                String displayText = entityKey.split(' ').map((word) => word.isNotEmpty ? word[0].toUpperCase() + word.substring(1) : '').join(' ');
+                bool isIncluded =
+                    package.parsedEntities.contains(entityKey.toLowerCase());
+                String displayText = entityKey
+                    .split(' ')
+                    .map((word) => word.isNotEmpty
+                        ? word[0].toUpperCase() + word.substring(1)
+                        : '')
+                    .join(' ');
                 return _buildFeatureCheckMark(
                   text: displayText,
                   isChecked: isIncluded,
@@ -445,8 +483,12 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 2.0),
             child: Icon(
-              isChecked ? Icons.check_circle_outline_rounded : Icons.highlight_off_rounded,
-              color: isChecked ? Colors.greenAccent.shade400 : Colors.grey.shade600,
+              isChecked
+                  ? Icons.check_circle_outline_rounded
+                  : Icons.highlight_off_rounded,
+              color: isChecked
+                  ? Colors.greenAccent.shade400
+                  : Colors.grey.shade600,
               size: 18,
             ),
           ),
@@ -455,7 +497,7 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
             child: TextWidget(
               text: text,
               fontSize: 13,
-              color: isChecked ? textColor : textColor.withOpacity(0.6),
+              color: isChecked ? textColor : textColor.withValues(alpha: 0.6),
               lineHeight: 1.3,
             ),
           ),

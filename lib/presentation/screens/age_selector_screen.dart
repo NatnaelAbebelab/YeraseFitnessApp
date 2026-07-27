@@ -49,7 +49,7 @@ class _AgeSelectorScreenState extends State<AgeSelectorScreen> {
     );
   }
 
-  _buildAgeSector() {
+  Container _buildAgeSector() {
     return Container(
       width: 100.sw,
       padding: const EdgeInsets.symmetric(horizontal: 20),

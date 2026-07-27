@@ -123,8 +123,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
     if (measurement?.hasSize == true) {
       final apiSizeOptions = measurement?.sizeOptions;
       if (apiSizeOptions != null && apiSizeOptions.isNotEmpty) {
-        _selectedSize =
-            apiSizeOptions.first;
+        _selectedSize = apiSizeOptions.first;
       }
     } else {
       _selectedSize = null;
@@ -151,8 +150,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
     _apiReviews = [];
 
     final userReviewDirectData = _itemData!.userReview;
-    if (userReviewDirectData != null &&
-        userReviewDirectData.isNotEmpty) {
+    if (userReviewDirectData != null && userReviewDirectData.isNotEmpty) {
       final List<dynamic>? rateList =
           userReviewDirectData['rate'] as List<dynamic>?;
       _currentUserApiReview = DisplayReview(
@@ -285,13 +283,13 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
     }
 
     context.read<ShopItemDetailBloc>().add(
-      AddItemToCart(
-        itemId: widget.itemId,
-        quantity: _selectedQuantity,
-        color: _selectedColorVariation?.color,
-        measurement: measurementValue.isNotEmpty ? measurementValue : null,
-      ),
-    );
+          AddItemToCart(
+            itemId: widget.itemId,
+            quantity: _selectedQuantity,
+            color: _selectedColorVariation?.color,
+            measurement: measurementValue.isNotEmpty ? measurementValue : null,
+          ),
+        );
   }
 
   Widget _buildSectionTitle(BuildContext context, String title,
@@ -319,10 +317,10 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
         return;
       }
       context.read<ShopItemDetailBloc>().add(SubmitReview(
-        itemId: widget.itemId,
-        rating: _myRating,
-        review: _reviewCommentController.text,
-      ));
+            itemId: widget.itemId,
+            rating: _myRating,
+            review: _reviewCommentController.text,
+          ));
 
       _reviewCommentController.clear();
       setState(() => _myRating = 0);
@@ -341,7 +339,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
       context: context,
       title: "Details & Specifications",
       titleColor: ColorName.primaryColor,
-      backgroundColor: ColorName.darkColor.withOpacity(0.98),
+      backgroundColor: ColorName.darkColor.withValues(alpha: 0.98),
       descriptionWidget: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
@@ -363,7 +361,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10.0, vertical: 5.0),
                       decoration: BoxDecoration(
-                        color: ColorName.primaryColor.withOpacity(0.15),
+                        color: ColorName.primaryColor.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8.0),
                       ),
                       child: TextWidget(
@@ -406,16 +404,18 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                   color: Colors.white70,
                   style: textTheme.bodyMedium?.copyWith(height: 1.5)),
               const SizedBox(height: 16),
-
-              _buildDetailRow("Price:", "Br. ${item.price}", textTheme, colorScheme, useLightTextForSheet),
-
+              _buildDetailRow("Price:", "Br. ${item.price}", textTheme,
+                  colorScheme, useLightTextForSheet),
               _buildDetailRow("Sold Quantity:", item.totalPurchaseCount,
                   textTheme, colorScheme, useLightTextForSheet),
-
-              _buildDetailRow("Available Stock:", item.quantity == "0" ? "Out of Stock" : item.quantity,
-                  textTheme, colorScheme, useLightTextForSheet),
-
-              if (item.measurementInfo?.type != null && item.measurementInfo!.type!.isNotEmpty) ...[
+              _buildDetailRow(
+                  "Available Stock:",
+                  item.quantity == "0" ? "Out of Stock" : item.quantity,
+                  textTheme,
+                  colorScheme,
+                  useLightTextForSheet),
+              if (item.measurementInfo?.type != null &&
+                  item.measurementInfo!.type!.isNotEmpty) ...[
                 _buildDetailRow(
                     "Measurement Type:",
                     item.measurementInfo!.type!,
@@ -432,14 +432,18 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                       useLightTextForSheet),
                 if (item.measurementInfo!.type!.toLowerCase() == "mass" ||
                     item.measurementInfo!.type!.toLowerCase() == "liter") ...[
-                  if (item.measurementInfo!.min != null && item.measurementInfo!.min!.isNotEmpty && item.measurementInfo!.min != "0")
+                  if (item.measurementInfo!.min != null &&
+                      item.measurementInfo!.min!.isNotEmpty &&
+                      item.measurementInfo!.min != "0")
                     _buildDetailRow(
                         "Minimum:",
                         "${item.measurementInfo!.min} ${item.measurementInfo!.type!.toLowerCase() == "mass" ? "kg" : "L"}",
                         textTheme,
                         colorScheme,
                         useLightTextForSheet),
-                  if (item.measurementInfo!.max != null && item.measurementInfo!.max!.isNotEmpty && item.measurementInfo!.max != "0")
+                  if (item.measurementInfo!.max != null &&
+                      item.measurementInfo!.max!.isNotEmpty &&
+                      item.measurementInfo!.max != "0")
                     _buildDetailRow(
                         "Maximum:",
                         "${item.measurementInfo!.max} ${item.measurementInfo!.type!.toLowerCase() == "mass" ? "kg" : "L"}",
@@ -510,39 +514,38 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
         MultiBlocListener(
           listeners: [
             BlocListener<ShopItemDetailBloc, ShopItemDetailState>(
-              listener: (context, state) {
-                  if (!mounted) return;
+                listener: (context, state) {
+              if (!mounted) return;
 
-                  if (state is ShopItemDetailLoading) {
-                    setState(() => _isLoading = true);
-                  } else if (state is ShopItemDetailLoaded) {
-                    setState(() {
-                      _isLoading = false;
-                      _itemData = state.itemDetail;
-                      _loadingError = null;
-                      _initializeSelectionsAndReviews();
-                    });
-                  } else if (state is ShopItemDetailError) {
-                    setState(() {
-                      _isLoading = false;
-                      _loadingError = state.message;
-                      _itemData = null;
-                    });
-                  }
-                  else if (state is ShopItemDetailActionSuccess) {
-                    app_snackbar.showSnackBar(context, state.message);
-                  } else if (state is ShopItemDetailActionFailure) {
-                    app_snackbar.showSnackBar(context, state.error, isError: true);
-                  }
-                }
-            ),
+              if (state is ShopItemDetailLoading) {
+                setState(() => _isLoading = true);
+              } else if (state is ShopItemDetailLoaded) {
+                setState(() {
+                  _isLoading = false;
+                  _itemData = state.itemDetail;
+                  _loadingError = null;
+                  _initializeSelectionsAndReviews();
+                });
+              } else if (state is ShopItemDetailError) {
+                setState(() {
+                  _isLoading = false;
+                  _loadingError = state.message;
+                  _itemData = null;
+                });
+              } else if (state is ShopItemDetailActionSuccess) {
+                app_snackbar.showSnackBar(context, state.message);
+              } else if (state is ShopItemDetailActionFailure) {
+                app_snackbar.showSnackBar(context, state.error, isError: true);
+              }
+            }),
           ],
           child: Builder(builder: (context) {
             if (_isLoading) {
               return Scaffold(
                 extendBodyBehindAppBar: true,
                 appBar: AppBar(
-                  backgroundColor: Colors.transparent, elevation: 0,
+                  backgroundColor: Colors.transparent,
+                  elevation: 0,
                   iconTheme: IconThemeData(color: Colors.white),
                   leading: IconButton(
                       icon: Icon(Icons.arrow_back_outlined),
@@ -560,7 +563,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                 extendBodyBehindAppBar: true,
                 appBar: AppBar(
                   backgroundColor: _showAppBarBackground
-                      ? ColorName.darkColor.withOpacity(0.85)
+                      ? ColorName.darkColor.withValues(alpha: 0.85)
                       : Colors.transparent,
                   elevation: _showAppBarBackground ? 2.0 : 0,
                   iconTheme: IconThemeData(color: Colors.white),
@@ -583,9 +586,8 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                             icon: const Icon(Icons.refresh),
                             label: const Text("Retry"),
                             onPressed: () {
-                              context
-                                  .read<ShopItemDetailBloc>()
-                                  .add(FetchShopItemDetail(widget.itemId));
+                              context.read<ShopItemDetailBloc>().add(
+                                  FetchShopItemDetail(itemId: widget.itemId));
                             },
                             style: ElevatedButton.styleFrom(
                                 backgroundColor: ColorName.primaryColor,
@@ -603,7 +605,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                 extendBodyBehindAppBar: true,
                 appBar: AppBar(
                   backgroundColor: _showAppBarBackground
-                      ? ColorName.darkColor.withOpacity(0.85)
+                      ? ColorName.darkColor.withValues(alpha: 0.85)
                       : Colors.transparent,
                   elevation: _showAppBarBackground ? 2.0 : 0,
                   iconTheme: IconThemeData(color: Colors.white),
@@ -618,9 +620,9 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                       }),
                 ),
                 body: Center(
-                  child: TextWidget(
-                      text: "Item details not found.",
-                      color: Colors.white70)),
+                    child: TextWidget(
+                        text: "Item details not found.",
+                        color: Colors.white70)),
                 backgroundColor: Colors.transparent,
               );
             }
@@ -643,8 +645,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
             String currentMeasurementUnit = "";
             if (item.measurementInfo?.type != null &&
                 item.measurementInfo!.type!.isNotEmpty) {
-              currentMeasurementUnit = item.measurementInfo!
-                  .type!;
+              currentMeasurementUnit = item.measurementInfo!.type!;
               if (item.measurementInfo!.type!.toLowerCase() == "liters" ||
                   item.measurementInfo!.type!.toLowerCase() == "l" ||
                   item.measurementInfo!.type!.toLowerCase() == "litre") {
@@ -665,8 +666,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                     "Select ${capitalizeWords(item.measurementInfo!.type!)}";
               } else if (item.measurementInfo?.adjustableTypeLabel == null ||
                   item.measurementInfo!.adjustableTypeLabel!.isEmpty) {
-                adjustableMeasurementTypeLabel =
-                    "Select Value";
+                adjustableMeasurementTypeLabel = "Select Value";
               }
             }
 
@@ -708,7 +708,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                       }
                     }),
                 backgroundColor: _showAppBarBackground
-                    ? ColorName.darkColor.withOpacity(0.85)
+                    ? ColorName.darkColor.withValues(alpha: 0.85)
                     : Colors.transparent,
                 elevation: _showAppBarBackground ? 2.0 : 0,
                 iconTheme: IconThemeData(color: Colors.white),
@@ -725,12 +725,12 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                         height: 44,
                         decoration: BoxDecoration(
                             color: (_showAppBarBackground || isAppOverallDark)
-                                ? Colors.black.withOpacity(0.4)
-                                : Colors.white.withOpacity(0.65),
+                                ? Colors.black.withValues(alpha: 0.4)
+                                : Colors.white.withValues(alpha: 0.65),
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
+                                  color: Colors.black.withValues(alpha: 0.1),
                                   blurRadius: 3,
                                   offset: Offset(0, 1))
                             ]),
@@ -738,9 +738,8 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                             _isWishlisted
                                 ? Icons.favorite_rounded
                                 : Icons.favorite_border_rounded,
-                            color: _isWishlisted
-                                ? ColorName.primaryColor
-                                : null,
+                            color:
+                                _isWishlisted ? ColorName.primaryColor : null,
                             size: 22),
                       ),
                     ),
@@ -834,11 +833,12 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                                                         idx
                                                     ? ColorName.primaryColor
                                                     : Colors.white
-                                                        .withOpacity(0.5),
+                                                        .withValues(alpha: 0.5),
                                                 boxShadow: [
                                                   BoxShadow(
                                                       color: Colors.black
-                                                          .withOpacity(0.2),
+                                                          .withValues(
+                                                              alpha: 0.2),
                                                       blurRadius: 2,
                                                       spreadRadius: 0.5)
                                                 ]))))),
@@ -870,7 +870,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                                             horizontal: 10.0, vertical: 5.0),
                                         decoration: BoxDecoration(
                                           color: ColorName.primaryColor
-                                              .withOpacity(0.15),
+                                              .withValues(alpha: 0.15),
                                           borderRadius:
                                               BorderRadius.circular(8.0),
                                         ),
@@ -906,8 +906,8 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 12, vertical: 6),
                                         decoration: BoxDecoration(
-                                            color:Colors.red
-                                                .withOpacity(0.7),
+                                            color: Colors.red
+                                                .withValues(alpha: 0.7),
                                             borderRadius:
                                                 BorderRadius.circular(8)),
                                         child: TextWidget(
@@ -951,7 +951,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                                       style: textTheme.titleMedium?.copyWith(
                                           fontWeight: FontWeight.w600,
                                           color: Colors.white
-                                              .withOpacity(0.9))),
+                                              .withValues(alpha: 0.9))),
                                   SizedBox(
                                     height: 50,
                                     child: ListView.separated(
@@ -984,8 +984,8 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                                                 border: Border.all(
                                                   color: isSelected
                                                       ? ColorName.primaryColor
-                                                      :  Colors.white
-                                                      .withOpacity(0.5),
+                                                      : Colors.white.withValues(
+                                                          alpha: 0.5),
                                                   width: isSelected ? 3.0 : 1.5,
                                                 ),
                                                 boxShadow: isSelected
@@ -993,8 +993,8 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                                                     : [
                                                         BoxShadow(
                                                             color: Colors.black
-                                                                .withOpacity(
-                                                                    0.2),
+                                                                .withValues(
+                                                                    alpha: 0.2),
                                                             blurRadius: 2,
                                                             offset:
                                                                 Offset(0, 1))
@@ -1025,7 +1025,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                                       style: textTheme.titleMedium?.copyWith(
                                           fontWeight: FontWeight.w600,
                                           color: Colors.white
-                                              .withOpacity(0.9))),
+                                              .withValues(alpha: 0.9))),
                                   const SizedBox(height: 10),
                                   Wrap(
                                       spacing: 10.0,
@@ -1058,7 +1058,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                                             }
                                           },
                                           backgroundColor: Colors.white
-                                              .withOpacity(0.1),
+                                              .withValues(alpha: 0.1),
                                           selectedColor: ColorName.primaryColor,
                                           shape: RoundedRectangleBorder(
                                               borderRadius:
@@ -1066,14 +1066,14 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                                               side: BorderSide(
                                                   color: isSelected
                                                       ? ColorName.primaryColor
-                                                      :  Colors.white24)),
+                                                      : Colors.white24)),
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 18, vertical: 12),
                                           labelPadding: EdgeInsets.zero,
                                           elevation: isSelected ? 3 : 0,
                                           selectedShadowColor: ColorName
                                               .primaryColor
-                                              .withOpacity(0.3),
+                                              .withValues(alpha: 0.3),
                                         );
                                       }).toList()),
                                   const SizedBox(height: 28),
@@ -1086,7 +1086,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                                       style: textTheme.titleMedium?.copyWith(
                                           fontWeight: FontWeight.w600,
                                           color: Colors.white
-                                              .withOpacity(0.9))),
+                                              .withValues(alpha: 0.9))),
                                   const SizedBox(height: 0),
                                   Row(
                                     children: [
@@ -1096,8 +1096,9 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                                                   .copyWith(
                                                 activeTrackColor:
                                                     ColorName.primaryColor,
-                                                inactiveTrackColor: ColorName.primaryColor
-                                                    .withOpacity(0.25),
+                                                inactiveTrackColor: ColorName
+                                                    .primaryColor
+                                                    .withValues(alpha: 0.25),
                                                 thumbColor:
                                                     ColorName.primaryColor,
                                                 overlayColor: ColorName
@@ -1124,7 +1125,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                                                     fontWeight:
                                                         FontWeight.bold),
                                                 showValueIndicator:
-                                                    ShowValueIndicator.always,
+                                                    ShowValueIndicator.onDrag,
                                               ),
                                               child: Slider(
                                                 value: _selectedMeasurementValue
@@ -1193,7 +1194,6 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                               ],
                             ),
                           ),
-
                           if (item.reviewCounts != null &&
                               item.reviewCounts!.averageReview != null)
                             Padding(
@@ -1203,7 +1203,8 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                                 children: [
                                   TextWidget(
                                       text: "Ratings & Reviews",
-                                      color: Colors.white.withOpacity(0.9),
+                                      color:
+                                          Colors.white.withValues(alpha: 0.9),
                                       style: textTheme.titleMedium?.copyWith(
                                           fontWeight: FontWeight.w600)),
                                   const Spacer(),
@@ -1226,7 +1227,6 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                                 ],
                               ),
                             ),
-
                           _buildSectionTitle(context, "Customer Reviews",
                               useLightText: useLightTextOnTransparentContent,
                               padding: const EdgeInsets.only(
@@ -1234,14 +1234,13 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                               style: textTheme.titleLarge?.copyWith(
                                   fontWeight: FontWeight.w600,
                                   color: Colors.white)),
-
                           if (_isLoading)
                             const Padding(
                               padding: EdgeInsets.symmetric(vertical: 32.0),
                               child: Center(
-                                  child: CircularProgressIndicator(color: ColorName.primaryColor)),
+                                  child: CircularProgressIndicator(
+                                      color: ColorName.primaryColor)),
                             )
-
                           else if (_displayedReviews.isEmpty)
                             Padding(
                                 padding: const EdgeInsets.symmetric(
@@ -1252,114 +1251,108 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                                     color: Colors.white70))
                           else
                             ListView.builder(
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  padding:
-                                      const EdgeInsets.only(top: 8, bottom: 0),
-                                  itemCount: _displayedReviews.length,
-                                  itemBuilder: (context, index) {
-                                    final review = _displayedReviews[index];
-                                    bool isCurrentUserReview =
-                                        _currentUserApiReview != null &&
-                                            _currentUserApiReview!.reviewId ==
-                                                review.reviewId;
-                                    String? fullPhotoUrl;
-                                    if (review.photoUrl != null &&
-                                        review.photoUrl!.isNotEmpty) {
-                                      if (review.photoUrl!.startsWith('http')) {
-                                        fullPhotoUrl = review.photoUrl;
-                                      } else {
-                                        fullPhotoUrl =
-                                            '$profilePicUrl${review.photoUrl}';
-                                      }
-                                    }
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              padding: const EdgeInsets.only(top: 8, bottom: 0),
+                              itemCount: _displayedReviews.length,
+                              itemBuilder: (context, index) {
+                                final review = _displayedReviews[index];
+                                bool isCurrentUserReview =
+                                    _currentUserApiReview != null &&
+                                        _currentUserApiReview!.reviewId ==
+                                            review.reviewId;
+                                String? fullPhotoUrl;
+                                if (review.photoUrl != null &&
+                                    review.photoUrl!.isNotEmpty) {
+                                  if (review.photoUrl!.startsWith('http')) {
+                                    fullPhotoUrl = review.photoUrl;
+                                  } else {
+                                    fullPhotoUrl =
+                                        '$profilePicUrl${review.photoUrl}';
+                                  }
+                                }
 
-                                    return Container(
-                                      margin: const EdgeInsets.symmetric(
-                                          horizontal: 24, vertical: 8),
-                                      padding: const EdgeInsets.all(16),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white.withOpacity(
-                                            isCurrentUserReview
-                                                ? 0.12
-                                                : 0.05),
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: isCurrentUserReview
-                                            ? Border.all(
-                                                color: ColorName.primaryColor
-                                                    .withOpacity(0.6),
-                                                width: 1)
-                                            : null,
-                                        boxShadow: []
+                                return Container(
+                                  margin: const EdgeInsets.symmetric(
+                                      horizontal: 24, vertical: 8),
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                      color: Colors.white.withValues(
+                                          alpha: isCurrentUserReview
+                                              ? 0.12
+                                              : 0.05),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: isCurrentUserReview
+                                          ? Border.all(
+                                              color: ColorName.primaryColor
+                                                  .withValues(alpha: 0.6),
+                                              width: 1)
+                                          : null,
+                                      boxShadow: []),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(children: [
+                                        CircleAvatar(
+                                            radius: 18,
+                                            backgroundColor: ColorName
+                                                .primaryColor
+                                                .withValues(alpha: 0.3),
+                                            backgroundImage: fullPhotoUrl !=
+                                                    null
+                                                ? CachedNetworkImageProvider(
+                                                    fullPhotoUrl)
+                                                : null,
+                                            child: (fullPhotoUrl == null)
+                                                ? TextWidget(
+                                                    text: review.reviewerName
+                                                            .isNotEmpty
+                                                        ? review.reviewerName[0]
+                                                            .toUpperCase()
+                                                        : "A",
+                                                    style: TextStyle(
+                                                        color: ColorName
+                                                            .primaryColor,
+                                                        fontWeight:
+                                                            FontWeight.bold))
+                                                : null),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                            child: TextWidget(
+                                                text: review.reviewerName,
+                                                color: Colors.white,
+                                                style: textTheme.titleSmall
+                                                    ?.copyWith(
+                                                        fontWeight:
+                                                            FontWeight.w600))),
+                                      ]),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 8.0),
+                                        child: RatingBarIndicator(
+                                            rating: review.rating,
+                                            itemBuilder: (context, index) =>
+                                                const Icon(Icons.star,
+                                                    color: Colors.amber),
+                                            itemCount: 5,
+                                            itemSize: 16.0,
+                                            unratedColor: Colors.amber.withAlpha(
+                                                useLightTextOnTransparentContent
+                                                    ? 100
+                                                    : 80)),
                                       ),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(children: [
-                                            CircleAvatar(
-                                                radius: 18,
-                                                backgroundColor: ColorName
-                                                    .primaryColor
-                                                    .withOpacity(0.3),
-                                                backgroundImage: fullPhotoUrl !=
-                                                        null
-                                                    ? CachedNetworkImageProvider(
-                                                        fullPhotoUrl)
-                                                    : null,
-                                                child: (fullPhotoUrl == null)
-                                                    ? TextWidget(
-                                                        text: review.reviewerName
-                                                                .isNotEmpty
-                                                            ? review
-                                                                .reviewerName[0]
-                                                                .toUpperCase()
-                                                            : "A",
-                                                        style: TextStyle(
-                                                            color: ColorName
-                                                                .primaryColor,
-                                                            fontWeight:
-                                                                FontWeight
-                                                                    .bold))
-                                                    : null),
-                                            const SizedBox(width: 12),
-                                            Expanded(
-                                                child: TextWidget(
-                                                    text: review.reviewerName,
-                                                    color: Colors.white,
-                                                    style: textTheme.titleSmall
-                                                        ?.copyWith(
-                                                            fontWeight:
-                                                                FontWeight
-                                                                    .w600))),
-                                          ]),
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                                vertical: 8.0),
-                                            child: RatingBarIndicator(
-                                                rating: review.rating,
-                                                itemBuilder: (context, index) =>
-                                                    const Icon(Icons.star,
-                                                        color: Colors.amber),
-                                                itemCount: 5,
-                                                itemSize: 16.0,
-                                                unratedColor: Colors.amber
-                                                    .withAlpha(
-                                                        useLightTextOnTransparentContent
-                                                            ? 100
-                                                            : 80)),
-                                          ),
-                                          TextWidget(
-                                              text: review.comment,
-                                              color: Colors.white
-                                                  .withOpacity(0.85),
-                                              style: textTheme.bodyMedium
-                                                  ?.copyWith(height: 1.45)),
-                                        ],
-                                      ),
-                                    );
-                                  },
-                                ),
+                                      TextWidget(
+                                          text: review.comment,
+                                          color: Colors.white
+                                              .withValues(alpha: 0.85),
+                                          style: textTheme.bodyMedium
+                                              ?.copyWith(height: 1.45)),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
                           if (canShowMoreButton)
                             Padding(
                               padding: const EdgeInsets.only(
@@ -1407,9 +1400,12 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                                 ),
                               ),
                             ),
-
-                           ...[
-                            _buildSectionTitle(context, _currentUserApiReview != null ? "Update Your Review" : "Write Your Review",
+                          ...[
+                            _buildSectionTitle(
+                                context,
+                                _currentUserApiReview != null
+                                    ? "Update Your Review"
+                                    : "Write Your Review",
                                 useLightText: useLightTextOnTransparentContent,
                                 padding: const EdgeInsets.only(
                                     left: 24, right: 24, top: 20, bottom: 12),
@@ -1449,19 +1445,20 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                                           });
                                         }
                                       },
-                                      glowColor: Colors.amber.withOpacity(0.5),
-                                      unratedColor: Colors.white.withOpacity(0.2),
+                                      glowColor:
+                                          Colors.amber.withValues(alpha: 0.5),
+                                      unratedColor:
+                                          Colors.white.withValues(alpha: 0.2),
                                     ),
                                     const SizedBox(height: 20),
                                     TextFormField(
                                       controller: _reviewCommentController,
-                                      style: TextStyle(
-                                          color: Colors.white),
+                                      style: TextStyle(color: Colors.white),
                                       decoration: InputDecoration(
                                         hintText:
                                             "Share your thoughts on this product...",
-                                        hintStyle: TextStyle(
-                                            color: Colors.white38),
+                                        hintStyle:
+                                            TextStyle(color: Colors.white38),
                                         enabledBorder: OutlineInputBorder(
                                             borderRadius:
                                                 BorderRadius.circular(10),
@@ -1474,7 +1471,8 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                                                 color: ColorName.primaryColor,
                                                 width: 1.5)),
                                         filled: true,
-                                        fillColor: Colors.white.withOpacity(0.03),
+                                        fillColor: Colors.white
+                                            .withValues(alpha: 0.03),
                                         contentPadding:
                                             const EdgeInsets.symmetric(
                                                 horizontal: 16, vertical: 12),
@@ -1530,10 +1528,11 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                     color: ColorName.darkColor,
                     border: Border(
                         top: BorderSide(
-                            color: Colors.white.withOpacity(0.1), width: 1)),
+                            color: Colors.white.withValues(alpha: 0.1),
+                            width: 1)),
                     boxShadow: [
                       BoxShadow(
-                          color: Colors.black.withOpacity(0.3),
+                          color: Colors.black.withValues(alpha: 0.3),
                           blurRadius: 12,
                           offset: const Offset(0, -4))
                     ]),
@@ -1546,8 +1545,8 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                         decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                                color: Colors.white.withOpacity(0.25)),
-                            color: Colors.white.withOpacity(0.08)),
+                                color: Colors.white.withValues(alpha: 0.25)),
+                            color: Colors.white.withValues(alpha: 0.08)),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -1569,7 +1568,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                             Container(
                                 width: 1,
                                 height: 28,
-                                color: Colors.white.withOpacity(0.15)),
+                                color: Colors.white.withValues(alpha: 0.15)),
                             Container(
                                 width: 40,
                                 alignment: Alignment.center,
@@ -1582,7 +1581,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                             Container(
                                 width: 1,
                                 height: 28,
-                                color: Colors.white.withOpacity(0.15)),
+                                color: Colors.white.withValues(alpha: 0.15)),
                             IconButton(
                                 icon: Icon(Icons.add,
                                     size: 24, color: Colors.white),
@@ -1616,7 +1615,7 @@ class _ShopItemDetailPageState extends State<ShopItemDetailScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: ColorName.primaryColor,
                           disabledBackgroundColor:
-                              Colors.grey[700]!.withOpacity(0.8),
+                              Colors.grey[700]!.withValues(alpha: 0.8),
                           foregroundColor: ColorName.darkColor,
                           disabledForegroundColor: Colors.grey[400],
                           padding: const EdgeInsets.symmetric(vertical: 18),

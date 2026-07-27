@@ -40,8 +40,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   bool _isLoading = true;
 
   final ImagePicker _picker = ImagePicker();
+  final DateFormat _internalDateFormatter = DateFormat('yyyy-MM-dd');
   final DateFormat _displayDateFormatter = DateFormat('MMM dd, yyyy');
-
 
   @override
   void initState() {
@@ -68,16 +68,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (weightStr.contains('.')) {
       existingDecimalPlaces = weightStr.split('.')[1].length;
     }
-    _weightController.text = userProfile.weight.toStringAsFixed(existingDecimalPlaces > 0 ? existingDecimalPlaces : 1);
+    _weightController.text = userProfile.weight
+        .toStringAsFixed(existingDecimalPlaces > 0 ? existingDecimalPlaces : 1);
 
     String heightStr = userProfile.height.toString();
     if (heightStr.contains('.')) {
       existingDecimalPlaces = heightStr.split('.')[1].length;
-      if(existingDecimalPlaces > 2) existingDecimalPlaces = 2;
+      if (existingDecimalPlaces > 2) existingDecimalPlaces = 2;
     } else {
       existingDecimalPlaces = 2;
     }
-    _heightController.text = userProfile.height.toStringAsFixed(existingDecimalPlaces);
+    _heightController.text =
+        userProfile.height.toStringAsFixed(existingDecimalPlaces);
 
     setState(() {
       _selectedGender = userProfile.gender;
@@ -99,7 +101,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _pickProfileImage() async {
-    final XFile? pickedFile = await _picker.pickImage(source: ImageSource.gallery);
+    final XFile? pickedFile =
+        await _picker.pickImage(source: ImageSource.gallery);
     if (pickedFile != null) {
       setState(() {
         _profileImageFile = File(pickedFile.path);
@@ -122,15 +125,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               onPrimary: ColorName.darkColor,
               surface: ColorName.darkColor,
               onSurface: Colors.white,
-              secondary: ColorName.primaryColor.withOpacity(0.5),
+              secondary: ColorName.primaryColor.withValues(alpha: 0.5),
               onSecondary: Colors.white,
             ),
-            dialogBackgroundColor: ColorName.darkColor.withOpacity(0.95),
             textButtonTheme: TextButtonThemeData(
               style: TextButton.styleFrom(
                 foregroundColor: ColorName.primaryColor,
               ),
             ),
+            dialogTheme: DialogThemeData(
+                backgroundColor: ColorName.darkColor.withValues(alpha: 0.95)),
           ),
           child: child!,
         );
@@ -143,17 +147,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
   }
 
-  void _updateNumericField(
-      TextEditingController controller,
-      double change,
-          {bool isDouble = false, double minValue = 1}) {
-
+  void _updateNumericField(TextEditingController controller, double change,
+      {bool isDouble = false, double minValue = 1}) {
     double currentValue;
 
     if (controller.text.isEmpty) {
       currentValue = minValue - change;
     } else {
-      currentValue = (isDouble ? double.tryParse(controller.text) : int.tryParse(controller.text)?.toDouble()) ?? minValue;
+      currentValue = (isDouble
+              ? double.tryParse(controller.text)
+              : int.tryParse(controller.text)?.toDouble()) ??
+          minValue;
     }
 
     currentValue += change;
@@ -199,7 +203,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             setState(() {
               _isLoading = false;
             });
-            showSnackBar(context, 'Error fetching profile: ${state.error}', isError: true);
+            showSnackBar(context, 'Error fetching profile: ${state.error}',
+                isError: true);
           } else if (state is ProfileUpdateSuccess) {
             showSnackBar(context, state.message, isError: false);
           } else if (state is ProfileUpdateFailure) {
@@ -210,101 +215,101 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           children: [
             const BackgroundImageWidget(),
             if (_isLoading)
-              const Center(child: CircularProgressIndicator(color: ColorName.primaryColor))
+              const Center(
+                  child:
+                      CircularProgressIndicator(color: ColorName.primaryColor))
             else
               Padding(
-                  padding: EdgeInsets.only(
-                    top: kToolbarHeight + MediaQuery
-                        .of(context)
-                        .padding
-                        .top + 10,
-                    left: 16.0,
-                    right: 16.0,
-                    bottom: 16.0,
-                  ),
-                  child: Form(
-                    key: _formKey,
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const SizedBox(height: 20),
-                          _buildProfileImagePicker(),
-                          const SizedBox(height: 30),
-                          _buildTextField(_firstNameController, 'First Name',
-                              Icons.person_outline),
-                          _buildTextField(_lastNameController, 'Last Name',
-                              Icons.person_outline),
-                          _buildTextField(_emailController, 'Email',
-                              Icons.alternate_email_outlined,
-                              keyboardType: TextInputType.emailAddress,
-                              enabled: true),
-                          _buildTextField(
-                              _phoneController, 'Phone', Icons.phone_outlined,
-                              keyboardType: TextInputType.phone),
-                          _buildNumericInputWithInternalVerticalControls(
-                              controller: _weightController,
-                              label: 'Weight (kg)',
-                              iconData: Icons.fitness_center_outlined,
-                              increment: 1,
-                              isDouble: true,
-                              minValue: 1
-                          ),
-                          _buildNumericInputWithInternalVerticalControls(
-                              controller: _heightController,
-                              label: 'Height (m)',
-                              iconData: Icons.height_outlined,
-                              increment: 0.01,
-                              isDouble: true,
-                              minValue: 0.1
-                          ),
-                          _buildBirthdayPicker(context),
-                          _buildGenderDropdown(),
-                          const SizedBox(height: 40),
-
-                          BlocBuilder<ProfileBloc, ProfileState>(
-                            builder: (context, state) {
-                              if (state is ProfileUpdateInProgress) {
-                                return const Center(
-                                    child: CircularProgressIndicator());
-                              }
-                              return ButtonWidget(
-                                onPressed: () {
-                                  if (_selectedBirthday == null) {
-                                    showSnackBar(context, 'Please select your birthday.', isError: true);
-                                    return;
-                                  }
-                                  if (_formKey.currentState!.validate()) {
-                                    context.read<ProfileBloc>().add(
-                                      UpdateUserProfileEvent(
-                                        fname: _firstNameController.text.trim(),
-                                        lname: _lastNameController.text.trim(),
-                                        email: _emailController.text.trim(),
-                                        phone: _phoneController.text.trim(),
-                                        weight: _weightController.text.trim(),
-                                        height: _heightController.text.trim(),
-                                        birthday: _selectedBirthday,
-                                        gender: _selectedGender,
-                                        profileImageFile: _profileImageFile,
-                                      ),
-                                    );
-                                  }
-                                },
-                                child: const TextWidget(
-                                  text: 'Save Changes',
-                                  fontSize: 18,
-                                  weight: FontWeight.w600,
-                                  color: ColorName.darkColor,
-                                ),
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 20),
-                        ],
-                      ),
+                padding: EdgeInsets.only(
+                  top: kToolbarHeight + MediaQuery.of(context).padding.top + 10,
+                  left: 16.0,
+                  right: 16.0,
+                  bottom: 16.0,
+                ),
+                child: Form(
+                  key: _formKey,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: 20),
+                        _buildProfileImagePicker(),
+                        const SizedBox(height: 30),
+                        _buildTextField(_firstNameController, 'First Name',
+                            Icons.person_outline),
+                        _buildTextField(_lastNameController, 'Last Name',
+                            Icons.person_outline),
+                        _buildTextField(_emailController, 'Email',
+                            Icons.alternate_email_outlined,
+                            keyboardType: TextInputType.emailAddress,
+                            enabled: true),
+                        _buildTextField(
+                            _phoneController, 'Phone', Icons.phone_outlined,
+                            keyboardType: TextInputType.phone),
+                        _buildNumericInputWithInternalVerticalControls(
+                            controller: _weightController,
+                            label: 'Weight (kg)',
+                            iconData: Icons.fitness_center_outlined,
+                            increment: 1,
+                            isDouble: true,
+                            minValue: 1),
+                        _buildNumericInputWithInternalVerticalControls(
+                            controller: _heightController,
+                            label: 'Height (m)',
+                            iconData: Icons.height_outlined,
+                            increment: 0.01,
+                            isDouble: true,
+                            minValue: 0.1),
+                        _buildBirthdayPicker(context),
+                        _buildGenderDropdown(),
+                        const SizedBox(height: 40),
+                        BlocBuilder<ProfileBloc, ProfileState>(
+                          builder: (context, state) {
+                            if (state is ProfileUpdateInProgress) {
+                              return const Center(
+                                  child: CircularProgressIndicator());
+                            }
+                            return ButtonWidget(
+                              onPressed: () {
+                                if (_selectedBirthday == null) {
+                                  showSnackBar(
+                                      context, 'Please select your birthday.',
+                                      isError: true);
+                                  return;
+                                }
+                                if (_formKey.currentState!.validate()) {
+                                  context.read<ProfileBloc>().add(
+                                        UpdateUserProfileEvent(
+                                          fname:
+                                              _firstNameController.text.trim(),
+                                          lname:
+                                              _lastNameController.text.trim(),
+                                          email: _emailController.text.trim(),
+                                          phone: _phoneController.text.trim(),
+                                          weight: _weightController.text.trim(),
+                                          height: _heightController.text.trim(),
+                                          birthday: _selectedBirthday,
+                                          gender: _selectedGender,
+                                          profileImageFile: _profileImageFile,
+                                        ),
+                                      );
+                                }
+                              },
+                              child: const TextWidget(
+                                text: 'Save Changes',
+                                fontSize: 18,
+                                weight: FontWeight.w600,
+                                color: ColorName.darkColor,
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 20),
+                      ],
                     ),
                   ),
                 ),
+              ),
           ],
         ),
       ),
@@ -315,8 +320,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     ImageProvider? backgroundImage;
     if (_profileImageFile != null) {
       backgroundImage = FileImage(_profileImageFile!);
-    } else if (_networkProfileImageName != null && _networkProfileImageName!.isNotEmpty) {
-      backgroundImage = NetworkImage(baseProfileImageUrl + _networkProfileImageName!);
+    } else if (_networkProfileImageName != null &&
+        _networkProfileImageName!.isNotEmpty) {
+      backgroundImage =
+          NetworkImage(baseProfileImageUrl + _networkProfileImageName!);
     }
 
     return Center(
@@ -324,10 +331,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         children: [
           CircleAvatar(
             radius: 60,
-            backgroundColor: ColorName.blurWhiteColor.withOpacity(0.3),
+            backgroundColor: ColorName.blurWhiteColor.withValues(alpha: 0.3),
             backgroundImage: backgroundImage,
             child: (backgroundImage == null)
-                ? const Icon(Icons.person, size: 60, color: ColorName.primaryColor)
+                ? const Icon(Icons.person,
+                    size: 60, color: ColorName.primaryColor)
                 : null,
           ),
           Positioned(
@@ -351,13 +359,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Widget _buildTextField(
-      TextEditingController controller,
-      String label,
-      IconData prefixIcon, {
-        TextInputType keyboardType = TextInputType.text,
-        bool enabled = true,
-        String? Function(String?)? validator,
-      }) {
+    TextEditingController controller,
+    String label,
+    IconData prefixIcon, {
+    TextInputType keyboardType = TextInputType.text,
+    bool enabled = true,
+    String? Function(String?)? validator,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10.0),
       child: TextFieldWidget(
@@ -381,7 +389,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           }
 
           if (keyboardType == TextInputType.emailAddress) {
-            final emailRegExp = RegExp(r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9]+\.[a-zA-Z]+");
+            final emailRegExp = RegExp(
+                r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9]+\.[a-zA-Z]+");
             if (!emailRegExp.hasMatch(value)) {
               return 'Please enter a valid email format';
             }
@@ -425,9 +434,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 0),
         decoration: BoxDecoration(
-          color: ColorName.blurWhiteColor.withOpacity(0.05),
+          color: ColorName.blurWhiteColor.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: ColorName.blurWhiteColor.withOpacity(0.2)),
+          border: Border.all(
+              color: ColorName.blurWhiteColor.withValues(alpha: 0.2)),
         ),
         child: Row(
           children: [
@@ -439,10 +449,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               child: TextFieldWidget(
                 controller: controller,
                 hintText: label,
-                keyboardType: TextInputType.numberWithOptions(decimal: isDouble, signed: false),
+                keyboardType: TextInputType.numberWithOptions(
+                    decimal: isDouble, signed: false),
                 validator: (value) {
-                  if (value == null || value.isEmpty) return 'Please enter $label';
-                  if ((isDouble ? double.tryParse(value) : int.tryParse(value)) == null) return 'Please enter a valid number';
+                  if (value == null || value.isEmpty)
+                    return 'Please enter $label';
+                  if ((isDouble
+                          ? double.tryParse(value)
+                          : int.tryParse(value)) ==
+                      null) return 'Please enter a valid number';
                   return null;
                 },
               ),
@@ -454,12 +469,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   InkWell(
-                    onTap: () => _updateNumericField(controller, increment, isDouble: isDouble, minValue: minValue),
-                    child: Icon(Icons.arrow_drop_up, color: ColorName.primaryColor.withOpacity(0.9), size: 26),
+                    onTap: () => _updateNumericField(controller, increment,
+                        isDouble: isDouble, minValue: minValue),
+                    child: Icon(Icons.arrow_drop_up,
+                        color: ColorName.primaryColor.withValues(alpha: 0.9),
+                        size: 26),
                   ),
                   InkWell(
-                    onTap: () => _updateNumericField(controller, -increment, isDouble: isDouble, minValue: minValue),
-                    child: Icon(Icons.arrow_drop_down, color: ColorName.primaryColor.withOpacity(0.7), size: 26),
+                    onTap: () => _updateNumericField(controller, -increment,
+                        isDouble: isDouble, minValue: minValue),
+                    child: Icon(Icons.arrow_drop_down,
+                        color: ColorName.primaryColor.withValues(alpha: 0.7),
+                        size: 26),
                   ),
                 ],
               ),
@@ -479,22 +500,27 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           decoration: InputDecoration(
             prefixIcon: const Padding(
               padding: EdgeInsets.symmetric(horizontal: 12.0),
-              child: Icon(Icons.calendar_today_outlined, size: 20, color: ColorName.primaryColor),
+              child: Icon(Icons.calendar_today_outlined,
+                  size: 20, color: ColorName.primaryColor),
             ),
             filled: true,
-            fillColor: ColorName.blurWhiteColor.withOpacity(0.05),
-            contentPadding: const EdgeInsets.symmetric(vertical: 15.0, horizontal: 20.0),
+            fillColor: ColorName.blurWhiteColor.withValues(alpha: 0.05),
+            contentPadding:
+                const EdgeInsets.symmetric(vertical: 15.0, horizontal: 20.0),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(30),
-              borderSide: BorderSide(color: ColorName.blurWhiteColor.withOpacity(0.2)),
+              borderSide: BorderSide(
+                  color: ColorName.blurWhiteColor.withValues(alpha: 0.2)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(30),
-              borderSide: BorderSide(color: ColorName.blurWhiteColor.withOpacity(0.2)),
+              borderSide: BorderSide(
+                  color: ColorName.blurWhiteColor.withValues(alpha: 0.2)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(30),
-              borderSide: const BorderSide(color: ColorName.primaryColor, width: 1.5),
+              borderSide:
+                  const BorderSide(color: ColorName.primaryColor, width: 1.5),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(30),
@@ -502,8 +528,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
           ),
           child: TextWidget(
-            text: _selectedBirthday == null ? 'Select Birthday' : _displayDateFormatter.format(_selectedBirthday!),
-            color: _selectedBirthday == null ? Colors.white70.withOpacity(0.7) : Colors.white,
+            text: _selectedBirthday == null
+                ? 'Select Birthday'
+                : _displayDateFormatter.format(_selectedBirthday!),
+            color: _selectedBirthday == null
+                ? Colors.white70.withValues(alpha: 0.7)
+                : Colors.white,
             fontSize: 16,
           ),
         ),
@@ -515,30 +545,35 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10.0),
       child: DropdownButtonFormField<String>(
-        value: _selectedGender,
+        initialValue: _selectedGender,
         hint: const TextWidget(text: 'Select Gender', color: Colors.white70),
         dropdownColor: ColorName.darkColor,
         style: const TextStyle(color: Colors.white, fontSize: 16),
         decoration: InputDecoration(
           prefixIcon: const Padding(
             padding: EdgeInsets.symmetric(horizontal: 12.0),
-            child: Icon(Icons.wc_outlined, size: 20, color: ColorName.primaryColor),
+            child: Icon(Icons.wc_outlined,
+                size: 20, color: ColorName.primaryColor),
           ),
           filled: true,
-          fillColor: ColorName.blurWhiteColor.withOpacity(0.05),
+          fillColor: ColorName.blurWhiteColor.withValues(alpha: 0.05),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(30),
-            borderSide: BorderSide(color: ColorName.blurWhiteColor.withOpacity(0.2)),
+            borderSide: BorderSide(
+                color: ColorName.blurWhiteColor.withValues(alpha: 0.2)),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(30),
-            borderSide: BorderSide(color: ColorName.blurWhiteColor.withOpacity(0.2)),
+            borderSide: BorderSide(
+                color: ColorName.blurWhiteColor.withValues(alpha: 0.2)),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(30),
-            borderSide: const BorderSide(color: ColorName.primaryColor, width: 1.5),
+            borderSide:
+                const BorderSide(color: ColorName.primaryColor, width: 1.5),
           ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 15.0, horizontal: 20.0),
+          contentPadding:
+              const EdgeInsets.symmetric(vertical: 15.0, horizontal: 20.0),
         ),
         items: ['M', 'F', 'O'].map((String value) {
           return DropdownMenuItem<String>(
@@ -559,4 +594,3 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 }
-

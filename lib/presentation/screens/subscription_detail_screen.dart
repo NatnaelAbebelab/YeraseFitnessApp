@@ -22,7 +22,8 @@ class SubscriptionDetailScreen extends StatefulWidget {
   const SubscriptionDetailScreen({super.key});
 
   @override
-  State<SubscriptionDetailScreen> createState() => _SubscriptionDetailScreenState();
+  State<SubscriptionDetailScreen> createState() =>
+      _SubscriptionDetailScreenState();
 }
 
 class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
@@ -44,14 +45,12 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
     if (!mounted) return;
 
     final authState = BlocProvider.of<AuthBloc>(context, listen: false).state;
-    log(
-        "[SubscriptionDetailScreen] Attempting data fetch. AuthState: $authState, UserID: $_fetchedUserId, ProfileAttempted: $_isUserProfileFetchAttempted");
+    log("[SubscriptionDetailScreen] Attempting data fetch. AuthState: $authState, UserID: $_fetchedUserId, ProfileAttempted: $_isUserProfileFetchAttempted");
 
     if (_fetchedUserId != null &&
         (context.read<SubscriptionBloc>().state is SubscriptionLoading ||
             context.read<SubscriptionBloc>().state is UserSubscriptionLoaded)) {
-      log(
-          "[SubscriptionDetailScreen] Subscription process active/completed for $_fetchedUserId. Skipping.");
+      log("[SubscriptionDetailScreen] Subscription process active/completed for $_fetchedUserId. Skipping.");
       return;
     }
 
@@ -65,17 +64,14 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
       final userIdFromProfile = authState.userProfile.userId;
       final userEmailFromProfile = authState.userProfile.email;
 
-      if (userEmailFromProfile.isNotEmpty) {
-      }
+      if (userEmailFromProfile.isNotEmpty) {}
 
       if (userIdFromProfile.toString().isNotEmpty) {
-        log(
-            "[SubscriptionDetailScreen] User profile loaded from AuthBloc. UserID: $userIdFromProfile. Fetching subscription.");
+        log("[SubscriptionDetailScreen] User profile loaded from AuthBloc. UserID: $userIdFromProfile. Fetching subscription.");
         _fetchSubscription(userIdFromProfile.toString());
         return;
       } else {
-        log(
-            "[SubscriptionDetailScreen] UserProfileLoaded in AuthBloc but UserID missing. Will use Settings.getUserEmail().");
+        log("[SubscriptionDetailScreen] UserProfileLoaded in AuthBloc but UserID missing. Will use Settings.getUserEmail().");
       }
     }
 
@@ -88,12 +84,12 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
     String? emailToFetchProfile = await Settings.getUserEmail();
 
     if (emailToFetchProfile != null && emailToFetchProfile.isNotEmpty) {
-      log(
-          "[SubscriptionDetailScreen] Email from Settings: $emailToFetchProfile. Dispatching FetchUserProfile.");
-      context.read<AuthBloc>().add(FetchUserProfile(email: emailToFetchProfile));
+      log("[SubscriptionDetailScreen] Email from Settings: $emailToFetchProfile. Dispatching FetchUserProfile.");
+      context
+          .read<AuthBloc>()
+          .add(FetchUserProfile(email: emailToFetchProfile));
     } else {
-      log(
-          "[SubscriptionDetailScreen] Error: User email NOT found via Settings. Cannot fetch profile.");
+      log("[SubscriptionDetailScreen] Error: User email NOT found via Settings. Cannot fetch profile.");
       if (mounted) {
         showSnackBar(context, "User session error. Please log in again.",
             isError: true);
@@ -106,16 +102,15 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
 
   void _fetchSubscription(String userId) {
     if (!mounted || userId.isEmpty) {
-      log(
-          "[SubscriptionDetailScreen] Fetch subscription aborted: mounted=$mounted, userId=$userId");
+      log("[SubscriptionDetailScreen] Fetch subscription aborted: mounted=$mounted, userId=$userId");
       return;
     }
 
     final subState = context.read<SubscriptionBloc>().state;
     if (_fetchedUserId == userId &&
-        (subState is UserSubscriptionLoaded || subState is SubscriptionLoading)) {
-      log(
-          "[SubscriptionDetailScreen] Subscription for $userId already processed/loading. Skipping.");
+        (subState is UserSubscriptionLoaded ||
+            subState is SubscriptionLoading)) {
+      log("[SubscriptionDetailScreen] Subscription for $userId already processed/loading. Skipping.");
       return;
     }
 
@@ -132,16 +127,18 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
   void _showUpgradeConfirmationDialog(
       BuildContext screenContext, sub_model.SubscriptionDetail currentSub) {
     String dialogMessage;
-    bool isConfirmedAndActive = currentSub.isConfirmed && currentSub.isEffectivelyActiveForDisplay;
-    bool isPending = ['pending', 'new', 'under_review'].contains(currentSub.status.toLowerCase());
+    bool isConfirmedAndActive =
+        currentSub.isConfirmed && currentSub.isEffectivelyActiveForDisplay;
+    bool isPending = ['pending', 'new', 'under_review']
+        .contains(currentSub.status.toLowerCase());
 
     if (isConfirmedAndActive) {
       int remainingDays = _getRemainingDays(currentSub);
       dialogMessage =
-      "You have $remainingDays days left on your current '${capitalizeWords(currentSub.package.name)}' subscription. Do you want to explore other plans to upgrade?";
+          "You have $remainingDays days left on your current '${capitalizeWords(currentSub.package.name)}' subscription. Do you want to explore other plans to upgrade?";
     } else if (isPending) {
       dialogMessage =
-      "You have a pending subscription request for '${capitalizeWords(currentSub.package.name)}'. Upgrading now may affect your pending request. Do you want to proceed to view other plans?";
+          "You have a pending subscription request for '${capitalizeWords(currentSub.package.name)}'. Upgrading now may affect your pending request. Do you want to proceed to view other plans?";
     } else {
       dialogMessage = "Do you want to explore other subscription plans?";
     }
@@ -189,33 +186,28 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
             listeners: [
               BlocListener<AuthBloc, AuthState>(
                 listener: (context, authState) {
-                  log(
-                      "[AuthBloc Listener in SubScreen] State: $authState, Current Fetched UserID: $_fetchedUserId");
+                  log("[AuthBloc Listener in SubScreen] State: $authState, Current Fetched UserID: $_fetchedUserId");
                   if (authState is UserProfileLoaded) {
                     final userIdFromProfile = authState.userProfile.userId;
-                    log(
-                        "[AuthBloc Listener] UserProfileLoaded. UserID from event: $userIdFromProfile");
+                    log("[AuthBloc Listener] UserProfileLoaded. UserID from event: $userIdFromProfile");
                     if (userIdFromProfile.toString().isNotEmpty) {
                       if (_fetchedUserId == null ||
                           _fetchedUserId != userIdFromProfile.toString()) {
                         _fetchSubscription(userIdFromProfile.toString());
                       }
                     } else if (_isUserProfileFetchAttempted) {
-                      log(
-                          "[AuthBloc Listener] UserProfileLoaded but UserID is missing. Fetch was attempted.");
+                      log("[AuthBloc Listener] UserProfileLoaded but UserID is missing. Fetch was attempted.");
                       if (mounted) {
-                        showSnackBar(
-                            context, "Could not retrieve complete user details.",
+                        showSnackBar(context,
+                            "Could not retrieve complete user details.",
                             isError: true);
                       }
                     }
                   } else if (authState is UserProfileError &&
                       _isUserProfileFetchAttempted) {
-                    log(
-                        "[AuthBloc Listener] UserProfileError: ${authState.message}");
+                    log("[AuthBloc Listener] UserProfileError: ${authState.message}");
                     if (mounted) {
-                      showSnackBar(
-                          context,
+                      showSnackBar(context,
                           "Error fetching user profile: ${authState.message}",
                           isError: true);
                     }
@@ -223,8 +215,7 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
                       (authState is AuthStateInitial &&
                           BlocProvider.of<AuthBloc>(context, listen: false)
                               .state is! LoginSuccess)) {
-                    log(
-                        "[AuthBloc Listener] User logged out/auth reset. Clearing sub data.");
+                    log("[AuthBloc Listener] User logged out/auth reset. Clearing sub data.");
                     if (mounted) {
                       setState(() {
                         _fetchedUserId = null;
@@ -238,13 +229,13 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
             ],
             child: BlocBuilder<SubscriptionBloc, SubscriptionState>(
               builder: (context, subState) {
-                final authBlocCurrentState =
-                    context.watch<AuthBloc>().state;
+                final authBlocCurrentState = context.watch<AuthBloc>().state;
 
                 if ((_isUserProfileFetchAttempted &&
                     _fetchedUserId == null &&
                     authBlocCurrentState is UserProfileLoading)) {
-                  return _buildLoadingView("Fetching user subscription details...");
+                  return _buildLoadingView(
+                      "Fetching user subscription details...");
                 }
                 if (_fetchedUserId != null &&
                     (subState is SubscriptionLoading ||
@@ -270,8 +261,8 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
                   final lowerStatus = sub.status.toLowerCase();
 
                   if ((lowerStatus == "pending" ||
-                      lowerStatus == "new" ||
-                      lowerStatus == "under_review") &&
+                          lowerStatus == "new" ||
+                          lowerStatus == "under_review") &&
                       !_pendingMessageShown) {
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       if (mounted) {
@@ -280,10 +271,10 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
                         if (lowerStatus == "pending" ||
                             lowerStatus == "under_review") {
                           snackBarMessage =
-                          "Your subscription for '${sub.package.name.capitalizeFirstLetter()}' is under review.";
+                              "Your subscription for '${sub.package.name.capitalizeFirstLetter()}' is under review.";
                         } else if (lowerStatus == "new") {
                           snackBarMessage =
-                          "Your new subscription for '${sub.package.name.capitalizeFirstLetter()}' is being processed.";
+                              "Your new subscription for '${sub.package.name.capitalizeFirstLetter()}' is being processed.";
                         }
 
                         showSnackBar(
@@ -296,10 +287,9 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
                         });
                       }
                     });
-                  }
-                  else if (!(lowerStatus == "pending" ||
-                      lowerStatus == "new" ||
-                      lowerStatus == "under_review") &&
+                  } else if (!(lowerStatus == "pending" ||
+                          lowerStatus == "new" ||
+                          lowerStatus == "under_review") &&
                       _pendingMessageShown) {
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       if (mounted) {
@@ -339,7 +329,8 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
                 if (subState is NotSubscribed) {
                   return Padding(
                       padding: EdgeInsets.only(
-                        top: kToolbarHeight + MediaQuery.of(context).padding.top,
+                        top:
+                            kToolbarHeight + MediaQuery.of(context).padding.top,
                         bottom: MediaQuery.of(context).padding.bottom,
                       ),
                       child: _buildNoSubscriptionView(context,
@@ -354,12 +345,10 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
                       onRetry: _initiateDataFetchingSequence);
                 }
                 if (!_isUserProfileFetchAttempted && _fetchedUserId == null) {
-                  return _buildGenericErrorOrRetryView(
-                      "User session unclear.",
+                  return _buildGenericErrorOrRetryView("User session unclear.",
                       onRetry: _initiateDataFetchingSequence);
                 }
-                log(
-                    "[Fallback UI] SubState: $subState, AuthState: $authBlocCurrentState, UserID: $_fetchedUserId, ProfileAttempted: $_isUserProfileFetchAttempted");
+                log("[Fallback UI] SubState: $subState, AuthState: $authBlocCurrentState, UserID: $_fetchedUserId, ProfileAttempted: $_isUserProfileFetchAttempted");
                 return _buildGenericErrorOrRetryView(
                     "Unable to load subscription.",
                     onRetry: _initiateDataFetchingSequence);
@@ -391,8 +380,7 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline,
-                color: Colors.redAccent, size: 50),
+            const Icon(Icons.error_outline, color: Colors.redAccent, size: 50),
             const SizedBox(height: 10),
             TextWidget(
                 text: message,
@@ -415,27 +403,29 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
       {VoidCallback? onRetry, bool showIcon = true}) {
     return Center(
         child: Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (showIcon) ...[
-                const Icon(Icons.cloud_off_outlined,
-                    size: 60, color: Colors.white54),
-                const SizedBox(height: 15),
-              ],
-              TextWidget(
-                  text: message, color: Colors.white70, textAlign: TextAlign.center),
-              if (onRetry != null) ...[
-                const SizedBox(height: 20),
-                TextButton(
-                    onPressed: onRetry,
-                    child: const TextWidget(
-                        text: "Try Again", color: ColorName.primaryColor))
-              ]
-            ],
-          ),
-        ));
+      padding: const EdgeInsets.all(20.0),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (showIcon) ...[
+            const Icon(Icons.cloud_off_outlined,
+                size: 60, color: Colors.white54),
+            const SizedBox(height: 15),
+          ],
+          TextWidget(
+              text: message,
+              color: Colors.white70,
+              textAlign: TextAlign.center),
+          if (onRetry != null) ...[
+            const SizedBox(height: 20),
+            TextButton(
+                onPressed: onRetry,
+                child: const TextWidget(
+                    text: "Try Again", color: ColorName.primaryColor))
+          ]
+        ],
+      ),
+    ));
   }
 
   Widget _buildCheckMark({
@@ -452,7 +442,8 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
       iconColor = customIconColor ?? Colors.greenAccent.shade400;
     } else {
       iconAsset = Assets.svgs.closeMark;
-      iconColor = customIconColor ?? Colors.redAccent.shade200.withOpacity(0.8);
+      iconColor =
+          customIconColor ?? Colors.redAccent.shade200.withValues(alpha: 0.8);
     }
 
     return Padding(
@@ -482,14 +473,15 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
 
   Widget _buildPackageDetailsCard(
       sub_model.SubscriptionPackageInfo package, BuildContext context) {
-    final Color detailTextColor = Colors.white.withOpacity(0.85);
+    final Color detailTextColor = Colors.white.withValues(alpha: 0.85);
     return Card(
       elevation: 4.0,
       margin: EdgeInsets.zero,
-      color: ColorName.darkColor.withOpacity(0.85),
+      color: ColorName.darkColor.withValues(alpha: 0.85),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16.0),
-        side: BorderSide(color: ColorName.primaryColor.withOpacity(0.3), width: 0.5),
+        side: BorderSide(
+            color: ColorName.primaryColor.withValues(alpha: 0.3), width: 0.5),
       ),
       child: Padding(
         padding: const EdgeInsets.all(20.0),
@@ -527,10 +519,10 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
               ...package.offers
                   .where((offer) => offer.trim().isNotEmpty)
                   .map((offer) => _buildCheckMark(
-                text: offer,
-                isChecked: true,
-                textColor: detailTextColor,
-              )),
+                        text: offer,
+                        isChecked: true,
+                        textColor: detailTextColor,
+                      )),
               const SizedBox(height: 16),
             ],
             if (package.entity.isNotEmpty) ...[
@@ -540,13 +532,11 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
                   fontSize: 15,
                   weight: FontWeight.w600),
               const SizedBox(height: 8),
-              ...package.entity
-                  .map((item) => _buildCheckMark(
-                text: item,
-                isChecked: true,
-                textColor: detailTextColor,
-              ))
-                  .toList(),
+              ...package.entity.map((item) => _buildCheckMark(
+                    text: item,
+                    isChecked: true,
+                    textColor: detailTextColor,
+                  )),
             ],
           ],
         ),
@@ -608,6 +598,10 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
     return {'text': text, 'color': bgColor};
   }
 
+  bool _isActiveNow(sub_model.SubscriptionDetail sub) {
+    return sub.isEffectivelyActiveForDisplay;
+  }
+
   int _getRemainingDays(sub_model.SubscriptionDetail sub) {
     if (!sub.isEffectivelyActiveForDisplay) return 0;
     final endDate = sub.calculatedEndDate;
@@ -627,15 +621,18 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
     if (now.isBefore(startDate)) return 0.0;
     if (now.isAfter(endDate) || sub.isEffectivelyActiveForDisplay) {
       final totalDurationDays = endDate.difference(startDate).inDays;
-      if (totalDurationDays <= 0) return (now.isAfter(endDate) || now.isAtSameMomentAs(endDate)) ? 1.0 : 0.0;
+      if (totalDurationDays <= 0)
+        return (now.isAfter(endDate) || now.isAtSameMomentAs(endDate))
+            ? 1.0
+            : 0.0;
       final daysPassed = now.difference(startDate).inDays;
       return (daysPassed / totalDurationDays).clamp(0.0, 1.0);
     }
     return 0.0;
   }
 
-  Widget _buildSubscriptionCard(
-      sub_model.SubscriptionDetail sub, DateFormat dateFormat, BuildContext context) {
+  Widget _buildSubscriptionCard(sub_model.SubscriptionDetail sub,
+      DateFormat dateFormat, BuildContext context) {
     String packageName = sub.package.name.capitalizeFirstLetter();
     Map<String, dynamic> statusInfo = _getStatusTextAndColor(sub);
     String statusText = statusInfo['text'];
@@ -653,7 +650,8 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
       color: ColorName.darkColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16.0),
-        side: BorderSide(color: ColorName.primaryColor.withOpacity(0.5), width: 1),
+        side: BorderSide(
+            color: ColorName.primaryColor.withValues(alpha: 0.5), width: 1),
       ),
       child: Padding(
         padding: const EdgeInsets.all(20.0),
@@ -675,7 +673,7 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
                 ),
                 Container(
                   padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
                     color: statusBgColor,
                     borderRadius: BorderRadius.circular(20),
@@ -756,7 +754,9 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
 
     if (startDate == null ||
         endDate == null ||
-        !sub.isEffectivelyActiveForDisplay) return const SizedBox.shrink();
+        !sub.isEffectivelyActiveForDisplay) {
+      return const SizedBox.shrink();
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -774,7 +774,7 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
             color: ColorName.darkColor,
             borderRadius: BorderRadius.circular(12.0),
             border: Border.all(
-              color: ColorName.primaryColor.withOpacity(0.3),
+              color: ColorName.primaryColor.withValues(alpha: 0.3),
               width: 0.5,
             ),
           ),
@@ -799,15 +799,15 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
                 child: LinearProgressIndicator(
                   value: progress,
                   backgroundColor: Colors.grey.shade700,
-                  valueColor:
-                  const AlwaysStoppedAnimation<Color>(ColorName.primaryColor),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                      ColorName.primaryColor),
                   minHeight: 12,
                 ),
               ),
               const SizedBox(height: 8),
               TextWidget(
                 text:
-                "${(progress * 100).toStringAsFixed(0)}% Complete ($remainingDays days remaining)",
+                    "${(progress * 100).toStringAsFixed(0)}% Complete ($remainingDays days remaining)",
                 color: Colors.white70,
                 fontSize: 13,
               ),
@@ -849,9 +849,9 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
                 backgroundColor: ColorName.primaryColor,
                 foregroundColor: ColorName.darkColor,
                 padding:
-                const EdgeInsets.symmetric(horizontal: 30, vertical: 12),
-                textStyle: const TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.bold),
+                    const EdgeInsets.symmetric(horizontal: 30, vertical: 12),
+                textStyle:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30)),
               ),
@@ -905,7 +905,7 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
         ['new', 'pending', 'under_review'].contains(sub.status.toLowerCase());
 
     bool isNotFinalNegativeStatus =
-    !['expired', 'declined', 'rejected'].contains(sub.status.toLowerCase());
+        !['expired', 'declined', 'rejected'].contains(sub.status.toLowerCase());
 
     if (canBeManaged && isNotFinalNegativeStatus && actionButtons.isEmpty) {
       actionButtons.add(
@@ -919,7 +919,7 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
                 weight: FontWeight.bold,
                 fontSize: 16),
             style: ElevatedButton.styleFrom(
-              backgroundColor: ColorName.primaryColor.withOpacity(0.15),
+              backgroundColor: ColorName.primaryColor.withValues(alpha: 0.15),
               foregroundColor: ColorName.primaryColor,
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
@@ -946,10 +946,12 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
         spacedActionButtons.add(const SizedBox(height: 12.0));
       }
     }
-    if (actionButtons.length == 1 && actionButtons.first is Padding && (actionButtons.first as Padding).child is ElevatedButton) {
+    if (actionButtons.length == 1 &&
+        actionButtons.first is Padding &&
+        (actionButtons.first as Padding).child is ElevatedButton) {
       if (spacedActionButtons.length == 1 && actionButtons.first is Padding) {
         final upgradeButtonPadding = actionButtons.first as Padding;
-        if (upgradeButtonPadding.padding == const EdgeInsets.only(bottom: 0)){
+        if (upgradeButtonPadding.padding == const EdgeInsets.only(bottom: 0)) {
           if (actionButtons.length == 1) {
             spacedActionButtons[0] = Padding(
               padding: const EdgeInsets.only(bottom: 12.0),
@@ -958,9 +960,7 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
           }
         }
       }
-
     }
-
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
