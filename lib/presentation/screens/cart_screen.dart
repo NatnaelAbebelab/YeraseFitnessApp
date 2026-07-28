@@ -8,7 +8,6 @@ import 'package:yerase/core/constants/url_constants.dart';
 import 'package:yerase/data/cart_model.dart';
 import 'package:yerase/gen/colors.gen.dart';
 import 'package:yerase/presentation/widgets/background_image_widget.dart';
-import 'package:yerase/presentation/widgets/confirmation_dialog_bottom_sheet.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
 import 'package:yerase/core/utils/show_snackbar.dart' as app_snackbar;
 
@@ -37,28 +36,6 @@ class _CartScreenState extends State<CartScreen> {
     context.read<CartBloc>().add(RemoveItemFromCart(itemId));
   }
 
-  void _showCheckoutConfirmation(double totalPrice) {
-    showReusableConfirmationBottomSheet(
-      context: context,
-      iconData: Icons.payment_rounded,
-      title: "Confirm Your Order",
-      description:
-      "You are about to place an order for a total of Br. ${totalPrice.toStringAsFixed(2)}. Do you want to proceed with the payment?",
-      actions: [
-        BottomSheetAction(text: "Cancel", onPressed: () {}),
-        BottomSheetAction(
-          text: "Confirm & Pay",
-          isPrimary: true,
-          onPressed: () {
-            app_snackbar.showSnackBar(
-                context, "Payment successful! Your order has been placed.");
-            context.pop();
-          },
-        ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -71,7 +48,7 @@ class _CartScreenState extends State<CartScreen> {
           fontSize: 20,
           weight: FontWeight.w600,
         ),
-        backgroundColor: ColorName.darkColor.withOpacity(0.85),
+        backgroundColor: ColorName.darkColor.withValues(alpha: 0.85),
         elevation: 2.0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_outlined, color: Colors.white),
@@ -86,18 +63,21 @@ class _CartScreenState extends State<CartScreen> {
               if (state is CartActionSuccess) {
                 app_snackbar.showSnackBar(context, state.message);
               } else if (state is CartActionFailure) {
-                app_snackbar.showSnackBar(context, state.message, isError: true);
+                app_snackbar.showSnackBar(context, state.message,
+                    isError: true);
               }
             },
             builder: (context, state) {
               if (state is CartLoading) {
                 return const Center(
-                    child: CircularProgressIndicator(color: ColorName.primaryColor));
+                    child: CircularProgressIndicator(
+                        color: ColorName.primaryColor));
               }
 
               if (state is CartError) {
                 return Center(
-                    child: TextWidget(text: state.message, color: Colors.red.shade300));
+                    child: TextWidget(
+                        text: state.message, color: Colors.red.shade300));
               }
 
               if (state is CartLoaded) {
@@ -108,17 +88,20 @@ class _CartScreenState extends State<CartScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.shopping_cart_outlined,
-                            size: 80, color: ColorName.primaryColor.withOpacity(0.4)),
+                            size: 80,
+                            color:
+                                ColorName.primaryColor.withValues(alpha: 0.4)),
                         const SizedBox(height: 20),
                         const TextWidget(
-                          text: "Your Cart is Empty",
-                          fontSize: 22,
-                          weight: FontWeight.bold,
-                          color: Colors.white),
+                            text: "Your Cart is Empty",
+                            fontSize: 22,
+                            weight: FontWeight.bold,
+                            color: Colors.white),
                         const SizedBox(height: 10),
                         TextWidget(
-                          text: "Looks like you haven't added anything to your cart yet. Or you have pending payment confirmation",
-                          color: Colors.white.withOpacity(0.6),
+                          text:
+                              "Looks like you haven't added anything to your cart yet. Or you have pending payment confirmation",
+                          color: Colors.white.withValues(alpha: 0.6),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -147,7 +130,10 @@ class _CartScreenState extends State<CartScreen> {
             },
           ),
           if (context.watch<CartBloc>().state is CartLoaded &&
-              (context.watch<CartBloc>().state as CartLoaded).cart.items.isNotEmpty)
+              (context.watch<CartBloc>().state as CartLoaded)
+                  .cart
+                  .items
+                  .isNotEmpty)
             Positioned(
               bottom: 0,
               left: 0,
@@ -165,7 +151,7 @@ class _CartScreenState extends State<CartScreen> {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.08),
+        color: Colors.white.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
       ),
       child: IntrinsicHeight(
@@ -196,7 +182,7 @@ class _CartScreenState extends State<CartScreen> {
                   const SizedBox(height: 6),
                   TextWidget(
                       text: "Qty: ${item.quantity}",
-                      color: Colors.white.withOpacity(0.7)),
+                      color: Colors.white.withValues(alpha: 0.7)),
                   const SizedBox(height: 8),
                   TextWidget(
                       text: "Br. ${item.price}",
@@ -208,7 +194,8 @@ class _CartScreenState extends State<CartScreen> {
             ),
             IconButton(
               onPressed: () => _removeItem(item.id),
-              icon: Icon(Icons.close_rounded, color: Colors.white.withOpacity(0.6)),
+              icon: Icon(Icons.close_rounded,
+                  color: Colors.white.withValues(alpha: 0.6)),
               tooltip: "Remove from Cart",
             ),
           ],
@@ -218,20 +205,24 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   Widget _buildCheckoutFooter(BuildContext context, Cart cart) {
-    final totalItems = cart.items.fold<int>(0, (sum, item) => sum + item.quantity);
+    final totalItems =
+        cart.items.fold<int>(0, (sum, item) => sum + item.quantity);
     final totalPrice = cart.totalPrice;
 
     return Container(
-      padding: EdgeInsets.fromLTRB(20, 16, 20, MediaQuery.of(context).padding.bottom + 16),
+      padding: EdgeInsets.fromLTRB(
+          20, 16, 20, MediaQuery.of(context).padding.bottom + 16),
       decoration: BoxDecoration(
-        color: ColorName.darkColor.withOpacity(0.95),
+        color: ColorName.darkColor.withValues(alpha: 0.95),
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(24),
           topRight: Radius.circular(24),
         ),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withOpacity(0.4), blurRadius: 15, spreadRadius: 5)
+              color: Colors.black.withValues(alpha: 0.4),
+              blurRadius: 15,
+              spreadRadius: 5)
         ],
       ),
       child: Column(
@@ -240,14 +231,14 @@ class _CartScreenState extends State<CartScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               TextWidget(
-                text: 'Total ($totalItems items)',
-                color: Colors.white.withOpacity(0.8),
-                fontSize: 16),
+                  text: 'Total ($totalItems items)',
+                  color: Colors.white.withValues(alpha: 0.8),
+                  fontSize: 16),
               TextWidget(
-                text: 'Br. ${_formatNumberWithCommas(totalPrice)}',
-                color: Colors.white,
-                fontSize: 22,
-                weight: FontWeight.bold),
+                  text: 'Br. ${_formatNumberWithCommas(totalPrice)}',
+                  color: Colors.white,
+                  fontSize: 22,
+                  weight: FontWeight.bold),
             ],
           ),
           const SizedBox(height: 16),
@@ -267,10 +258,11 @@ class _CartScreenState extends State<CartScreen> {
                 backgroundColor: ColorName.primaryColor,
                 foregroundColor: ColorName.darkColor,
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
               ),
-              child:
-              const TextWidget(text: 'Proceed to Checkout', weight: FontWeight.bold),
+              child: const TextWidget(
+                  text: 'Proceed to Checkout', weight: FontWeight.bold),
             ),
           ),
         ],

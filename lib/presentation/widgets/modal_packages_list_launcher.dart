@@ -15,16 +15,10 @@ import 'package:yerase/presentation/modals/interactive_package_detail_modal.dart
 import 'package:yerase/bloc/package_subscription_bloc/package_subscription_bloc.dart';
 import 'package:yerase/presentation/widgets/confirmation_dialog_bottom_sheet.dart';
 
+import 'package:yerase/core/constants/entity_constants.dart';
 import '../../bloc/subscription/subscription_bloc.dart';
 import '../../bloc/auth/auth_bloc.dart';
 import '../../config/router.dart';
-
-const List<String> KNOWN_ENTITIES_ORDERED_FOR_MODAL_LAUNCHER = [
-  "course",
-  "meal plan",
-  "audio book",
-  "schedule appointment",
-];
 
 class ModalPackagesListLauncher extends StatefulWidget {
   final String? title;
@@ -37,7 +31,8 @@ class ModalPackagesListLauncher extends StatefulWidget {
   });
 
   @override
-  State<ModalPackagesListLauncher> createState() => _ModalPackagesListLauncherState();
+  State<ModalPackagesListLauncher> createState() =>
+      _ModalPackagesListLauncherState();
 }
 
 class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
@@ -83,14 +78,19 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
     if (sortedPackages.length == 1) {
       recommendedIndex = 0;
     } else if (sortedPackages.length % 2 == 0) {
-      recommendedIndex = (widget.isHorizontallyScrollable ? (sortedPackages.length ~/ 2) - 1 : 0);
+      recommendedIndex = (widget.isHorizontallyScrollable
+          ? (sortedPackages.length ~/ 2) - 1
+          : 0);
     } else {
-      recommendedIndex = (widget.isHorizontallyScrollable ? (sortedPackages.length / 2).floor() : 0);
+      recommendedIndex = (widget.isHorizontallyScrollable
+          ? (sortedPackages.length / 2).floor()
+          : 0);
     }
 
     if (recommendedIndex < 0) recommendedIndex = 0;
     if (recommendedIndex >= sortedPackages.length) {
-      recommendedIndex = sortedPackages.isNotEmpty ? sortedPackages.length - 1 : 0;
+      recommendedIndex =
+          sortedPackages.isNotEmpty ? sortedPackages.length - 1 : 0;
     }
 
     String newRecommendedId = '';
@@ -115,7 +115,7 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
     final authBloc = context.read<AuthBloc>();
     final AuthState currentAuthState = authBloc.state;
 
-    if(mounted) {
+    if (mounted) {
       setState(() {
         _currentPackageForSubscriptionCheck = package;
         _loadingPackageId = package.id;
@@ -127,17 +127,17 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
     if (currentAuthState is UserProfileLoaded) {
       log("[DEBUG] User profile (ModalLauncher) already loaded. User ID: ${currentAuthState.userProfile.userId}. Dispatching CheckPackageSubscriptionStatus.");
       context.read<SubscriptionBloc>().add(
-        CheckPackageSubscriptionStatus(
-          userId: currentAuthState.userProfile.userId.toString(),
-          packageId: package.id,
-        ),
-      );
+            CheckPackageSubscriptionStatus(
+              userId: currentAuthState.userProfile.userId.toString(),
+              packageId: package.id,
+            ),
+          );
     } else if (currentAuthState is LoginSuccess) {
       log("[DEBUG] User (ModalLauncher) is in LoginSuccess state (email: ${currentAuthState.userEmail}). Dispatching FetchUserProfile first.");
       authBloc.add(FetchUserProfile(email: currentAuthState.userEmail));
     } else {
       log("[DEBUG] User (ModalLauncher) is not authenticated. Showing login prompt.");
-      if(mounted) {
+      if (mounted) {
         setState(() {
           _currentPackageForSubscriptionCheck = null;
           _loadingPackageId = null;
@@ -155,7 +155,7 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
       iconColor: ColorName.primaryColor,
       title: 'Login Required',
       description:
-      'To subscribe to the "${capitalizeWords(package.name)}" package, please log in or create an account first.',
+          'To subscribe to the "${capitalizeWords(package.name)}" package, please log in or create an account first.',
       actions: [
         BottomSheetAction(
           text: 'CANCEL',
@@ -181,7 +181,7 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
       iconColor: ColorName.primaryColor,
       title: 'Already Subscribed',
       description:
-      'You are already subscribed to the "${capitalizeWords(packageName)}" package.',
+          'You are already subscribed to the "${capitalizeWords(packageName)}" package.',
       actions: [
         BottomSheetAction(
           text: 'OK',
@@ -209,37 +209,8 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
     );
   }
 
-  void _showSubscriptionNotificationSheet(BuildContext modalContext, PackagePlan package) {
-    Widget descriptionContent = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          'You are about to subscribe to the "${capitalizeWords(package.name)}" package:',
-          style: TextStyle(fontSize: 15, color: Colors.white.withOpacity(0.85), height: 1.5),
-          textAlign: TextAlign.left,
-        ),
-        const SizedBox(height: 10),
-        Text(
-          '1. Price: ETB ${package.price.toStringAsFixed(0)} for ${package.duration} days.',
-          style: TextStyle(fontSize: 15, color: Colors.white.withOpacity(0.85), height: 1.5),
-          textAlign: TextAlign.left,
-        ),
-        const SizedBox(height: 4),
-        Text(
-          '2. Next, you\'ll confirm details and upload payment proof.',
-          style: TextStyle(fontSize: 15, color: Colors.white.withOpacity(0.85), height: 1.5),
-          textAlign: TextAlign.left,
-        ),
-        const SizedBox(height: 15),
-        Text(
-          'Please confirm to proceed.',
-          style: TextStyle(fontSize: 15, color: Colors.white.withOpacity(0.85), height: 1.5),
-          textAlign: TextAlign.left,
-        ),
-      ],
-    );
-
+  void _showSubscriptionNotificationSheet(
+      BuildContext modalContext, PackagePlan package) {
     showReusableConfirmationBottomSheet(
       context: modalContext,
       iconData: Icons.payment_rounded,
@@ -262,18 +233,22 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
     );
   }
 
-  void _launchInteractivePackageSubscriptionFlow(BuildContext screenContext, PackagePlan package) {
+  void _launchInteractivePackageSubscriptionFlow(
+      BuildContext screenContext, PackagePlan package) {
     showModalBottomSheet(
       context: screenContext,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      constraints: BoxConstraints(maxHeight: MediaQuery.of(screenContext).size.height * 0.9),
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20.0))),
+      constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(screenContext).size.height * 0.9),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20.0))),
       builder: (BuildContext bottomSheetBuilderContext) {
         return BlocProvider.value(
           value: BlocProvider.of<PackageSubscriptionBloc>(screenContext),
           child: ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20.0)),
+            borderRadius:
+                const BorderRadius.vertical(top: Radius.circular(20.0)),
             child: Container(
               color: ColorName.darkColor,
               child: InteractivePackageDetailModal(
@@ -281,8 +256,7 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
                 onSubscriptionSuccess: (message) {
                   Navigator.of(bottomSheetBuilderContext).pop();
                   app_snackbar.showSnackBar(screenContext, message);
-                  if (Navigator.canPop(screenContext)) {
-                  }
+                  if (Navigator.canPop(screenContext)) {}
                 },
               ),
             ),
@@ -300,17 +274,20 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
         BlocListener<AuthBloc, AuthState>(
           listener: (context, authState) {
             log("[LISTENER AuthBloc (ModalLauncher)] State: ${authState.runtimeType}, CurrentPackageForCheck: ${_currentPackageForSubscriptionCheck?.name}");
-            if (authState is UserProfileLoaded && _currentPackageForSubscriptionCheck != null) {
+            if (authState is UserProfileLoaded &&
+                _currentPackageForSubscriptionCheck != null) {
               log("[LISTENER AuthBloc (ModalLauncher)] UserProfileLoaded. User ID: ${authState.userProfile.userId}. Dispatching CheckPackageSubscriptionStatus.");
               context.read<SubscriptionBloc>().add(
-                CheckPackageSubscriptionStatus(
-                  userId: authState.userProfile.userId.toString(),
-                  packageId: _currentPackageForSubscriptionCheck!.id,
-                ),
-              );
-            } else if (authState is UserProfileError && _currentPackageForSubscriptionCheck != null) {
+                    CheckPackageSubscriptionStatus(
+                      userId: authState.userProfile.userId.toString(),
+                      packageId: _currentPackageForSubscriptionCheck!.id,
+                    ),
+                  );
+            } else if (authState is UserProfileError &&
+                _currentPackageForSubscriptionCheck != null) {
               log("[LISTENER AuthBloc (ModalLauncher)] UserProfileError. Error: ${authState.message}");
-              _showErrorSheet(context, "Could not verify your profile. Please try again.");
+              _showErrorSheet(
+                  context, "Could not verify your profile. Please try again.");
               if (mounted) {
                 setState(() {
                   _loadingPackageId = null;
@@ -324,7 +301,8 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
           listener: (context, subscriptionState) {
             log("[LISTENER SubscriptionBloc (ModalLauncher)] State: ${subscriptionState.runtimeType}, CurrentPackage: ${_currentPackageForSubscriptionCheck?.name}, LoadingID: $_loadingPackageId");
 
-            if (_loadingPackageId != null && !(subscriptionState is SubscriptionLoading)) {
+            if (_loadingPackageId != null &&
+                subscriptionState is! SubscriptionLoading) {
               if (mounted) {
                 setState(() {
                   _loadingPackageId = null;
@@ -339,16 +317,31 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
 
             if (subscriptionState is PackageSubscriptionStatusChecked) {
               log("[LISTENER SubscriptionBloc (ModalLauncher)] PackageSubscriptionStatusChecked for ${_currentPackageForSubscriptionCheck!.name}");
-              _showAlreadySubscribedSheet(context, _currentPackageForSubscriptionCheck!.name);
-              if (mounted) { setState(() { _currentPackageForSubscriptionCheck = null; });}
+              _showAlreadySubscribedSheet(
+                  context, _currentPackageForSubscriptionCheck!.name);
+              if (mounted) {
+                setState(() {
+                  _currentPackageForSubscriptionCheck = null;
+                });
+              }
             } else if (subscriptionState is NotSubscribed) {
               log("[LISTENER SubscriptionBloc (ModalLauncher)] NotSubscribed for ${_currentPackageForSubscriptionCheck!.name}");
-              _showSubscriptionNotificationSheet(context, _currentPackageForSubscriptionCheck!);
-              if (mounted) { setState(() { _currentPackageForSubscriptionCheck = null; });}
+              _showSubscriptionNotificationSheet(
+                  context, _currentPackageForSubscriptionCheck!);
+              if (mounted) {
+                setState(() {
+                  _currentPackageForSubscriptionCheck = null;
+                });
+              }
             } else if (subscriptionState is SubscriptionError) {
               log("[LISTENER SubscriptionBloc (ModalLauncher)] SubscriptionError for ${_currentPackageForSubscriptionCheck?.name}: ${subscriptionState.message}");
-              _showErrorSheet(context, "Subscription check failed: ${subscriptionState.message}");
-              if (mounted) { setState(() { _currentPackageForSubscriptionCheck = null; });}
+              _showErrorSheet(context,
+                  "Subscription check failed: ${subscriptionState.message}");
+              if (mounted) {
+                setState(() {
+                  _currentPackageForSubscriptionCheck = null;
+                });
+              }
             } else if (subscriptionState is SubscriptionLoading) {
               log("[LISTENER SubscriptionBloc (ModalLauncher)] SubscriptionLoading...");
             }
@@ -384,11 +377,13 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
               },
               builder: (context, state) {
                 log("[CONSUMER PackagePlanBloc (ModalLauncher) BUILDER] State is ${state.runtimeType}. _determinedRecommendedPackageId = '$_determinedRecommendedPackageId'");
-                if (state is PackagePlanLoading || state is PackagePlanInitial) {
+                if (state is PackagePlanLoading ||
+                    state is PackagePlanInitial) {
                   return const Center(
                     child: Padding(
                       padding: EdgeInsets.all(32.0),
-                      child: CircularProgressIndicator(color: ColorName.primaryColor),
+                      child: CircularProgressIndicator(
+                          color: ColorName.primaryColor),
                     ),
                   );
                 } else if (state is AllPackagePlansLoaded) {
@@ -419,12 +414,14 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
                     return SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16.0, vertical: 10),
                       child: Row(
                         children: displayPackages.asMap().entries.map((entry) {
                           int index = entry.key;
                           PackagePlan package = entry.value;
-                          bool isFeatured = package.id == _determinedRecommendedPackageId;
+                          bool isFeatured =
+                              package.id == _determinedRecommendedPackageId;
                           return _buildPackageCard(
                             context,
                             package: package,
@@ -439,11 +436,13 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
                     return ListView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16.0, vertical: 10),
                       itemCount: displayPackages.length,
                       itemBuilder: (listViewContext, index) {
                         PackagePlan package = displayPackages[index];
-                        bool isFeatured = package.id == _determinedRecommendedPackageId;
+                        bool isFeatured =
+                            package.id == _determinedRecommendedPackageId;
                         return _buildPackageCard(
                           listViewContext,
                           package: package,
@@ -487,19 +486,24 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
   }
 
   Widget _buildPackageCard(
-      BuildContext context, {
-        required PackagePlan package,
-        bool isFeatured = false,
-        bool isFirstCard = false,
-        required bool isHorizontallyScrolled,
-      }) {
+    BuildContext context, {
+    required PackagePlan package,
+    bool isFeatured = false,
+    bool isFirstCard = false,
+    required bool isHorizontallyScrolled,
+  }) {
     double price = package.price;
     Color textColor = isFeatured ? Colors.black : ColorName.primaryColor;
-    Color subtitleColor = isFeatured ? Colors.black.withOpacity(0.85) : Colors.white70;
-    Color featureTextColor = isFeatured ? Colors.black.withOpacity(0.75) : ColorName.blurWhiteColor;
+    Color subtitleColor =
+        isFeatured ? Colors.black.withValues(alpha: 0.85) : Colors.white70;
+    Color featureTextColor = isFeatured
+        ? Colors.black.withValues(alpha: 0.75)
+        : ColorName.blurWhiteColor;
 
-    Color buttonBackgroundColor = isFeatured ? Colors.white : ColorName.primaryColor;
-    Color buttonContentColor = isFeatured ? Colors.black : ColorName.darkColor ?? Colors.black;
+    Color buttonBackgroundColor =
+        isFeatured ? Colors.white : ColorName.primaryColor;
+    Color buttonContentColor =
+        isFeatured ? Colors.black : ColorName.darkColor;
 
     bool isLoading = _loadingPackageId == package.id;
     double cardWidth = isHorizontallyScrolled ? 240 : double.infinity;
@@ -507,7 +511,8 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
     return Container(
       width: cardWidth,
       margin: isHorizontallyScrolled
-          ? EdgeInsets.only(left: isFirstCard ? 0 : 8, right: 8, top: 10, bottom: 20)
+          ? EdgeInsets.only(
+              left: isFirstCard ? 0 : 8, right: 8, top: 10, bottom: 20)
           : const EdgeInsets.only(top: 0, bottom: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -517,13 +522,15 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
           BoxShadow(
             blurRadius: isFeatured ? 12 : 8,
             color: isFeatured
-                ? ColorName.primaryColor.withOpacity(0.4)
-                : Colors.black.withOpacity(0.25),
+                ? ColorName.primaryColor.withValues(alpha: 0.4)
+                : Colors.black.withValues(alpha: 0.25),
             spreadRadius: isFeatured ? 3 : 1,
             offset: Offset(0, isFeatured ? 5 : 2),
           ),
         ],
-        border: isFeatured ? Border.all(color: Colors.black.withOpacity(0.15), width: 1) : null,
+        border: isFeatured
+            ? Border.all(color: Colors.black.withValues(alpha: 0.15), width: 1)
+            : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -533,9 +540,10 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
             Align(
               alignment: Alignment.topRight,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.15),
+                  color: Colors.black.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: const TextWidget(
@@ -547,7 +555,6 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
               ),
             ),
           if (isFeatured && isHorizontallyScrolled) const SizedBox(height: 5),
-
           TextWidget(
             text: capitalizeWords(package.name),
             fontSize: isHorizontallyScrolled ? 20 : 18,
@@ -557,16 +564,18 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 8),
-
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Padding(
-                padding: EdgeInsets.only(bottom: isHorizontallyScrolled ? 6 : 4, right: isFeatured ? 2 : 3),
+                padding: EdgeInsets.only(
+                    bottom: isHorizontallyScrolled ? 6 : 4,
+                    right: isFeatured ? 2 : 3),
                 child: TextWidget(
                   text: 'Br.',
-                  fontSize: isHorizontallyScrolled ? (isFeatured ? 15 : 16) : 14,
+                  fontSize:
+                      isHorizontallyScrolled ? (isFeatured ? 15 : 16) : 14,
                   color: subtitleColor,
                   weight: FontWeight.w600,
                 ),
@@ -578,19 +587,22 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
                 weight: FontWeight.w700,
               ),
               Padding(
-                padding: EdgeInsets.only(bottom: isHorizontallyScrolled ? 6 : 4, left: 4),
+                padding: EdgeInsets.only(
+                    bottom: isHorizontallyScrolled ? 6 : 4, left: 4),
                 child: TextWidget(
                   text: '/${package.duration}d',
                   fontSize: isHorizontallyScrolled ? 13 : 12,
-                  color: subtitleColor.withOpacity(isFeatured ? 0.9 : 0.7),
+                  color:
+                      subtitleColor.withValues(alpha: isFeatured ? 0.9 : 0.7),
                   weight: FontWeight.w500,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-
-          ...package.offers.where((offer) => offer.trim().isNotEmpty).map((offerText) {
+          ...package.offers
+              .where((offer) => offer.trim().isNotEmpty)
+              .map((offerText) {
             return _buildCheckMark(
               text: capitalizeWords(offerText),
               isChecked: true,
@@ -598,23 +610,27 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
               isOffer: true,
               textColor: featureTextColor,
             );
-          }).toList(),
-
+          }),
           if (package.offers.where((o) => o.trim().isNotEmpty).isNotEmpty &&
-              KNOWN_ENTITIES_ORDERED_FOR_MODAL_LAUNCHER.any((entity) => package.parsedEntities.contains(entity.toLowerCase())))
+              knownEntities.any((entity) =>
+                  package.parsedEntities.contains(entity.toLowerCase())))
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6.0),
               child: Divider(
-                color: isFeatured ? Colors.black.withOpacity(0.15) : Colors.white.withOpacity(0.1),
+                color: isFeatured
+                    ? Colors.black.withValues(alpha: 0.15)
+                    : Colors.white.withValues(alpha: 0.1),
                 thickness: 0.8,
               ),
             ),
-
-          ...KNOWN_ENTITIES_ORDERED_FOR_MODAL_LAUNCHER.map((entityKey) {
-            bool isIncluded = package.parsedEntities.contains(entityKey.toLowerCase());
+          ...knownEntities.map((entityKey) {
+            bool isIncluded =
+                package.parsedEntities.contains(entityKey.toLowerCase());
             String displayText = entityKey
                 .split(' ')
-                .map((word) => word.isNotEmpty ? word[0].toUpperCase() + word.substring(1) : '')
+                .map((word) => word.isNotEmpty
+                    ? word[0].toUpperCase() + word.substring(1)
+                    : '')
                 .join(' ');
             return _buildCheckMark(
               text: displayText,
@@ -623,32 +639,35 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
               isOffer: false,
               textColor: featureTextColor,
             );
-          }).toList(),
+          }),
           const SizedBox(height: 20),
-
           Center(
             child: ButtonWidget(
               height: isHorizontallyScrolled ? 40 : 38,
               width: isHorizontallyScrolled ? 140 : double.infinity,
               verticalPadding: 0,
-              borderRadius: BorderRadius.circular(isHorizontallyScrolled ? 20 : 12),
+              borderRadius:
+                  BorderRadius.circular(isHorizontallyScrolled ? 20 : 12),
               backgroundColor: buttonBackgroundColor,
-              onPressed: isLoading ? null : () => _handleGetNowPressed(context, package),
+              onPressed: isLoading
+                  ? null
+                  : () => _handleGetNowPressed(context, package),
               child: isLoading
                   ? SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  valueColor: AlwaysStoppedAnimation<Color>(buttonContentColor),
-                ),
-              )
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        valueColor:
+                            AlwaysStoppedAnimation<Color>(buttonContentColor),
+                      ),
+                    )
                   : TextWidget(
-                text: 'Get Now',
-                fontSize: 15,
-                weight: FontWeight.w700,
-                color: buttonContentColor,
-              ),
+                      text: 'Get Now',
+                      fontSize: 15,
+                      weight: FontWeight.w700,
+                      color: buttonContentColor,
+                    ),
             ),
           ),
         ],
@@ -664,16 +683,23 @@ class _ModalPackagesListLauncherState extends State<ModalPackagesListLauncher> {
     required Color textColor,
   }) {
     Color iconColor;
-    String iconAsset = isChecked ? Assets.svgs.checkMark : Assets.svgs.closeMark;
+    String iconAsset =
+        isChecked ? Assets.svgs.checkMark : Assets.svgs.closeMark;
 
     if (isChecked) {
       if (isOffer) {
-        iconColor = isFeatured ? Colors.black.withOpacity(0.7) : Colors.amber.shade700;
+        iconColor = isFeatured
+            ? Colors.black.withValues(alpha: 0.7)
+            : Colors.amber.shade700;
       } else {
-        iconColor = isFeatured ? Colors.black.withOpacity(0.7) : Colors.greenAccent.shade400;
+        iconColor = isFeatured
+            ? Colors.black.withValues(alpha: 0.7)
+            : Colors.greenAccent.shade400;
       }
     } else {
-      iconColor = isFeatured ? Colors.black.withOpacity(0.5) : Colors.grey.shade600;
+      iconColor = isFeatured
+          ? Colors.black.withValues(alpha: 0.5)
+          : Colors.grey.shade600;
     }
 
     return Padding(

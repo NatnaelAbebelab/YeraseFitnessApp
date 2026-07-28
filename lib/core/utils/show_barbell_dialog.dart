@@ -9,7 +9,7 @@ import '../../config/router.dart';
 import '../../gen/assets.gen.dart';
 import '../../presentation/widgets/button_widget.dart';
 
-showBarbellDialog(BuildContext context) {
+void showBarbellDialog(BuildContext context) {
   int amount = 1;
   int price = 5999;
   List<String> weights = [
@@ -20,6 +20,7 @@ showBarbellDialog(BuildContext context) {
     '2 x 12.5kg',
     '2 x 15kg',
   ];
+  final parentContext = context;
   showDialog(
     context: context,
     builder: (_) {
@@ -54,7 +55,7 @@ showBarbellDialog(BuildContext context) {
                         ),
                         IconButton(
                           onPressed: () {
-                            context.pop();
+                            Navigator.of(context, rootNavigator: true).pop();
                           },
                           icon: const Icon(
                             Icons.close,
@@ -89,8 +90,8 @@ showBarbellDialog(BuildContext context) {
                                 width: 75.sw,
                                 height: 35,
                                 decoration: BoxDecoration(
-                                  color:
-                                      ColorName.primaryColor.withOpacity(0.3),
+                                  color: ColorName.primaryColor
+                                      .withValues(alpha: 0.3),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                               ),
@@ -160,8 +161,8 @@ showBarbellDialog(BuildContext context) {
                             fontSize: 16,
                           ),
                           onPressed: () {
-                            context.pop();
-                            context.pushNamed(RouteName.cartScreen);
+                            Navigator.of(context, rootNavigator: true).pop();
+                            parentContext.pushNamed(RouteName.cartScreen);
                           }),
                     ),
                   ],
@@ -224,7 +225,8 @@ showBarbellDialog(BuildContext context) {
   );
 }
 
-_buildRecommendedItem({required String title, required String image}) {
+Container _buildRecommendedItem(
+    {required String title, required String image}) {
   return Container(
     width: 80,
     height: 90,

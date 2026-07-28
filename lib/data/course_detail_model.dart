@@ -134,7 +134,7 @@ class CourseDetail {
       title: course.title,
       // categoryId in your original Course model was a String.
       // If CategoryModel has an 'id' field:
-      categoryId: category.id ?? '', // Assuming CategoryModel has an 'id' field for the original Course model's categoryId
+      categoryId: category.id, // Assuming CategoryModel has an 'id' field for the original Course model's categoryId
       thumbnail: course.thumbnail,
       overview: course.overview,
       description: course.description,
@@ -153,7 +153,7 @@ class CourseDetail {
       // Category details from CategoryModel
       categoryName: category.name,
       categoryColor: category.color ?? '',
-      categoryIcon: category.icon ?? '',
+      categoryIcon: category.icon,
       lessons: lessons,
       mealPlans: mealPlans,
       isUserSubscribed: isUserSubscribed,

@@ -85,6 +85,13 @@ class InternalPlayerError extends AudioBookEvent {
   List<Object?> get props => [error, audioId];
 }
 
+class InternalDurationChanged extends AudioBookEvent {
+  final Duration duration;
+  const InternalDurationChanged(this.duration);
+  @override
+  List<Object?> get props => [duration];
+}
+
 class StopAudio extends AudioBookEvent {
   const StopAudio();
 }

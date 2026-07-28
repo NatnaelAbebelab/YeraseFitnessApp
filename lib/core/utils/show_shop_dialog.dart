@@ -8,11 +8,12 @@ import 'package:yerase/presentation/widgets/button_widget.dart';
 import 'package:yerase/presentation/widgets/outlined_button_widget.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
 
-showShopDialog(BuildContext context, bool showSize) {
+void showShopDialog(BuildContext context, bool showSize) {
   String selectedColor = 'green';
   int amount = 1;
   String size = 'medium';
   double price = 120.0;
+  final parentContext = context;
   showDialog(
     context: context,
     builder: (context) => StatefulBuilder(builder: (context, setState) {
@@ -36,7 +37,7 @@ showShopDialog(BuildContext context, bool showSize) {
                     alignment: Alignment.centerRight,
                     child: IconButton(
                       onPressed: () {
-                        context.pop();
+                        Navigator.of(context, rootNavigator: true).pop();
                       },
                       icon: const Icon(
                         Icons.close,
@@ -299,8 +300,8 @@ showShopDialog(BuildContext context, bool showSize) {
                           fontSize: 16,
                         ),
                         onPressed: () {
-                          context.pop();
-                          context.pushNamed(RouteName.cartScreen);
+                          Navigator.of(context, rootNavigator: true).pop();
+                          parentContext.pushNamed(RouteName.cartScreen);
                         }),
                   ),
                 ],
@@ -362,7 +363,8 @@ showShopDialog(BuildContext context, bool showSize) {
   );
 }
 
-_buildRecommendedItem({required String title, required String image}) {
+Container _buildRecommendedItem(
+    {required String title, required String image}) {
   return Container(
     width: 80,
     height: 90,

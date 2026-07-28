@@ -14,7 +14,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     on<GetFilterCategories>(_onGetFilterCategories);
   }
 
-  _getCategories(GetCategories event, Emitter emit) async {
+  Future<void> _getCategories(GetCategories event, Emitter emit) async {
     emit(CategoryLoading());
     final res = await courseRepository.getCategories();
     res.fold(
@@ -23,12 +23,17 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     );
   }
 
-  void _onGetFilterCategories(GetFilterCategories event, Emitter<CategoryState> emit) async {
+  void _onGetFilterCategories(
+      GetFilterCategories event, Emitter<CategoryState> emit) async {
     emit(CategoryLoading()); // Indicate loading state
-    final result = await courseRepository.getCategoryFilters(); // Call the new repository method
+    final result = await courseRepository
+        .getCategoryFilters(); // Call the new repository method
     result.fold(
-          (failure) => emit(CategoryFailure(message: failure.reason ?? 'Failed to load filter categories')), // Emit failure state
-          (categories) => emit(CategorySuccess(categories: categories)), // Emit success state with fetched filter categories
+      (failure) => emit(CategoryFailure(
+          message: failure.reason)), // Emit failure state
+      (categories) => emit(CategorySuccess(
+          categories:
+              categories)), // Emit success state with fetched filter categories
     );
   }
 }

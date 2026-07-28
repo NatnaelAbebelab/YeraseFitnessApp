@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 class TodoModel {
   final String id;
   final String name;
@@ -40,7 +38,9 @@ class TodoModel {
       id: json['id'] as String,
       name: json['name'] as String,
       createdAt: DateTime.parse(json['createdAt'] as String),
-      dueDate: json['dueDate'] != null ? DateTime.parse(json['dueDate'] as String) : null,
+      dueDate: json['dueDate'] != null
+          ? DateTime.parse(json['dueDate'] as String)
+          : null,
       isCompleted: json['isCompleted'] as bool? ?? false,
       dayOfWeek: json['dayOfWeek'] as String?,
     );

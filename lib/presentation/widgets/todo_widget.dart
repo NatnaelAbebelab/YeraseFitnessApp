@@ -65,15 +65,15 @@ class _TodoWidgetState extends State<TodoWidget> {
             onPressed: () {
               if (taskNameController.text.isNotEmpty) {
                 context.read<TodoBloc>().add(
-                  AddTodoEvent(
-                    todo: TodoModel(
-                      id: uuid.v4(),
-                      name: taskNameController.text,
-                      createdAt: DateTime.now(),
-                      isCompleted: false,
-                    ),
-                  ),
-                );
+                      AddTodoEvent(
+                        todo: TodoModel(
+                          id: uuid.v4(),
+                          name: taskNameController.text,
+                          createdAt: DateTime.now(),
+                          isCompleted: false,
+                        ),
+                      ),
+                    );
                 Navigator.of(dialogContext).pop();
                 taskNameController.clear();
               }
@@ -148,7 +148,7 @@ class _TodoWidgetState extends State<TodoWidget> {
                   child: TextWidget(
                     text: 'No Tasks Yet!',
                     type: TextType.small,
-                    color: Colors.white.withOpacity(0.7),
+                    color: Colors.white.withValues(alpha: 0.7),
                   ),
                 );
               }
@@ -177,7 +177,9 @@ class _TodoWidgetState extends State<TodoWidget> {
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(color: Colors.grey[700]!),
         ),
-        tileColor: selectedTodos.contains(todo) ? ColorName.primaryColor.withOpacity(0.3) : Colors.grey[800],
+        tileColor: selectedTodos.contains(todo)
+            ? ColorName.primaryColor.withValues(alpha: 0.3)
+            : Colors.grey[800],
         title: TextWidget(
           text: todo.name,
           color: todo.isCompleted ? Colors.grey : Colors.white,
@@ -191,9 +193,9 @@ class _TodoWidgetState extends State<TodoWidget> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
           activeColor: ColorName.primaryColor,
           checkColor: Colors.black,
-          side: MaterialStateBorderSide.resolveWith(
-                (Set<MaterialState> states) {
-              if (states.contains(MaterialState.selected)) {
+          side: WidgetStateBorderSide.resolveWith(
+            (Set<WidgetState> states) {
+              if (states.contains(WidgetState.selected)) {
                 return BorderSide(width: 1.5, color: ColorName.primaryColor);
               }
               return BorderSide(width: 1.5, color: Colors.white54);

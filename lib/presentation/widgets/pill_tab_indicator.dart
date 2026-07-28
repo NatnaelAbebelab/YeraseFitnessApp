@@ -6,7 +6,9 @@ class PillTabIndicator extends Decoration {
   final Color color;
   final double radius;
   final double height; // Height of the pill
-  final EdgeInsetsGeometry padding; // Optional padding for the pill around the tab content
+  @override
+  final EdgeInsetsGeometry
+      padding; // Optional padding for the pill around the tab content
 
   const PillTabIndicator({
     required this.color,
@@ -75,7 +77,10 @@ class _PillTabIndicatorPainter extends BoxPainter {
     assert(configuration.size != null);
     final Size size = configuration.size!;
 
-    final Rect paddedRect = decoration.padding.resolve(configuration.textDirection).inflateRect(Rect.fromLTWH(offset.dx, offset.dy, size.width, size.height));
+    final Rect paddedRect = decoration.padding
+        .resolve(configuration.textDirection)
+        .inflateRect(
+            Rect.fromLTWH(offset.dx, offset.dy, size.width, size.height));
 
     final double indicatorWidth = paddedRect.width;
     final double indicatorHeight = decoration.height;

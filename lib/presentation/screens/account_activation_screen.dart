@@ -77,8 +77,8 @@ class _ActivationCodeScreenState extends State<ActivationCodeScreen> {
     setState(() {});
   }
 
-  void _onKeyPressed(int index, RawKeyEvent event) {
-    if (event is RawKeyDownEvent &&
+  void _onKeyPressed(int index, KeyEvent event) {
+    if (event is KeyDownEvent &&
         event.logicalKey == LogicalKeyboardKey.backspace) {
       if (controllers[index].text.isEmpty && index > 0) {
         controllers[index - 1].clear();
@@ -155,9 +155,9 @@ class _ActivationCodeScreenState extends State<ActivationCodeScreen> {
                       children: List.generate(5, (index) {
                         return SizedBox(
                           width: 50,
-                          child: RawKeyboardListener(
+                          child: KeyboardListener(
                             focusNode: FocusNode(),
-                            onKey: (event) => _onKeyPressed(index, event),
+                            onKeyEvent: (event) => _onKeyPressed(index, event),
                             child: TextFieldWidget(
                               controller: controllers[index],
                               hintText: '',

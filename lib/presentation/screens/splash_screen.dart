@@ -141,7 +141,7 @@ class _SplashScreenState extends State<SplashScreen>
               top: 30.sh,
               child: SvgPicture.asset(
                 Assets.svgs.yeraseIcon,
-                color: Colors.white,
+                colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
                 width: 110,
                 height: 120,
               ),

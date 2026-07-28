@@ -48,7 +48,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_outlined, color: Colors.white),
-          onPressed: () => context.goNamed('shell_home'),
+          onPressed: () => context.goNamed(RouteName.shellHome),
         ),
       ),
       extendBodyBehindAppBar: true,
@@ -82,7 +82,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const Center(
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 40.0),
-                        child: CircularProgressIndicator(color: ColorName.primaryColor),
+                        child: CircularProgressIndicator(
+                            color: ColorName.primaryColor),
                       ),
                     )
                   else if (_userProfile != null)
@@ -92,8 +93,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         _userProfile!.email,
                         _userProfile!.profile.isNotEmpty
                             ? profilePicUrl + _userProfile!.profile
-                            : '${profilePicUrl}user-11.jpg'
-                    )
+                            : '${profilePicUrl}user-11.jpg')
                   else
                     _buildUserProfileHeader(
                       context,
@@ -101,7 +101,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       "user@example.com",
                       null,
                     ),
-
                   _buildSectionTitle(context, 'Account'),
                   _buildProfileOptionTile(
                     context,
@@ -120,7 +119,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     },
                   ),
                   const Divider(color: Colors.grey, indent: 16, endIndent: 16),
-
                   _buildSectionTitle(context, 'My Subscription'),
                   _buildProfileOptionTile(
                     context,
@@ -132,7 +130,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     },
                   ),
                   const Divider(color: Colors.grey, indent: 16, endIndent: 16),
-
                   _buildSectionTitle(context, 'Activity'),
                   _buildProfileOptionTile(
                     context,
@@ -144,14 +141,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     },
                   ),
                   const Divider(color: Colors.grey, indent: 16, endIndent: 16),
-
                   _buildSectionTitle(context, 'Support & Info'),
                   _buildProfileOptionTile(
                     context,
                     icon: Icons.help_outline,
                     title: 'Help & Support',
                     onTap: () {
-                      // Navigate to Help/FAQ screen or open a web link
+                      showSnackBar(context, 'Coming soon');
                     },
                   ),
                   _buildProfileOptionTile(
@@ -159,7 +155,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     icon: Icons.info_outline,
                     title: 'About Yerase',
                     onTap: () {
-                      //context.pushNamed(RouteName.aboutUs);
+                      showSnackBar(context, 'Coming soon');
                     },
                   ),
                   _buildProfileOptionTile(
@@ -167,13 +163,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     icon: Icons.privacy_tip_outlined,
                     title: 'Privacy Policy',
                     onTap: () {
-                      // Open Privacy Policy URL
+                      showSnackBar(context, 'Coming soon');
                     },
                   ),
                   const SizedBox(height: 30),
-
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 20.0),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20.0, vertical: 20.0),
                     child: BlocListener<AuthBloc, AuthState>(
                       listener: (context, state) {
                         if (state is LogoutSuccess) {
@@ -207,7 +203,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildUserProfileHeader(BuildContext context, String name, String email, String? profileImageUrl) {
+  Widget _buildUserProfileHeader(BuildContext context, String name,
+      String email, String? profileImageUrl) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20.0),
@@ -215,12 +212,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: <Widget>[
           CircleAvatar(
             radius: 50,
-            backgroundColor: ColorName.blurWhiteColor.withOpacity(0.3),
-            backgroundImage: profileImageUrl != null && profileImageUrl.isNotEmpty
-                ? NetworkImage(profileImageUrl)
-                : null,
+            backgroundColor: ColorName.blurWhiteColor.withValues(alpha: 0.3),
+            backgroundImage:
+                profileImageUrl != null && profileImageUrl.isNotEmpty
+                    ? NetworkImage(profileImageUrl)
+                    : null,
             child: (profileImageUrl == null || profileImageUrl.isEmpty)
-                ? const Icon(Icons.person, size: 50, color: ColorName.primaryColor)
+                ? const Icon(Icons.person,
+                    size: 50, color: ColorName.primaryColor)
                 : null,
           ),
           const SizedBox(height: 12),
@@ -254,14 +253,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildProfileOptionTile(
-      BuildContext context, {
-        required IconData icon,
-        required String title,
-        String? subtitle,
-        required VoidCallback onTap,
-      }) {
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    String? subtitle,
+    required VoidCallback onTap,
+  }) {
     return ListTile(
-      leading: Icon(icon, color: ColorName.primaryColor.withOpacity(0.8), size: 26),
+      leading: Icon(icon,
+          color: ColorName.primaryColor.withValues(alpha: 0.8), size: 26),
       title: TextWidget(
         text: title,
         color: Colors.white,
@@ -270,14 +270,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       subtitle: subtitle != null
           ? TextWidget(
-        text: subtitle,
-        color: Colors.white70,
-        fontSize: 13,
-      )
+              text: subtitle,
+              color: Colors.white70,
+              fontSize: 13,
+            )
           : null,
-      trailing: const Icon(Icons.arrow_forward_ios, color: ColorName.blurWhiteColor, size: 16),
+      trailing: const Icon(Icons.arrow_forward_ios,
+          color: ColorName.blurWhiteColor, size: 16),
       onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+      contentPadding:
+          const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
     );
   }
 
@@ -292,8 +294,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       actions: [
         BottomSheetAction(
           text: 'CANCEL',
-          onPressed: () {
-          },
+          onPressed: () {},
           isPrimary: false,
         ),
         BottomSheetAction(

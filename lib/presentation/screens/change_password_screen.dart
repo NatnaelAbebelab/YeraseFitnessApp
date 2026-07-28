@@ -3,14 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yerase/bloc/auth/auth_bloc.dart';
 import 'package:yerase/gen/colors.gen.dart';
 import 'package:yerase/presentation/widgets/button_widget.dart';
-import 'package:yerase/presentation/widgets/loading_widget.dart';
-import 'package:yerase/presentation/widgets/text_field_widget.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
 import 'package:yerase/core/utils/show_snackbar.dart';
 
 import '../widgets/background_image_widget.dart';
 import '../widgets/password_field_widget.dart';
-
 
 class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({super.key});
@@ -59,10 +56,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       backgroundColor: Colors.transparent,
       elevation: 0,
       builder: (BuildContext dialogContext) {
-        final theme = Theme.of(dialogContext);
         final Color sheetBackgroundColor = ColorName.darkColor;
         final Color titleColor = ColorName.primaryColor;
-        final Color contentTextColor = Colors.white.withOpacity(0.85);
+        final Color contentTextColor = Colors.white.withValues(alpha: 0.85);
         final Color primaryButtonColor = ColorName.primaryColor;
         final Color primaryButtonTextColor = ColorName.darkColor;
         final Color secondaryButtonTextColor = Colors.white70;
@@ -74,8 +70,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               24,
               MediaQuery.of(dialogContext).padding.bottom > 0
                   ? MediaQuery.of(dialogContext).padding.bottom
-                  : 20
-          ),
+                  : 20),
           decoration: BoxDecoration(
             color: sheetBackgroundColor,
             borderRadius: const BorderRadius.only(
@@ -131,13 +126,16 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        side: BorderSide(color: secondaryButtonTextColor.withOpacity(0.5)),
+                        side: BorderSide(
+                            color: secondaryButtonTextColor.withValues(
+                                alpha: 0.5)),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.0),
                         ),
                         foregroundColor: secondaryButtonTextColor,
                       ),
-                      child: const Text('DISMISS', style: TextStyle(fontWeight: FontWeight.bold)),
+                      child: const Text('DISMISS',
+                          style: TextStyle(fontWeight: FontWeight.bold)),
                       onPressed: () {
                         Navigator.of(dialogContext).pop();
                       },
@@ -155,10 +153,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           borderRadius: BorderRadius.circular(12.0),
                         ),
                       ),
-                      child: const Text('LOG IN NOW', style: TextStyle(fontWeight: FontWeight.bold)),
+                      child: const Text('LOG IN NOW',
+                          style: TextStyle(fontWeight: FontWeight.bold)),
                       onPressed: () {
                         Navigator.of(dialogContext).pop();
-                        context.read<AuthBloc>().add(LogoutUser(navigateToLogin: true));
+                        context
+                            .read<AuthBloc>()
+                            .add(LogoutUser(navigateToLogin: true));
                       },
                     ),
                   ),
@@ -227,8 +228,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         prefix: const Padding(
                           padding: EdgeInsets.all(15),
                           child: Icon(Icons.lock_person_outlined,
-                              size: 20,
-                              color: ColorName.primaryColor),
+                              size: 20, color: ColorName.primaryColor),
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -252,7 +252,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           if (value == null || value.isEmpty) {
                             return 'Please confirm your new password';
                           }
-                          if (_newPasswordController.text.isEmpty && _validateNewPassword(_newPasswordController.text) != null) {
+                          if (_newPasswordController.text.isEmpty &&
+                              _validateNewPassword(
+                                      _newPasswordController.text) !=
+                                  null) {
                             return null;
                           }
                           if (value != _newPasswordController.text) {
@@ -275,33 +278,36 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                             onPressed: isLoading
                                 ? null
                                 : () {
-                              if (_formKey.currentState!.validate()) {
-                                context.read<AuthBloc>().add(
-                                  RequestChangePassword(
-                                    currentPassword: _currentPasswordController.text,
-                                    newPassword: _newPasswordController.text,
-                                  ),
-                                );
-                              }
-                            },
+                                    if (_formKey.currentState!.validate()) {
+                                      context.read<AuthBloc>().add(
+                                            RequestChangePassword(
+                                              currentPassword:
+                                                  _currentPasswordController
+                                                      .text,
+                                              newPassword:
+                                                  _newPasswordController.text,
+                                            ),
+                                          );
+                                    }
+                                  },
                             backgroundColor: ColorName.primaryColor,
                             borderRadius: BorderRadius.circular(30),
                             height: 50,
                             child: isLoading
                                 ? const SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(
-                                color: ColorName.darkColor,
-                                strokeWidth: 2.5,
-                              ),
-                            )
+                                    width: 24,
+                                    height: 24,
+                                    child: CircularProgressIndicator(
+                                      color: ColorName.darkColor,
+                                      strokeWidth: 2.5,
+                                    ),
+                                  )
                                 : const TextWidget(
-                              text: 'Change Password',
-                              color: ColorName.darkColor,
-                              fontSize: 16,
-                              weight: FontWeight.w600,
-                            ),
+                                    text: 'Change Password',
+                                    color: ColorName.darkColor,
+                                    fontSize: 16,
+                                    weight: FontWeight.w600,
+                                  ),
                           );
                         },
                       ),

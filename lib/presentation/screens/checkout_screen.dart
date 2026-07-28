@@ -100,7 +100,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
-  _buildPaymentCarousel() {
+  Column _buildPaymentCarousel() {
     return Column(
       children: [
         CarouselSlider(
@@ -172,7 +172,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
-  _buildOrderInputs() {
+  Container _buildOrderInputs() {
     return Container(
       width: 100.sw,
       padding: const EdgeInsets.all(10),
@@ -258,7 +258,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             filledColor: Colors.white,
             borderColor: Colors.black,
             hintText: 'Select Payment Methods',
-            hintTextColor: Colors.black.withOpacity(0.5),
+            hintTextColor: Colors.black.withValues(alpha: 0.5),
           ),
           const SizedBox(height: 10),
           const TextWidget(
@@ -272,7 +272,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             filledColor: Colors.white,
             borderColor: Colors.black,
             hintText: 'Full Name ',
-            hintTextColor: Colors.black.withOpacity(0.5),
+            hintTextColor: Colors.black.withValues(alpha: 0.5),
           ),
           const SizedBox(height: 10),
           const TextWidget(
@@ -287,7 +287,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             borderColor: Colors.black,
             readOnly: true,
             hintText: 'dd/mm/yy',
-            hintTextColor: Colors.black.withOpacity(0.5),
+            hintTextColor: Colors.black.withValues(alpha: 0.5),
             onTab: () async {
               final datetime = await showDatePicker(
                 context: context,
@@ -315,7 +315,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             borderColor: Colors.black,
             readOnly: true,
             hintText: 'Choose File ',
-            hintTextColor: Colors.black.withOpacity(0.5),
+            hintTextColor: Colors.black.withValues(alpha: 0.5),
             onTab: () async {
               try {
                 XFile? file = await ImagePicker().pickImage(
@@ -341,7 +341,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             filledColor: Colors.white,
             borderColor: Colors.black,
             hintText: 'Phone Number',
-            hintTextColor: Colors.black.withOpacity(0.5),
+            hintTextColor: Colors.black.withValues(alpha: 0.5),
           ),
           Align(
             alignment: Alignment.center,
@@ -388,7 +388,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                   ),
                                   onPressed: () {
                                     context.pop();
-                                    context.goNamed('shell_home');
+                                    context.goNamed(RouteName.shellHome);
                                   })
                             ],
                           ),

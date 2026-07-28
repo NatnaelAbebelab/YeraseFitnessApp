@@ -25,7 +25,7 @@ class MealPlanDetailBloc extends Bloc<MealPlanDetailEvent, MealPlanDetailState> 
     result.fold(
           (failure) {
         log('MealPlanDetailBloc: Error - ${failure.reason}', name: 'MealPlanDetailBloc');
-        emit(MealPlanDetailError(message: failure.reason ?? 'Failed to load meal plan details.'));
+        emit(MealPlanDetailError(message: failure.reason));
       },
           (mealPlanDetail) {
         log('MealPlanDetailBloc: Loaded - ${mealPlanDetail.mealPlanInfo.name}', name: 'MealPlanDetailBloc');

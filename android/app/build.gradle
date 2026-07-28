@@ -3,6 +3,7 @@ plugins {
     id("kotlin-android")
     id("dev.flutter.flutter-gradle-plugin")
 }
+
 import java.util.Properties
 import java.io.FileInputStream
 
@@ -11,6 +12,7 @@ def keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
+
 android {
     namespace = "com.natnael.yerase"
     compileSdk = flutter.compileSdkVersion
@@ -45,10 +47,12 @@ android {
     buildTypes {
         release {
             signingConfig signingConfigs.release
-                    minifyEnabled false
+            minifyEnabled false
             shrinkResources false
-            // optional: to optimize
-            // proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+}
+
+flutter {
+    source = "../.."
 }

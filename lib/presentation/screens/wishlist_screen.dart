@@ -41,9 +41,9 @@ class _WishlistScreenState extends State<WishlistScreen> {
           fontSize: 20,
           weight: FontWeight.w600,
         ),
-        backgroundColor: ColorName.darkColor.withOpacity(0.85),
+        backgroundColor: ColorName.darkColor.withValues(alpha: 0.85),
         elevation: 2.0,
-        shadowColor: Colors.black.withOpacity(0.3),
+        shadowColor: Colors.black.withValues(alpha: 0.3),
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 3.0,
         leading: IconButton(
@@ -64,7 +64,9 @@ class _WishlistScreenState extends State<WishlistScreen> {
             },
             builder: (context, state) {
               if (state is WishlistLoading) {
-                return const Center(child: CircularProgressIndicator(color: ColorName.primaryColor));
+                return const Center(
+                    child: CircularProgressIndicator(
+                        color: ColorName.primaryColor));
               }
 
               if (state is WishlistError) {
@@ -74,16 +76,20 @@ class _WishlistScreenState extends State<WishlistScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        TextWidget(text: state.message, color: Colors.red.shade300, textAlign: TextAlign.center),
+                        TextWidget(
+                            text: state.message,
+                            color: Colors.red.shade300,
+                            textAlign: TextAlign.center),
                         const SizedBox(height: 20),
                         ElevatedButton.icon(
                             icon: const Icon(Icons.refresh),
                             label: const Text("Try Again"),
-                            onPressed: () => context.read<WishlistBloc>().add(LoadWishlistItems()),
+                            onPressed: () => context
+                                .read<WishlistBloc>()
+                                .add(LoadWishlistItems()),
                             style: ElevatedButton.styleFrom(
                                 backgroundColor: ColorName.primaryColor,
-                                foregroundColor: Colors.black)
-                        ),
+                                foregroundColor: Colors.black)),
                       ],
                     ),
                   ),
@@ -96,13 +102,20 @@ class _WishlistScreenState extends State<WishlistScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.favorite_border_rounded, size: 80, color: ColorName.primaryColor.withOpacity(0.4)),
+                        Icon(Icons.favorite_border_rounded,
+                            size: 80,
+                            color:
+                                ColorName.primaryColor.withValues(alpha: 0.4)),
                         const SizedBox(height: 20),
-                        const TextWidget(text: "Your Wishlist is Empty", fontSize: 22, weight: FontWeight.bold, color: Colors.white),
+                        const TextWidget(
+                            text: "Your Wishlist is Empty",
+                            fontSize: 22,
+                            weight: FontWeight.bold,
+                            color: Colors.white),
                         const SizedBox(height: 10),
                         TextWidget(
                           text: "Tap the heart on any product to save it here.",
-                          color: Colors.white.withOpacity(0.6),
+                          color: Colors.white.withValues(alpha: 0.6),
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -145,9 +158,10 @@ class _WishlistScreenState extends State<WishlistScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.08),
+                color: Colors.white.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withOpacity(0.15), width: 1),
+                border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.15), width: 1),
               ),
               child: IntrinsicHeight(
                 child: Row(
@@ -163,8 +177,11 @@ class _WishlistScreenState extends State<WishlistScreen> {
                       child: CachedNetworkImage(
                         imageUrl: '$getItemImage${item.thumbnail}',
                         fit: BoxFit.cover,
-                        placeholder: (context, url) => const Center(child: CircularProgressIndicator(strokeWidth: 2, color: ColorName.primaryColor)),
-                        errorWidget: (context, url, error) => const Icon(Icons.error_outline, color: Colors.grey),
+                        placeholder: (context, url) => const Center(
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: ColorName.primaryColor)),
+                        errorWidget: (context, url, error) =>
+                            const Icon(Icons.error_outline, color: Colors.grey),
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -181,15 +198,17 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                 TextWidget(
                                   text: item.name,
                                   color: Colors.white,
-                                  style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                                  style: textTheme.titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.w600),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: 8),
                                 TextWidget(
                                   text: 'Br. ${item.price}',
-                                  color: Colors.white.withOpacity(0.9),
-                                  style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                                  color: Colors.white.withValues(alpha: 0.9),
+                                  style: textTheme.titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.bold),
                                 ),
                               ],
                             ),
@@ -201,14 +220,19 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                 RouteName.itemsDetail,
                                 pathParameters: {'itemId': item.id},
                               ),
-                              icon: const Icon(Icons.visibility_outlined, size: 18),
+                              icon: const Icon(Icons.visibility_outlined,
+                                  size: 18),
                               label: const TextWidget(text: 'View Item'),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: ColorName.primaryColor.withOpacity(0.85),
+                                backgroundColor: ColorName.primaryColor
+                                    .withValues(alpha: 0.85),
                                 foregroundColor: ColorName.darkColor,
-                                padding: const EdgeInsets.symmetric(horizontal: 12),
-                                textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                textStyle: textTheme.labelLarge
+                                    ?.copyWith(fontWeight: FontWeight.bold),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8)),
                               ),
                             ),
                           ),
@@ -224,12 +248,13 @@ class _WishlistScreenState extends State<WishlistScreen> {
               right: 8,
               child: IconButton(
                 onPressed: () => _removeItem(item.id),
-                icon: const Icon(Icons.favorite_rounded, color: ColorName.primaryColor),
+                icon: const Icon(Icons.favorite_rounded,
+                    color: ColorName.primaryColor),
                 tooltip: "Remove from Wishlist",
                 padding: const EdgeInsets.all(6),
                 style: IconButton.styleFrom(
-                    backgroundColor: ColorName.darkColor.withOpacity(0.5)
-                ),
+                    backgroundColor:
+                        ColorName.darkColor.withValues(alpha: 0.5)),
                 constraints: const BoxConstraints(),
                 splashRadius: 22,
               ),

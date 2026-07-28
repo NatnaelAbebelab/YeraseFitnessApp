@@ -9,7 +9,6 @@ class VimeoPlayerPlaceholder extends StatefulWidget {
   final bool isMiniPlayer;
   final bool showOverlayPlayButtonInitially;
 
-
   const VimeoPlayerPlaceholder({
     super.key,
     required this.videoUrlOrId,
@@ -38,9 +37,11 @@ class _VimeoPlayerPlaceholderState extends State<VimeoPlayerPlaceholder> {
   void didUpdateWidget(VimeoPlayerPlaceholder oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.videoUrlOrId != oldWidget.videoUrlOrId ||
-        widget.showOverlayPlayButtonInitially != oldWidget.showOverlayPlayButtonInitially) {
+        widget.showOverlayPlayButtonInitially !=
+            oldWidget.showOverlayPlayButtonInitially) {
       _updateVideoState();
-      bool newShowButtonState = widget.showOverlayPlayButtonInitially && !_hasError;
+      bool newShowButtonState =
+          widget.showOverlayPlayButtonInitially && !_hasError;
       if (newShowButtonState != _showCustomPlayButton) {
         setState(() {
           _showCustomPlayButton = newShowButtonState;
@@ -59,7 +60,9 @@ class _VimeoPlayerPlaceholderState extends State<VimeoPlayerPlaceholder> {
       newErrorMessage = "Invalid Vimeo Video Link";
     }
 
-    if (newVideoId != _videoId || newHasError != _hasError || newErrorMessage != _errorMessage) {
+    if (newVideoId != _videoId ||
+        newHasError != _hasError ||
+        newErrorMessage != _errorMessage) {
       setState(() {
         _videoId = newVideoId;
         _hasError = newHasError;
@@ -70,7 +73,6 @@ class _VimeoPlayerPlaceholderState extends State<VimeoPlayerPlaceholder> {
       });
     }
   }
-
 
   String _extractVideoId(String urlOrId) {
     if (urlOrId.contains('vimeo.com')) {
@@ -107,7 +109,9 @@ class _VimeoPlayerPlaceholderState extends State<VimeoPlayerPlaceholder> {
           Container(
             decoration: BoxDecoration(
               color: Colors.black,
-              borderRadius: widget.isMiniPlayer ? BorderRadius.circular(8) : BorderRadius.zero,
+              borderRadius: widget.isMiniPlayer
+                  ? BorderRadius.circular(8)
+                  : BorderRadius.zero,
             ),
             child: VimeoPlayer(
               key: ValueKey(_videoId),
@@ -120,7 +124,7 @@ class _VimeoPlayerPlaceholderState extends State<VimeoPlayerPlaceholder> {
               child: Container(
                 padding: const EdgeInsets.all(16.0),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.4),
+                  color: Colors.black.withValues(alpha: 0.4),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -141,7 +145,9 @@ class _VimeoPlayerPlaceholderState extends State<VimeoPlayerPlaceholder> {
       child: Container(
         decoration: BoxDecoration(
           color: Colors.black,
-          borderRadius: widget.isMiniPlayer ? BorderRadius.circular(8) : BorderRadius.zero,
+          borderRadius: widget.isMiniPlayer
+              ? BorderRadius.circular(8)
+              : BorderRadius.zero,
         ),
         child: Center(
           child: Column(

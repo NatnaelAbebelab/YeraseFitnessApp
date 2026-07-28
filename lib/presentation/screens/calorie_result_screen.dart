@@ -12,7 +12,11 @@ class CalorieResultScreen extends StatelessWidget {
   final CalorieCalculatorResult result;
   final VoidCallback onReset;
 
-  const CalorieResultScreen({super.key, required this.result, required this.onReset,});
+  const CalorieResultScreen({
+    super.key,
+    required this.result,
+    required this.onReset,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +27,8 @@ class CalorieResultScreen extends StatelessWidget {
     final List<({String title, CaloriePlan plan})> plans = [
       (title: 'Maintain', plan: result.maintainWeight),
       if (result.slight != null) (title: slightPlanTitle, plan: result.slight!),
-      if (result.extreme != null) (title: extremePlanTitle, plan: result.extreme!),
+      if (result.extreme != null)
+        (title: extremePlanTitle, plan: result.extreme!),
     ];
 
     return DefaultTabController(
@@ -39,7 +44,9 @@ class CalorieResultScreen extends StatelessWidget {
                 _buildTabBar(context, plans.map((p) => p.title).toList()),
                 Expanded(
                   child: TabBarView(
-                    children: plans.map((p) => _buildPlanDetailsView(context, p.plan)).toList(),
+                    children: plans
+                        .map((p) => _buildPlanDetailsView(context, p.plan))
+                        .toList(),
                   ),
                 ),
                 Padding(
@@ -47,7 +54,8 @@ class CalorieResultScreen extends StatelessWidget {
                   child: ElevatedButton.icon(
                     icon: const Icon(Icons.refresh, color: ColorName.darkColor),
                     label: const TextWidget(
-                      text: 'Calculate Again',    color: ColorName.darkColor,
+                      text: 'Calculate Again',
+                      color: ColorName.darkColor,
                       weight: FontWeight.bold,
                     ),
                     onPressed: onReset,
@@ -95,9 +103,10 @@ class CalorieResultScreen extends StatelessWidget {
             children: [
               _buildBmiIndicator(context),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
-                  color: statusColor.withOpacity(0.2),
+                  color: statusColor.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: statusColor, width: 1.5),
                 ),
@@ -177,9 +186,9 @@ class CalorieResultScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.08),
+        color: Colors.white.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withOpacity(0.15)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
       ),
       child: Column(
         children: [
@@ -191,13 +200,15 @@ class CalorieResultScreen extends StatelessWidget {
           ),
           const TextWidget(text: 'Calories/day', color: Colors.white70),
           const SizedBox(height: 20),
-          Divider(color: Colors.white.withOpacity(0.2)),
+          Divider(color: Colors.white.withValues(alpha: 0.2)),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _macroPill('Protein', plan.macros.proteinG, 'g', Colors.green.shade300),
-              _macroPill('Carbs', plan.macros.carbsG, 'g', Colors.orange.shade300),
+              _macroPill(
+                  'Protein', plan.macros.proteinG, 'g', Colors.green.shade300),
+              _macroPill(
+                  'Carbs', plan.macros.carbsG, 'g', Colors.orange.shade300),
               _macroPill('Fats', plan.macros.fatsG, 'g', Colors.red.shade300),
             ],
           ),
@@ -209,12 +220,15 @@ class CalorieResultScreen extends StatelessWidget {
   Widget _macroPill(String name, double value, String unit, Color color) {
     return Column(
       children: [
-        TextWidget(text: name, fontSize: 13, color: Colors.white.withOpacity(0.8)),
+        TextWidget(
+            text: name,
+            fontSize: 13,
+            color: Colors.white.withValues(alpha: 0.8)),
         const SizedBox(height: 4),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.2),
+            color: color.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: color, width: 1),
           ),
@@ -249,13 +263,16 @@ class CalorieResultScreen extends StatelessWidget {
               width: 120,
               height: 120,
               fit: BoxFit.cover,
-              placeholder: (context, url) => Container(color: Colors.grey.shade800),
-              errorWidget: (context, url, error) => const Icon(Icons.fastfood, color: Colors.white30, size: 40),
+              placeholder: (context, url) =>
+                  Container(color: Colors.grey.shade800),
+              errorWidget: (context, url, error) =>
+                  const Icon(Icons.fastfood, color: Colors.white30, size: 40),
             ),
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -269,7 +286,8 @@ class CalorieResultScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   TextWidget(
-                    text: '${meal.calorie} kcal • ${meal.category.capitalizeFirstLetter()}',
+                    text:
+                        '${meal.calorie} kcal • ${meal.category.capitalizeFirstLetter()}',
                     color: Colors.white70,
                     fontSize: 13,
                   ),
@@ -295,11 +313,13 @@ class CalorieResultScreen extends StatelessWidget {
     return Text.rich(
       TextSpan(
         text: '$label: ',
-        style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 12),
+        style:
+            TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
         children: [
           TextSpan(
             text: '${value.toStringAsFixed(0)}g',
-            style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 13),
+            style: TextStyle(
+                color: color, fontWeight: FontWeight.bold, fontSize: 13),
           ),
         ],
       ),

@@ -48,7 +48,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     );
   }
 
-  _buildProfileEdit() {
+  Positioned _buildProfileEdit() {
     return Positioned.fill(
       top: 40,
       child: Container(
@@ -117,7 +117,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                   padding: const EdgeInsets.all(15),
                   child: SvgPicture.asset(
                     Assets.svgs.user,
-                    color: const Color(0xFF292D32),
+                    colorFilter: const ColorFilter.mode(Color(0xFF292D32), BlendMode.srcIn),
                     width: 24,
                     height: 24,
                   ),
@@ -133,7 +133,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                   padding: const EdgeInsets.all(15),
                   child: SvgPicture.asset(
                     Assets.svgs.sms,
-                    color: const Color(0xFF292D32),
+                    colorFilter: const ColorFilter.mode(Color(0xFF292D32), BlendMode.srcIn),
                     width: 24,
                     height: 24,
                   ),
@@ -154,7 +154,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                   padding: const EdgeInsets.all(15),
                   child: SvgPicture.asset(
                     Assets.svgs.height,
-                    color: const Color(0xFF292D32),
+                    colorFilter: const ColorFilter.mode(Color(0xFF292D32), BlendMode.srcIn),
                     width: 24,
                     height: 24,
                   ),
@@ -181,7 +181,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                   padding: const EdgeInsets.all(15),
                   child: SvgPicture.asset(
                     Assets.svgs.weight,
-                    color: const Color(0xFF292D32),
+                    colorFilter: const ColorFilter.mode(Color(0xFF292D32), BlendMode.srcIn),
                     width: 24,
                     height: 24,
                   ),
@@ -208,7 +208,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                   padding: const EdgeInsets.all(15),
                   child: SvgPicture.asset(
                     Assets.svgs.calendar,
-                    color: const Color(0xFF292D32),
+                    colorFilter: const ColorFilter.mode(Color(0xFF292D32), BlendMode.srcIn),
                     width: 24,
                     height: 24,
                   ),

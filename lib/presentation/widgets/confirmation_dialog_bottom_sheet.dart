@@ -37,22 +37,20 @@ class ReusableConfirmationBottomSheet extends StatelessWidget {
     this.descriptionWidget,
     required this.actions,
     this.backgroundColor = ColorName.darkColor,
-  }) : assert(actions.length == 1 || actions.length == 2, 'Must provide 1 or 2 actions.');
-
+  }) : assert(actions.length == 1 || actions.length == 2,
+            'Must provide 1 or 2 actions.');
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     final effectiveBackgroundColor = backgroundColor;
     final effectiveTitleColor = titleColor ?? ColorName.primaryColor;
-    final effectiveDescriptionColor = descriptionColor ?? Colors.white.withOpacity(0.85);
+    final effectiveDescriptionColor =
+        descriptionColor ?? Colors.white.withValues(alpha: 0.85);
     final effectiveIconColor = iconColor ?? ColorName.primaryColor;
 
     final primaryButtonTextColor = ColorName.darkColor;
     final secondaryButtonTextColor = Colors.white70;
     final primaryButtonBackgroundColor = ColorName.primaryColor;
-
 
     return Container(
       padding: EdgeInsets.fromLTRB(
@@ -86,7 +84,6 @@ class ReusableConfirmationBottomSheet extends StatelessWidget {
               ),
             ),
           ),
-
           if (iconData != null) ...[
             Icon(
               iconData,
@@ -105,7 +102,6 @@ class ReusableConfirmationBottomSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-
           if (description != null && description!.isNotEmpty) ...[
             Text(
               description!,
@@ -138,30 +134,34 @@ class ReusableConfirmationBottomSheet extends StatelessWidget {
   }
 
   Widget _buildActionButtons(
-      BuildContext context,
-      List<BottomSheetAction> actions,
-      Color primaryButtonBgColor,
-      Color primaryButtonFgColor,
-      Color secondaryButtonFgColor,
-      ) {
+    BuildContext context,
+    List<BottomSheetAction> actions,
+    Color primaryButtonBgColor,
+    Color primaryButtonFgColor,
+    Color secondaryButtonFgColor,
+  ) {
     if (actions.length == 1) {
       final action = actions.first;
       return ElevatedButton(
         style: ElevatedButton.styleFrom(
           backgroundColor: action.isPrimary ? primaryButtonBgColor : null,
-          foregroundColor: action.isPrimary ? primaryButtonFgColor : secondaryButtonFgColor,
+          foregroundColor:
+              action.isPrimary ? primaryButtonFgColor : secondaryButtonFgColor,
           padding: const EdgeInsets.symmetric(vertical: 14),
           elevation: action.isPrimary ? 2 : 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12.0),
           ),
-          side: !action.isPrimary ? BorderSide(color: secondaryButtonFgColor.withOpacity(0.5)) : null,
+          side: !action.isPrimary
+              ? BorderSide(color: secondaryButtonFgColor.withValues(alpha: 0.5))
+              : null,
         ),
         onPressed: () {
           Navigator.of(context).pop();
           action.onPressed();
         },
-        child: Text(action.text, style: const TextStyle(fontWeight: FontWeight.bold)),
+        child: Text(action.text,
+            style: const TextStyle(fontWeight: FontWeight.bold)),
       );
     } else {
       BottomSheetAction firstAction = actions[0];
@@ -178,7 +178,8 @@ class ReusableConfirmationBottomSheet extends StatelessWidget {
             child: OutlinedButton(
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                side: BorderSide(color: secondaryButtonFgColor.withOpacity(0.5)),
+                side: BorderSide(
+                    color: secondaryButtonFgColor.withValues(alpha: 0.5)),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12.0),
                 ),
@@ -188,7 +189,8 @@ class ReusableConfirmationBottomSheet extends StatelessWidget {
                 Navigator.of(context).pop();
                 firstAction.onPressed();
               },
-              child: Text(firstAction.text, style: const TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(firstAction.text,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
           ),
           const SizedBox(width: 12),
@@ -207,7 +209,8 @@ class ReusableConfirmationBottomSheet extends StatelessWidget {
                 Navigator.of(context).pop();
                 secondAction.onPressed();
               },
-              child: Text(secondAction.text, style: const TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(secondAction.text,
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
           ),
         ],

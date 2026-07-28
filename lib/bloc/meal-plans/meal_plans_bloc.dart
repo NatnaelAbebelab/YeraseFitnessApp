@@ -78,7 +78,7 @@ class MealPlanBloc extends Bloc<MealPlanEvent, MealPlanState> {
           _currentApiPageSizeToRequestForMealPlans -= event.pageSizeConfig;
           log('MealPlanBloc: Reverted _currentApiPageSizeToRequestForMealPlans to $_currentApiPageSizeToRequestForMealPlans due to load more failure.', name: 'MealPlanBloc');
         }
-        emit(MealPlanError(message: failure.reason ?? 'Failed to fetch meal plans'));
+        emit(MealPlanError(message: failure.reason));
       },
           (newlyFetchedMealPlans) {
         log('MealPlanBloc: _onFetchMealPlanList successfully fetched ${newlyFetchedMealPlans.length} meal plans. Requested pageSize: $_currentApiPageSizeToRequestForMealPlans', name: 'MealPlanBloc');

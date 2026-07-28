@@ -13,15 +13,8 @@ import 'package:yerase/utils/string_utils.dart';
 import '../../bloc/subscription/subscription_bloc.dart';
 import '../../bloc/auth/auth_bloc.dart';
 import '../../config/router.dart';
-import '../screens/package_detail_screen.dart';
 import 'confirmation_dialog_bottom_sheet.dart';
-
-const List<String> KNOWN_ENTITIES_ORDERED = [
-  "course",
-  "meal plan",
-  "audio book",
-  "schedule appointment",
-];
+import 'package:yerase/core/constants/entity_constants.dart';
 
 class PackagesList extends StatefulWidget {
   const PackagesList({super.key});
@@ -78,7 +71,8 @@ class _PackagesListState extends State<PackagesList> {
 
     if (recommendedIndex < 0) recommendedIndex = 0;
     if (recommendedIndex >= sortedPackages.length) {
-      recommendedIndex = sortedPackages.isNotEmpty ? sortedPackages.length - 1 : 0;
+      recommendedIndex =
+          sortedPackages.isNotEmpty ? sortedPackages.length - 1 : 0;
     }
 
     String newRecommendedId = '';
@@ -99,7 +93,6 @@ class _PackagesListState extends State<PackagesList> {
     }
   }
 
-
   void _handleGetNowPressed(BuildContext context, PackagePlan package) {
     final authBloc = context.read<AuthBloc>();
     final AuthState currentAuthState = authBloc.state;
@@ -114,11 +107,11 @@ class _PackagesListState extends State<PackagesList> {
     if (currentAuthState is UserProfileLoaded) {
       log("[DEBUG] User profile already loaded. User ID: ${currentAuthState.userProfile.userId}. Dispatching CheckPackageSubscriptionStatus.");
       context.read<SubscriptionBloc>().add(
-        CheckPackageSubscriptionStatus(
-          userId: currentAuthState.userProfile.userId.toString(),
-          packageId: package.id,
-        ),
-      );
+            CheckPackageSubscriptionStatus(
+              userId: currentAuthState.userProfile.userId.toString(),
+              packageId: package.id,
+            ),
+          );
     } else if (currentAuthState is LoginSuccess) {
       log("[DEBUG] User is in LoginSuccess state (email: ${currentAuthState.userEmail}). Dispatching FetchUserProfile first.");
       authBloc.add(FetchUserProfile(email: currentAuthState.userEmail));
@@ -132,13 +125,9 @@ class _PackagesListState extends State<PackagesList> {
     }
   }
 
-  void _navigateToSubscriptionScreen(BuildContext context, PackagePlan package) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => PackageDetailScreen(packagePlan: package),
-      ),
-    );
+  void _navigateToSubscriptionScreen(
+      BuildContext context, PackagePlan package) {
+    context.pushNamed(RouteName.packageDetail, extra: package);
   }
 
   void _showLoginPromptDialog(BuildContext context, PackagePlan package) {
@@ -149,7 +138,7 @@ class _PackagesListState extends State<PackagesList> {
       iconColor: ColorName.primaryColor,
       title: 'Login Required',
       description:
-      'To subscribe to the "${capitalizeWords(package.name)}" package, please log in or create an account first.',
+          'To subscribe to the "${capitalizeWords(package.name)}" package, please log in or create an account first.',
       actions: [
         BottomSheetAction(
           text: 'CANCEL',
@@ -175,7 +164,7 @@ class _PackagesListState extends State<PackagesList> {
       iconColor: ColorName.primaryColor,
       title: 'Already Subscribed',
       description:
-      'You are already subscribed to the "${capitalizeWords(packageName)}" package.',
+          'You are already subscribed to the "${capitalizeWords(packageName)}" package.',
       actions: [
         BottomSheetAction(
           text: 'OK',
@@ -212,7 +201,7 @@ class _PackagesListState extends State<PackagesList> {
       iconColor: ColorName.primaryColor,
       title: 'Subscription Notice',
       description:
-      'You are about to subscribe to the "${capitalizeWords(package.name)}" package:\n\n'
+          'You are about to subscribe to the "${capitalizeWords(package.name)}" package:\n\n'
           '1. Price: ETB ${package.price.toStringAsFixed(0)} for ${package.duration} days.\n'
           '2. You will be redirected to confirm your subscription and upload payment proof.\n\n'
           'Please confirm to proceed.',
@@ -235,7 +224,6 @@ class _PackagesListState extends State<PackagesList> {
 
   @override
   Widget build(BuildContext context) {
-
     log("[BUILD] PackagesList BUILD called. Current _determinedRecommendedPackageId: '$_determinedRecommendedPackageId'");
 
     return MultiBlocListener(
@@ -243,17 +231,20 @@ class _PackagesListState extends State<PackagesList> {
         BlocListener<AuthBloc, AuthState>(
           listener: (context, authState) {
             log("[LISTENER AuthBloc] State: ${authState.runtimeType}, CurrentPackageForCheck: ${_currentPackageForSubscriptionCheck?.name}");
-            if (authState is UserProfileLoaded && _currentPackageForSubscriptionCheck != null) {
+            if (authState is UserProfileLoaded &&
+                _currentPackageForSubscriptionCheck != null) {
               log("[LISTENER AuthBloc] UserProfileLoaded. User ID: ${authState.userProfile.userId}. Dispatching CheckPackageSubscriptionStatus.");
               context.read<SubscriptionBloc>().add(
-                CheckPackageSubscriptionStatus(
-                  userId: authState.userProfile.userId.toString(),
-                  packageId: _currentPackageForSubscriptionCheck!.id,
-                ),
-              );
-            } else if (authState is UserProfileError && _currentPackageForSubscriptionCheck != null) {
+                    CheckPackageSubscriptionStatus(
+                      userId: authState.userProfile.userId.toString(),
+                      packageId: _currentPackageForSubscriptionCheck!.id,
+                    ),
+                  );
+            } else if (authState is UserProfileError &&
+                _currentPackageForSubscriptionCheck != null) {
               log("[LISTENER AuthBloc] UserProfileError. Error: ${authState.message}");
-              _showErrorSheet(context, "Could not verify your profile. Please try again.");
+              _showErrorSheet(
+                  context, "Could not verify your profile. Please try again.");
               setState(() {
                 _loadingPackageId = null;
                 _currentPackageForSubscriptionCheck = null;
@@ -265,7 +256,8 @@ class _PackagesListState extends State<PackagesList> {
           listener: (context, subscriptionState) {
             log("[LISTENER SubscriptionBloc] State: ${subscriptionState.runtimeType}, CurrentPackage: ${_currentPackageForSubscriptionCheck?.name}, LoadingID: $_loadingPackageId");
 
-            if (_loadingPackageId != null && !(subscriptionState is SubscriptionLoading)) {
+            if (_loadingPackageId != null &&
+                subscriptionState is! SubscriptionLoading) {
               setState(() {
                 _loadingPackageId = null;
               });
@@ -278,16 +270,25 @@ class _PackagesListState extends State<PackagesList> {
 
             if (subscriptionState is PackageSubscriptionStatusChecked) {
               log("[LISTENER SubscriptionBloc] PackageSubscriptionStatusChecked for ${_currentPackageForSubscriptionCheck!.name}");
-              _showAlreadySubscribedSheet(context, _currentPackageForSubscriptionCheck!.name);
-              setState(() { _currentPackageForSubscriptionCheck = null; });
+              _showAlreadySubscribedSheet(
+                  context, _currentPackageForSubscriptionCheck!.name);
+              setState(() {
+                _currentPackageForSubscriptionCheck = null;
+              });
             } else if (subscriptionState is NotSubscribed) {
               log("[LISTENER SubscriptionBloc] NotSubscribed for ${_currentPackageForSubscriptionCheck!.name}");
-              _showSubscriptionNotificationSheet(context, _currentPackageForSubscriptionCheck!);
-              setState(() { _currentPackageForSubscriptionCheck = null; });
+              _showSubscriptionNotificationSheet(
+                  context, _currentPackageForSubscriptionCheck!);
+              setState(() {
+                _currentPackageForSubscriptionCheck = null;
+              });
             } else if (subscriptionState is SubscriptionError) {
               log("[LISTENER SubscriptionBloc] SubscriptionError for ${_currentPackageForSubscriptionCheck?.name}: ${subscriptionState.message}");
-              _showErrorSheet(context, "Subscription check failed: ${subscriptionState.message}");
-              setState(() { _currentPackageForSubscriptionCheck = null; });
+              _showErrorSheet(context,
+                  "Subscription check failed: ${subscriptionState.message}");
+              setState(() {
+                _currentPackageForSubscriptionCheck = null;
+              });
             } else if (subscriptionState is SubscriptionLoading) {
               log("[LISTENER SubscriptionBloc] SubscriptionLoading...");
             }
@@ -321,11 +322,13 @@ class _PackagesListState extends State<PackagesList> {
               },
               builder: (context, state) {
                 log("[CONSUMER PackagePlanBloc BUILDER] State is ${state.runtimeType}. _determinedRecommendedPackageId = '$_determinedRecommendedPackageId'");
-                if (state is PackagePlanLoading || state is PackagePlanInitial) {
+                if (state is PackagePlanLoading ||
+                    state is PackagePlanInitial) {
                   return const Center(
                     child: Padding(
                       padding: EdgeInsets.all(32.0),
-                      child: CircularProgressIndicator(color: ColorName.primaryColor),
+                      child: CircularProgressIndicator(
+                          color: ColorName.primaryColor),
                     ),
                   );
                 } else if (state is AllPackagePlansLoaded) {
@@ -352,13 +355,15 @@ class _PackagesListState extends State<PackagesList> {
                   return SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 10),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 0, vertical: 10),
                     child: Row(
                       children: displayPackages.asMap().entries.map((entry) {
                         int index = entry.key;
                         PackagePlan package = entry.value;
 
-                        bool isFeatured = package.id == _determinedRecommendedPackageId;
+                        bool isFeatured =
+                            package.id == _determinedRecommendedPackageId;
                         log("[MAP BUILDER] Package '${capitalizeWords(package.name)}' (ID: ${package.id}). isFeatured: $isFeatured");
                         return _buildPackageCard(
                           context,
@@ -402,18 +407,23 @@ class _PackagesListState extends State<PackagesList> {
   }
 
   Widget _buildPackageCard(
-      BuildContext context, {
-        required PackagePlan package,
-        bool isFeatured = false,
-        bool isFirstCard = false,
-      }) {
+    BuildContext context, {
+    required PackagePlan package,
+    bool isFeatured = false,
+    bool isFirstCard = false,
+  }) {
     double price = package.price;
     Color textColor = isFeatured ? Colors.black : ColorName.primaryColor;
-    Color subtitleColor = isFeatured ? Colors.black.withOpacity(0.85) : Colors.white70;
-    Color featureTextColor = isFeatured ? Colors.black.withOpacity(0.75) : ColorName.blurWhiteColor;
+    Color subtitleColor =
+        isFeatured ? Colors.black.withValues(alpha: 0.85) : Colors.white70;
+    Color featureTextColor = isFeatured
+        ? Colors.black.withValues(alpha: 0.75)
+        : ColorName.blurWhiteColor;
 
-    Color buttonBackgroundColor = isFeatured ? Colors.white : ColorName.primaryColor;
-    Color buttonContentColor = isFeatured ? Colors.black : ColorName.darkColor ?? Colors.black;
+    Color buttonBackgroundColor =
+        isFeatured ? Colors.white : ColorName.primaryColor;
+    Color buttonContentColor =
+        isFeatured ? Colors.black : ColorName.darkColor;
 
     bool isLoading = _loadingPackageId == package.id;
 
@@ -429,13 +439,15 @@ class _PackagesListState extends State<PackagesList> {
           BoxShadow(
             blurRadius: isFeatured ? 15 : 10,
             color: isFeatured
-                ? ColorName.primaryColor.withOpacity(0.5)
-                : Colors.black.withOpacity(0.3),
+                ? ColorName.primaryColor.withValues(alpha: 0.5)
+                : Colors.black.withValues(alpha: 0.3),
             spreadRadius: isFeatured ? 4 : 1,
             offset: Offset(0, isFeatured ? 6 : 3),
           ),
         ],
-        border: isFeatured ? Border.all(color: Colors.black.withOpacity(0.2), width: 1.5) : null,
+        border: isFeatured
+            ? Border.all(color: Colors.black.withValues(alpha: 0.2), width: 1.5)
+            : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -445,9 +457,10 @@ class _PackagesListState extends State<PackagesList> {
             Align(
               alignment: Alignment.topRight,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.15),
+                  color: Colors.black.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: const TextWidget(
@@ -459,7 +472,6 @@ class _PackagesListState extends State<PackagesList> {
               ),
             ),
           if (isFeatured) const SizedBox(height: 5),
-
           TextWidget(
             text: capitalizeWords(package.name),
             fontSize: 20,
@@ -469,7 +481,6 @@ class _PackagesListState extends State<PackagesList> {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 12),
-
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisAlignment: MainAxisAlignment.start,
@@ -494,15 +505,17 @@ class _PackagesListState extends State<PackagesList> {
                 child: TextWidget(
                   text: '/${package.duration}d',
                   fontSize: 13,
-                  color: subtitleColor.withOpacity(isFeatured ? 0.9 : 0.7),
+                  color:
+                      subtitleColor.withValues(alpha: isFeatured ? 0.9 : 0.7),
                   weight: FontWeight.w500,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 15),
-
-          ...package.offers.where((offer) => offer.trim().isNotEmpty).map((offerText) {
+          ...package.offers
+              .where((offer) => offer.trim().isNotEmpty)
+              .map((offerText) {
             return _buildCheckMark(
               text: capitalizeWords(offerText),
               isChecked: true,
@@ -510,23 +523,27 @@ class _PackagesListState extends State<PackagesList> {
               isOffer: true,
               textColor: featureTextColor,
             );
-          }).toList(),
-
+          }),
           if (package.offers.where((o) => o.trim().isNotEmpty).isNotEmpty &&
-              KNOWN_ENTITIES_ORDERED.any((entity) => package.parsedEntities.contains(entity.toLowerCase())))
+              knownEntities.any((entity) =>
+                  package.parsedEntities.contains(entity.toLowerCase())))
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8.0),
               child: Divider(
-                color: isFeatured ? Colors.black.withOpacity(0.2) : Colors.white.withOpacity(0.15),
+                color: isFeatured
+                    ? Colors.black.withValues(alpha: 0.2)
+                    : Colors.white.withValues(alpha: 0.15),
                 thickness: 1,
               ),
             ),
-
-          ...KNOWN_ENTITIES_ORDERED.map((entityKey) {
-            bool isIncluded = package.parsedEntities.contains(entityKey.toLowerCase());
+          ...knownEntities.map((entityKey) {
+            bool isIncluded =
+                package.parsedEntities.contains(entityKey.toLowerCase());
             String displayText = entityKey
                 .split(' ')
-                .map((word) => word.isNotEmpty ? word[0].toUpperCase() + word.substring(1) : '')
+                .map((word) => word.isNotEmpty
+                    ? word[0].toUpperCase() + word.substring(1)
+                    : '')
                 .join(' ');
             return _buildCheckMark(
               text: displayText,
@@ -535,9 +552,8 @@ class _PackagesListState extends State<PackagesList> {
               isOffer: false,
               textColor: featureTextColor,
             );
-          }).toList(),
+          }),
           const SizedBox(height: 25),
-
           Center(
             child: ButtonWidget(
               height: 40,
@@ -545,22 +561,25 @@ class _PackagesListState extends State<PackagesList> {
               verticalPadding: 0,
               borderRadius: BorderRadius.circular(20),
               backgroundColor: buttonBackgroundColor,
-              onPressed: isLoading ? null : () => _handleGetNowPressed(context, package),
+              onPressed: isLoading
+                  ? null
+                  : () => _handleGetNowPressed(context, package),
               child: isLoading
                   ? SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  valueColor: AlwaysStoppedAnimation<Color>(buttonContentColor),
-                ),
-              )
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        valueColor:
+                            AlwaysStoppedAnimation<Color>(buttonContentColor),
+                      ),
+                    )
                   : TextWidget(
-                text: 'Get Now',
-                fontSize: 15,
-                weight: FontWeight.w700,
-                color: buttonContentColor,
-              ),
+                      text: 'Get Now',
+                      fontSize: 15,
+                      weight: FontWeight.w700,
+                      color: buttonContentColor,
+                    ),
             ),
           ),
         ],
@@ -576,16 +595,23 @@ class _PackagesListState extends State<PackagesList> {
     required Color textColor,
   }) {
     Color iconColor;
-    String iconAsset = isChecked ? Assets.svgs.checkMark : Assets.svgs.closeMark;
+    String iconAsset =
+        isChecked ? Assets.svgs.checkMark : Assets.svgs.closeMark;
 
     if (isChecked) {
       if (isOffer) {
-        iconColor = isFeatured ? Colors.black.withOpacity(0.7) : Colors.amber.shade700;
+        iconColor = isFeatured
+            ? Colors.black.withValues(alpha: 0.7)
+            : Colors.amber.shade700;
       } else {
-        iconColor = isFeatured ? Colors.black.withOpacity(0.7) : Colors.greenAccent.shade400;
+        iconColor = isFeatured
+            ? Colors.black.withValues(alpha: 0.7)
+            : Colors.greenAccent.shade400;
       }
     } else {
-      iconColor = isFeatured ? Colors.black.withOpacity(0.5) : Colors.redAccent.shade200.withOpacity(0.8);
+      iconColor = isFeatured
+          ? Colors.black.withValues(alpha: 0.5)
+          : Colors.redAccent.shade200.withValues(alpha: 0.8);
     }
 
     return Padding(

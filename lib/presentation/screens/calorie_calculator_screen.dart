@@ -16,7 +16,8 @@ class CalorieCalculatorScreen extends StatelessWidget {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const TextWidget(text: 'Calorie Calculator', color: Colors.white, fontSize: 20),
+        title: const TextWidget(
+            text: 'Calorie Calculator', color: Colors.white, fontSize: 20),
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
@@ -40,13 +41,17 @@ class CalorieCalculatorScreen extends StatelessWidget {
             },
             builder: (context, state) {
               if (state is CalorieCalculatorLoading) {
-                return const Center(child: CircularProgressIndicator(color: ColorName.primaryColor));
+                return const Center(
+                    child: CircularProgressIndicator(
+                        color: ColorName.primaryColor));
               }
               if (state is CalorieCalculatorLoaded) {
                 return CalorieResultScreen(
                   result: state.result,
                   onReset: () {
-                    context.read<CalorieCalculatorBloc>().add(ResetCalorieCalculator());
+                    context
+                        .read<CalorieCalculatorBloc>()
+                        .add(ResetCalorieCalculator());
                   },
                 );
               }
@@ -80,16 +85,17 @@ class _CalorieInputFormState extends State<_CalorieInputForm> {
     _ageController.dispose();
     super.dispose();
   }
+
   void _calculate() {
     if (_formKey.currentState!.validate()) {
       context.read<CalorieCalculatorBloc>().add(
-        CalculateCalorie(
-          weight: double.parse(_weightController.text),
-          height: double.parse(_heightController.text),
-          age: int.parse(_ageController.text),
-          gender: _gender,
-        ),
-      );
+            CalculateCalorie(
+              weight: double.parse(_weightController.text),
+              height: double.parse(_heightController.text),
+              age: int.parse(_ageController.text),
+              gender: _gender,
+            ),
+          );
     }
   }
 
@@ -104,15 +110,18 @@ class _CalorieInputFormState extends State<_CalorieInputForm> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const TextWidget(
-                  text: "Tell us about yourself", fontSize: 28, weight: FontWeight.bold, color: Colors.white),
+                  text: "Tell us about yourself",
+                  fontSize: 28,
+                  weight: FontWeight.bold,
+                  color: Colors.white),
               const SizedBox(height: 8),
               const TextWidget(
-                  text: "To calculate your daily calorie needs.", color: Colors.white70, fontSize: 16),
+                  text: "To calculate your daily calorie needs.",
+                  color: Colors.white70,
+                  fontSize: 16),
               const SizedBox(height: 30),
-
               _buildGenderSelector(),
               const SizedBox(height: 20),
-
               _buildTextFormField(
                 controller: _weightController,
                 label: 'Weight (kg)',
@@ -132,10 +141,10 @@ class _CalorieInputFormState extends State<_CalorieInputForm> {
                 incrementValue: 1,
               ),
               const SizedBox(height: 40),
-
               ButtonWidget(
                 onPressed: _calculate,
-                child: const TextWidget(text: 'Calculate My Calories', fontSize: 18),
+                child: const TextWidget(
+                    text: 'Calculate My Calories', fontSize: 18),
               ),
             ],
           ),
@@ -181,7 +190,9 @@ class _CalorieInputFormState extends State<_CalorieInputForm> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
-          color: isSelected ? ColorName.primaryColor : Colors.white.withOpacity(0.1),
+          color: isSelected
+              ? ColorName.primaryColor
+              : Colors.white.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected ? ColorName.primaryColor : Colors.white24,
@@ -190,9 +201,14 @@ class _CalorieInputFormState extends State<_CalorieInputForm> {
         ),
         child: Column(
           children: [
-            Icon(icon, size: 36, color: isSelected ? ColorName.darkColor : Colors.white),
+            Icon(icon,
+                size: 36,
+                color: isSelected ? ColorName.darkColor : Colors.white),
             const SizedBox(height: 8),
-            TextWidget(text: label, weight: FontWeight.w600, color: isSelected ? ColorName.darkColor : Colors.white),
+            TextWidget(
+                text: label,
+                weight: FontWeight.w600,
+                color: isSelected ? ColorName.darkColor : Colors.white),
           ],
         ),
       ),
@@ -205,17 +221,19 @@ class _CalorieInputFormState extends State<_CalorieInputForm> {
     bool isIntegerOnly = false,
     double incrementValue = 1.0,
   }) {
-
     void adjustValue(bool increment) {
       double currentValue = double.tryParse(controller.text) ?? 0;
-      double newValue = increment ? currentValue + incrementValue : currentValue - incrementValue;
+      double newValue = increment
+          ? currentValue + incrementValue
+          : currentValue - incrementValue;
 
       if (newValue < 0) newValue = 0;
 
       if (isIntegerOnly) {
         controller.text = newValue.round().toString();
       } else {
-        controller.text = newValue.toStringAsFixed(newValue.truncateToDouble() == newValue ? 0 : 1);
+        controller.text = newValue
+            .toStringAsFixed(newValue.truncateToDouble() == newValue ? 0 : 1);
       }
       _formKey.currentState?.validate();
     }
@@ -226,23 +244,22 @@ class _CalorieInputFormState extends State<_CalorieInputForm> {
       keyboardType: isIntegerOnly
           ? TextInputType.number
           : const TextInputType.numberWithOptions(decimal: true),
-      style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+      style: const TextStyle(
+          color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Colors.white70, fontWeight: FontWeight.normal),
+        labelStyle: const TextStyle(
+            color: Colors.white70, fontWeight: FontWeight.normal),
         filled: true,
-        fillColor: Colors.white.withOpacity(0.1),
-
+        fillColor: Colors.white.withValues(alpha: 0.1),
         prefixIcon: IconButton(
           icon: const Icon(Icons.remove, color: Colors.white70),
           onPressed: () => adjustValue(false),
         ),
-
         suffixIcon: IconButton(
           icon: const Icon(Icons.add, color: Colors.white70),
           onPressed: () => adjustValue(true),
         ),
-
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: Colors.white24),

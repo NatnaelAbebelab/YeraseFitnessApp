@@ -54,7 +54,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
                 SvgPicture.asset(
                   Assets.svgs.yeraseIcon,
                   width: 34,
-                  color: ColorName.primaryColor,
+                  colorFilter: ColorFilter.mode(ColorName.primaryColor, BlendMode.srcIn),
                   height: 39,
                 )
               ],
@@ -67,7 +67,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
     );
   }
 
-  _buildMainPage() {
+  Expanded _buildMainPage() {
     return Expanded(
       child: SingleChildScrollView(
         child: Column(
@@ -173,7 +173,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
     );
   }
 
-  _buildFilterButton({
+  Padding _buildFilterButton({
     required String icon,
     required String text,
     required Function() onPressed,

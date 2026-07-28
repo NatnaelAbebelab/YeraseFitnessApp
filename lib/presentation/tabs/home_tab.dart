@@ -71,7 +71,7 @@ class _HomeTabState extends State<HomeTab> {
               SvgPicture.asset(
                 Assets.svgs.yeraseIcon,
                 width: 34,
-                color: ColorName.primaryColor,
+                colorFilter: ColorFilter.mode(ColorName.primaryColor, BlendMode.srcIn),
                 height: 39,
               )
             ],
@@ -99,7 +99,7 @@ class _HomeTabState extends State<HomeTab> {
                 ),
                 InkWell(
                   onTap: () {
-                    context.goNamed('shell_courses');
+                    context.goNamed(RouteName.shellCourses);
                   },
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
@@ -134,7 +134,8 @@ class _HomeTabState extends State<HomeTab> {
                     itemCount: state.courses.length,
                     itemBuilder: (context, index) {
                       return CourseCardWidgets(
-                        imagePath: getCourseThumbnailUrl + state.courses[index].thumbnail,
+                        imagePath: getCourseThumbnailUrl +
+                            state.courses[index].thumbnail,
                         title: state.courses[index].title,
                         categoryName: state.courses[index].categoryName,
                         durationInMinutes: state.courses[index].totalDuration,
@@ -143,7 +144,9 @@ class _HomeTabState extends State<HomeTab> {
                         onTab: () {
                           context.pushNamed(
                             RouteName.courseDetail,
-                            pathParameters: {'courseId': state.courses[index].id},
+                            pathParameters: {
+                              'courseId': state.courses[index].id
+                            },
                           );
                         },
                       );
@@ -188,7 +191,7 @@ class _HomeTabState extends State<HomeTab> {
                     ),
                     text: 'Courses',
                     onPressed: () {
-                      context.goNamed('shell_courses');
+                      context.goNamed(RouteName.shellCourses);
                     },
                   ),
                   _buildFilterButton(
@@ -221,7 +224,7 @@ class _HomeTabState extends State<HomeTab> {
                     ),
                     text: 'E-commerce',
                     onPressed: () {
-                      context.goNamed('shell_items');
+                      context.goNamed(RouteName.shellItems);
                     },
                   )
                 ],
@@ -238,7 +241,7 @@ class _HomeTabState extends State<HomeTab> {
                 ),
                 InkWell(
                   onTap: () {
-                    context.goNamed('shell_items');
+                    context.goNamed(RouteName.shellItems);
                   },
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
@@ -326,7 +329,7 @@ class _HomeTabState extends State<HomeTab> {
           const SizedBox(height: 12),
           const TextWidget(
             text:
-            'We are passionate about empowering you to achieve your fitness goals. Our app combines cutting-edge technology with expert knowledge to provide personalized workout plans, progress tracking, and wellness tips.',
+                'We are passionate about empowering you to achieve your fitness goals. Our app combines cutting-edge technology with expert knowledge to provide personalized workout plans, progress tracking, and wellness tips.',
             color: Colors.white70,
             fontSize: 16,
             lineHeight: 1.5,
@@ -378,7 +381,9 @@ class _HomeTabState extends State<HomeTab> {
     if (value.endsWith('K+') || value.endsWith('M+')) {
       numberPart = value.substring(0, value.length - 2);
       suffixPart = value.substring(value.length - 2);
-    } else if (value.endsWith('K') || value.endsWith('M') || value.endsWith('+')) {
+    } else if (value.endsWith('K') ||
+        value.endsWith('M') ||
+        value.endsWith('+')) {
       numberPart = value.substring(0, value.length - 1);
       suffixPart = value.substring(value.length - 1);
     }
@@ -427,7 +432,8 @@ class _HomeTabState extends State<HomeTab> {
     );
   }
 
-  Widget _buildMentorCard({String? imageUrl, required String name, required String title}) {
+  Widget _buildMentorCard(
+      {String? imageUrl, required String name, required String title}) {
     return SizedBox(
       width: 100.sw,
       child: Card(
@@ -441,7 +447,8 @@ class _HomeTabState extends State<HomeTab> {
               CircleAvatar(
                 radius: 50,
                 backgroundColor: const Color(0xFFD9D9D9),
-                backgroundImage: imageUrl != null ? NetworkImage(imageUrl) : null,
+                backgroundImage:
+                    imageUrl != null ? NetworkImage(imageUrl) : null,
                 child: imageUrl == null
                     ? const Icon(Icons.person, size: 50, color: Colors.grey)
                     : null,
@@ -485,7 +492,8 @@ class _HomeTabState extends State<HomeTab> {
               child: Padding(
                 padding: EdgeInsets.all(16.0),
                 child: TextWidget(
-                  text: 'No frequently asked questions available at the moment.',
+                  text:
+                      'No frequently asked questions available at the moment.',
                   color: Colors.white70,
                   fontSize: 16,
                   textAlign: TextAlign.center,
@@ -499,7 +507,8 @@ class _HomeTabState extends State<HomeTab> {
               itemCount: faqList.length,
               itemBuilder: (context, index) {
                 final item = faqList[index];
-                final bool isCurrentlyExpanded = _currentlyExpandedFAQIndex == index;
+                final bool isCurrentlyExpanded =
+                    _currentlyExpandedFAQIndex == index;
 
                 return Container(
                   margin: const EdgeInsets.symmetric(vertical: 8.0),
@@ -508,13 +517,14 @@ class _HomeTabState extends State<HomeTab> {
                     borderRadius: BorderRadius.circular(15.0),
                     boxShadow: isCurrentlyExpanded
                         ? [
-                      BoxShadow(
-                        color: ColorName.primaryColor.withOpacity(0.5),
-                        blurRadius: 8.0,
-                        spreadRadius: 1.0,
-                        offset: const Offset(0, 1),
-                      ),
-                    ]
+                            BoxShadow(
+                              color:
+                                  ColorName.primaryColor.withValues(alpha: 0.5),
+                              blurRadius: 8.0,
+                              spreadRadius: 1.0,
+                              offset: const Offset(0, 1),
+                            ),
+                          ]
                         : [],
                   ),
                   child: ClipRRect(
@@ -528,8 +538,8 @@ class _HomeTabState extends State<HomeTab> {
                       collapsedIconColor: Colors.white70,
                       tilePadding: const EdgeInsets.symmetric(
                           horizontal: 20.0, vertical: 12.0),
-                      childrenPadding: const EdgeInsets.fromLTRB(
-                          20.0, 0, 20.0, 16.0),
+                      childrenPadding:
+                          const EdgeInsets.fromLTRB(20.0, 0, 20.0, 16.0),
                       shape: const Border(),
                       collapsedShape: const Border(),
                       title: TextWidget(
@@ -554,7 +564,7 @@ class _HomeTabState extends State<HomeTab> {
                           padding: const EdgeInsets.only(top: 8.0),
                           child: TextWidget(
                             text: item.answer,
-                            color: Colors.white.withOpacity(0.85),
+                            color: Colors.white.withValues(alpha: 0.85),
                             fontSize: 14,
                             lineHeight: 1.5,
                           ),

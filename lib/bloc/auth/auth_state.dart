@@ -73,8 +73,6 @@ class CheckAuthStatusError extends AuthState {
   CheckAuthStatusError({required this.message});
 }
 
-final class LoggedOut extends AuthState {}
-
 class ChangePasswordLoading extends AuthState {}
 
 class ChangePasswordSuccess extends AuthState {}

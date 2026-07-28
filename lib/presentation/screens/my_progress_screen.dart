@@ -32,7 +32,7 @@ class _MyProgressScreenState extends State<MyProgressScreen> {
     ),
   ];
 
-  showBMICalculator() {
+  void showBMICalculator() {
     showModalBottomSheet(
       context: context,
       clipBehavior: Clip.antiAlias,
@@ -260,7 +260,7 @@ class _MyProgressScreenState extends State<MyProgressScreen> {
     );
   }
 
-  _buidMainPage() {
+  Padding _buidMainPage() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 15, vertical: 40),
       child: SingleChildScrollView(
@@ -285,7 +285,7 @@ class _MyProgressScreenState extends State<MyProgressScreen> {
                 Spacer(),
                 SvgPicture.asset(
                   Assets.svgs.yeraseIcon,
-                  color: ColorName.primaryColor,
+                  colorFilter: ColorFilter.mode(ColorName.primaryColor, BlendMode.srcIn),
                   width: 40,
                   height: 40,
                 ),

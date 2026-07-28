@@ -27,7 +27,7 @@ class LessonAccordionItem extends StatelessWidget {
     return Card(
       elevation: 2.0,
       margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 0),
-      color: ColorName.darkColor.withOpacity(0.3),
+      color: ColorName.darkColor.withValues(alpha: 0.3),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -39,19 +39,21 @@ class LessonAccordionItem extends StatelessWidget {
               Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.5),
-                      borderRadius: BorderRadius.circular(8)
-                  ),
+                      color: Colors.black.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(8)),
                   child: Center(
                     child: Column(
                       children: [
-                        Icon(Icons.lock, color: ColorName.primaryColor, size: 40),
+                        Icon(Icons.lock,
+                            color: ColorName.primaryColor, size: 40),
                         const SizedBox(height: 8),
-                        TextWidget(text: "This lesson is locked.", color: Colors.white, fontSize: 16),
+                        TextWidget(
+                            text: "This lesson is locked.",
+                            color: Colors.white,
+                            fontSize: 16),
                       ],
                     ),
-                  )
-              )
+                  ))
             else
               VimeoPlayerPlaceholder(
                 videoUrlOrId: lesson.videoId,
@@ -80,7 +82,7 @@ class LessonAccordionItem extends StatelessWidget {
             const SizedBox(height: 8),
             TextWidget(
               text: lesson.description,
-              color: Colors.white.withOpacity(0.8),
+              color: Colors.white.withValues(alpha: 0.8),
               fontSize: 14,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,

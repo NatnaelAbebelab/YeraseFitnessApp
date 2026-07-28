@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_cupertino_date_picker_fork/flutter_cupertino_date_picker_fork.dart';
 import 'package:flutter_svg/svg.dart';
@@ -51,7 +49,7 @@ class _AgeSelectorScreenState extends State<AgeSelectorScreen> {
     );
   }
 
-  _buildAgeSector() {
+  Container _buildAgeSector() {
     return Container(
       width: 100.sw,
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -61,7 +59,7 @@ class _AgeSelectorScreenState extends State<AgeSelectorScreen> {
           SvgPicture.asset(
             Assets.svgs.yeraseIcon,
             width: 60,
-            color: ColorName.primaryColor,
+            colorFilter: ColorFilter.mode(ColorName.primaryColor, BlendMode.srcIn),
           ),
           const SizedBox(height: 35),
           const TextWidget(

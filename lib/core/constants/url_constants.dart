@@ -71,3 +71,10 @@ const getEcommercePayments = '$baseUrl/users/payment-confirmation/get-user-ecomm
 const calorieCalculatorUrl = '$baseUrl/users/calorie/calculate/';
 const mealImageUrl = '$domain/media/meal/calorie/';
 
+// TODO: Replace with actual todo API endpoints once available
+const todoBaseUrl = '$baseUrl/users/todo/';
+const getAllTodosUrl = '${todoBaseUrl}get-todos/';
+const addTodoUrl = '${todoBaseUrl}add-todo/';
+const updateTodoUrl = '${todoBaseUrl}update-todo/';
+const deleteTodoUrl = '${todoBaseUrl}delete-todo/';
+

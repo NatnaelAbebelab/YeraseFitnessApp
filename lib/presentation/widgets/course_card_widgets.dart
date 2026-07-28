@@ -30,8 +30,8 @@ class CourseCardWidgets extends StatelessWidget {
     return text
         .split(' ')
         .map((word) => word.isEmpty
-        ? ''
-        : '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}')
+            ? ''
+            : '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}')
         .join(' ');
   }
 
@@ -70,7 +70,7 @@ class CourseCardWidgets extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 5,
               offset: const Offset(0, 2),
             )
@@ -108,7 +108,7 @@ class CourseCardWidgets extends StatelessWidget {
                   right: 8,
                   child: Container(
                     padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: ColorName.primaryColor,
                       borderRadius: BorderRadius.circular(8),
@@ -130,7 +130,7 @@ class CourseCardWidgets extends StatelessWidget {
                   left: 8,
                   child: Container(
                     padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: ColorName.primaryColor,
                       borderRadius: BorderRadius.circular(8),

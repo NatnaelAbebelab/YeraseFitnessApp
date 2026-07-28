@@ -39,9 +39,14 @@ class ShopFilterOptions {
     bool clearPriceRange = false,
   }) {
     return ShopFilterOptions(
-      selectedCategoryName: clearCategory ? null : selectedCategoryName ?? this.selectedCategoryName,
-      selectedCategoryId: clearCategory ? null : selectedCategoryId ?? this.selectedCategoryId,
-      selectedPriceRange: clearPriceRange ? null : selectedPriceRange ?? this.selectedPriceRange,
+      selectedCategoryName: clearCategory
+          ? null
+          : selectedCategoryName ?? this.selectedCategoryName,
+      selectedCategoryId:
+          clearCategory ? null : selectedCategoryId ?? this.selectedCategoryId,
+      selectedPriceRange: clearPriceRange
+          ? null
+          : selectedPriceRange ?? this.selectedPriceRange,
     );
   }
 }
@@ -70,11 +75,11 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
     if (!mounted) return;
     context.read<ShopCategoryBloc>().add(LoadShopCategories());
     context.read<ShopItemBloc>().add(LoadShopItems(
-      categoryId: _activeShopFilters.selectedCategoryId,
-      minPrice: _activeShopFilters.selectedPriceRange?.start.round(),
-      maxPrice: _activeShopFilters.selectedPriceRange?.end.round(),
-      isInitialLoad: true,
-    ));
+          categoryId: _activeShopFilters.selectedCategoryId,
+          minPrice: _activeShopFilters.selectedPriceRange?.start.round(),
+          maxPrice: _activeShopFilters.selectedPriceRange?.end.round(),
+          isInitialLoad: true,
+        ));
   }
 
   @override
@@ -94,12 +99,16 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
   }
 
   String? _getShopCategoryIdFromName(String? categoryName) {
-    if (categoryName == null || categoryName.isEmpty || _availableShopFilterCategories.isEmpty) return null;
+    if (categoryName == null ||
+        categoryName.isEmpty ||
+        _availableShopFilterCategories.isEmpty) return null;
     try {
-      final selectedCatModel = _availableShopFilterCategories.firstWhere((cat) => cat.name == categoryName);
+      final selectedCatModel = _availableShopFilterCategories
+          .firstWhere((cat) => cat.name == categoryName);
       return selectedCatModel.id.isNotEmpty ? selectedCatModel.id : null;
     } catch (e) {
-      log("Error finding category ID for name '$categoryName': $e", name: "ShopItemListScreen");
+      log("Error finding category ID for name '$categoryName': $e",
+          name: "ShopItemListScreen");
       return null;
     }
   }
@@ -110,28 +119,32 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
       _activeShopFilters = newFilters;
     });
     context.read<ShopItemBloc>().add(LoadShopItems(
-      categoryId: _activeShopFilters.selectedCategoryId,
-      minPrice: _activeShopFilters.selectedPriceRange?.start.round(),
-      maxPrice: _activeShopFilters.selectedPriceRange?.end.round(),
-      isInitialLoad: true,
-    ));
+          categoryId: _activeShopFilters.selectedCategoryId,
+          minPrice: _activeShopFilters.selectedPriceRange?.start.round(),
+          maxPrice: _activeShopFilters.selectedPriceRange?.end.round(),
+          isInitialLoad: true,
+        ));
   }
 
   void _showShopFilterModal() {
     if (!mounted) return;
     final categoryState = context.read<ShopCategoryBloc>().state;
-    bool areCategoriesReady = categoryState is ShopCategoryLoaded && _availableShopFilterCategories.isNotEmpty;
+    bool areCategoriesReady = categoryState is ShopCategoryLoaded &&
+        _availableShopFilterCategories.isNotEmpty;
     bool areCategoriesLoading = categoryState is ShopCategoryLoading;
 
     if (areCategoriesLoading) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Filter options are loading... Please wait.')),
+        const SnackBar(
+            content: Text('Filter options are loading... Please wait.')),
       );
       return;
     }
     if (!areCategoriesReady && !areCategoriesLoading) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Shop filter options not available. Please try again later.')),
+        const SnackBar(
+            content: Text(
+                'Shop filter options not available. Please try again later.')),
       );
       return;
     }
@@ -143,10 +156,13 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
       builder: (modalContext) {
         return ShopFilterModal(
           currentFilters: _activeShopFilters,
-          availableShopCategories: _availableShopFilterCategories.map((cat) => cat.name).toList(),
+          availableShopCategories:
+              _availableShopFilterCategories.map((cat) => cat.name).toList(),
           onApplyFilters: (updatedFilters) {
-            final categoryId = _getShopCategoryIdFromName(updatedFilters.selectedCategoryName);
-            final filtersToApply = updatedFilters.copyWith(selectedCategoryId: categoryId);
+            final categoryId =
+                _getShopCategoryIdFromName(updatedFilters.selectedCategoryName);
+            final filtersToApply =
+                updatedFilters.copyWith(selectedCategoryId: categoryId);
             _applyFiltersAndRefresh(filtersToApply);
           },
           maxPriceLimit: 50000.0,
@@ -157,7 +173,8 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final Color appBarActiveBackgroundColor = ColorName.darkColor.withOpacity(0.85);
+    final Color appBarActiveBackgroundColor =
+        ColorName.darkColor.withValues(alpha: 0.85);
     final theme = Theme.of(context);
 
     return MultiBlocListener(
@@ -169,11 +186,15 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
               setState(() {
                 _availableShopFilterCategories = categoryState.categories;
               });
-              log('Shop Filter Categories updated: ${_availableShopFilterCategories.length}', name: "ShopItemListScreen");
+              log('Shop Filter Categories updated: ${_availableShopFilterCategories.length}',
+                  name: "ShopItemListScreen");
             } else if (categoryState is ShopCategoryError) {
-              log('Failed to load shop filter options: ${categoryState.message}', name: "ShopItemListScreen", error: categoryState.message);
+              log('Failed to load shop filter options: ${categoryState.message}',
+                  name: "ShopItemListScreen", error: categoryState.message);
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Failed to load shop filter options: ${categoryState.message}')),
+                SnackBar(
+                    content: Text(
+                        'Failed to load shop filter options: ${categoryState.message}')),
               );
             }
           },
@@ -182,13 +203,16 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
           listener: (context, itemState) {
             if (!mounted) return;
             if (itemState is ShopItemError && itemState.items.isEmpty) {
-              log("ShopItemListScreen: ShopItemBloc emitted ShopItemError with no items: ${itemState.message}", name: "ShopItemListScreen", error: itemState.message);
-              ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(itemState.message, style: const TextStyle(color: Colors.white)), backgroundColor: theme.colorScheme.error)
-              );
+              log("ShopItemListScreen: ShopItemBloc emitted ShopItemError with no items: ${itemState.message}",
+                  name: "ShopItemListScreen", error: itemState.message);
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text(itemState.message,
+                      style: const TextStyle(color: Colors.white)),
+                  backgroundColor: theme.colorScheme.error));
             }
             if (itemState is ShopItemLoaded) {
-              log("ShopItemListScreen: ShopItemBloc emitted ShopItemLoaded with ${itemState.items.length} items. HasMore: ${itemState.hasMore}", name: "ShopItemListScreen");
+              log("ShopItemListScreen: ShopItemBloc emitted ShopItemLoaded with ${itemState.items.length} items. HasMore: ${itemState.hasMore}",
+                  name: "ShopItemListScreen");
             }
           },
         ),
@@ -196,23 +220,24 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
       child: Scaffold(
         extendBodyBehindAppBar: true,
         appBar: AppBar(
-          title: _showAppBarTitle
-              ? TextWidget(
-            text: 'Our Shop',
-            color: Colors.white,
-            fontSize: 20,
-            weight: FontWeight.w600,
-          )
-              : null,
-          backgroundColor: _showAppBarTitle ? appBarActiveBackgroundColor : Colors.transparent,
-          elevation: _showAppBarTitle ? 2.0 : 0.0,
-          shadowColor: Colors.black.withOpacity(0.3),
-          surfaceTintColor: Colors.transparent,
-          scrolledUnderElevation: _showAppBarTitle ? 3.0 : 0.0,
-          leading: IconButton(
-              icon: Icon(Icons.arrow_back_outlined),
-              onPressed: () => context.goNamed('shell_home'))
-        ),
+            title: _showAppBarTitle
+                ? TextWidget(
+                    text: 'Our Shop',
+                    color: Colors.white,
+                    fontSize: 20,
+                    weight: FontWeight.w600,
+                  )
+                : null,
+            backgroundColor: _showAppBarTitle
+                ? appBarActiveBackgroundColor
+                : Colors.transparent,
+            elevation: _showAppBarTitle ? 2.0 : 0.0,
+            shadowColor: Colors.black.withValues(alpha: 0.3),
+            surfaceTintColor: Colors.transparent,
+            scrolledUnderElevation: _showAppBarTitle ? 3.0 : 0.0,
+            leading: IconButton(
+                icon: Icon(Icons.arrow_back_outlined),
+                onPressed: () => context.goNamed(RouteName.shellHome))),
         body: Stack(
           children: [
             const Positioned.fill(child: BackgroundImageWidget()),
@@ -221,11 +246,13 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
                 if (mounted) {
                   context.read<ShopCategoryBloc>().add(LoadShopCategories());
                   context.read<ShopItemBloc>().add(LoadShopItems(
-                    categoryId: _activeShopFilters.selectedCategoryId,
-                    minPrice: _activeShopFilters.selectedPriceRange?.start.round(),
-                    maxPrice: _activeShopFilters.selectedPriceRange?.end.round(),
-                    isInitialLoad: true,
-                  ));
+                        categoryId: _activeShopFilters.selectedCategoryId,
+                        minPrice: _activeShopFilters.selectedPriceRange?.start
+                            .round(),
+                        maxPrice:
+                            _activeShopFilters.selectedPriceRange?.end.round(),
+                        isInitialLoad: true,
+                      ));
                 }
               },
               color: ColorName.primaryColor,
@@ -234,8 +261,11 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
                 builder: (context, itemState) {
                   final List<ShopItem> itemsToDisplay = itemState.items;
                   final isLoadingInitial = itemState is ShopItemInitial ||
-                      (itemState is ShopItemLoading && !itemState.isFetchingMore && itemsToDisplay.isEmpty);
-                  final isFetchingMore = itemState is ShopItemLoading && itemState.isFetchingMore;
+                      (itemState is ShopItemLoading &&
+                          !itemState.isFetchingMore &&
+                          itemsToDisplay.isEmpty);
+                  final isFetchingMore =
+                      itemState is ShopItemLoading && itemState.isFetchingMore;
 
                   return CustomScrollView(
                     controller: _scrollController,
@@ -250,32 +280,39 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
                               padding: EdgeInsets.only(
                                 left: 16.0,
                                 right: 16.0,
-                                top: kToolbarHeight + MediaQuery.of(context).padding.top + 10,
+                                top: kToolbarHeight +
+                                    MediaQuery.of(context).padding.top +
+                                    10,
                                 bottom: 8.0,
                               ),
                               child: _showAppBarTitle
                                   ? const SizedBox.shrink()
                                   : TextWidget(
-                                text: 'Discover Our Products',
-                                fontSize: 30,
-                                weight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
+                                      text: 'Discover Our Products',
+                                      fontSize: 30,
+                                      weight: FontWeight.bold,
+                                      color: Colors.white,
+                                    ),
                             ),
                           ),
                         ),
                       ),
-
                       SliverToBoxAdapter(
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16.0, vertical: 8.0),
                           child: ElevatedButton.icon(
-                            icon: Icon(Icons.filter_list, color: ColorName.darkColor),
-                            label: TextWidget(text: 'Apply Filters', color: ColorName.darkColor, weight: FontWeight.w600),
+                            icon: Icon(Icons.filter_list,
+                                color: ColorName.darkColor),
+                            label: TextWidget(
+                                text: 'Apply Filters',
+                                color: ColorName.darkColor,
+                                weight: FontWeight.w600),
                             onPressed: _showShopFilterModal,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: ColorName.primaryColor,
-                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 20, vertical: 12),
                               textStyle: const TextStyle(fontSize: 16),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(10.0),
@@ -284,12 +321,14 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
                           ),
                         ),
                       ),
-
                       if (isLoadingInitial)
                         const SliverFillRemaining(
-                          child: Center(child: CircularProgressIndicator(color: ColorName.primaryColor)),
+                          child: Center(
+                              child: CircularProgressIndicator(
+                                  color: ColorName.primaryColor)),
                         )
-                      else if (itemState is ShopItemError && itemsToDisplay.isEmpty)
+                      else if (itemState is ShopItemError &&
+                          itemsToDisplay.isEmpty)
                         SliverFillRemaining(
                           hasScrollBody: false,
                           child: Center(
@@ -297,66 +336,73 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
                               padding: const EdgeInsets.all(20.0),
                               child: TextWidget(
                                 text: itemState.message,
-                                fontSize: 16, color: Colors.white70, textAlign: TextAlign.center,
+                                fontSize: 16,
+                                color: Colors.white70,
+                                textAlign: TextAlign.center,
                               ),
                             ),
                           ),
                         )
-                      else if (itemsToDisplay.isEmpty && itemState is ShopItemLoaded)
-                          SliverFillRemaining(
-                            hasScrollBody: false,
-                            child: Center(
-                              child: Padding(
-                                padding: const EdgeInsets.all(20.0),
-                                child: TextWidget(
-                                  text: _activeShopFilters.isAnyFilterActive
-                                      ? 'No products match your current filters.\nTry adjusting or clearing them!'
-                                      : 'No products available at the moment.\nPull down to refresh.',
-                                  fontSize: 16, color: Colors.white70, textAlign: TextAlign.center,
-                                ),
-                              ),
-                            ),
-                          )
-                        else
-                          SliverPadding(
-                            padding: const EdgeInsets.all(12.0),
-                            sliver: SliverGrid(
-                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                childAspectRatio: 0.58,
-                                crossAxisSpacing: 12.0,
-                                mainAxisSpacing: 12.0,
-                              ),
-                              delegate: SliverChildBuilderDelegate(
-                                    (BuildContext context, int index) {
-                                  final item = itemsToDisplay[index];
-                                  return ShopItemCard(
-                                    key: ValueKey(item.id),
-                                    itemId: item.id,
-                                    thumbnailFilename: item.thumbnail,
-                                    name: item.name,
-                                    category: item.category,
-                                    overview: item.overview,
-                                    price: item.price,
-                                    totalQuantity: item.quantity,
-                                    totalPurchasedCount: item.totalPurchasedCount,
-                                    onTap: () => context.goNamed(
-                                      RouteName.itemsDetail,
-                                      pathParameters: {'itemId': item.id},
-                                    ),
-                                  );
-                                },
-                                childCount: itemsToDisplay.length,
+                      else if (itemsToDisplay.isEmpty &&
+                          itemState is ShopItemLoaded)
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(20.0),
+                              child: TextWidget(
+                                text: _activeShopFilters.isAnyFilterActive
+                                    ? 'No products match your current filters.\nTry adjusting or clearing them!'
+                                    : 'No products available at the moment.\nPull down to refresh.',
+                                fontSize: 16,
+                                color: Colors.white70,
+                                textAlign: TextAlign.center,
                               ),
                             ),
                           ),
-
+                        )
+                      else
+                        SliverPadding(
+                          padding: const EdgeInsets.all(12.0),
+                          sliver: SliverGrid(
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              childAspectRatio: 0.58,
+                              crossAxisSpacing: 12.0,
+                              mainAxisSpacing: 12.0,
+                            ),
+                            delegate: SliverChildBuilderDelegate(
+                              (BuildContext context, int index) {
+                                final item = itemsToDisplay[index];
+                                return ShopItemCard(
+                                  key: ValueKey(item.id),
+                                  itemId: item.id,
+                                  thumbnailFilename: item.thumbnail,
+                                  name: item.name,
+                                  category: item.category,
+                                  overview: item.overview,
+                                  price: item.price,
+                                  totalQuantity: item.quantity,
+                                  totalPurchasedCount: item.totalPurchasedCount,
+                                  onTap: () => context.goNamed(
+                                    RouteName.itemsDetail,
+                                    pathParameters: {'itemId': item.id},
+                                  ),
+                                );
+                              },
+                              childCount: itemsToDisplay.length,
+                            ),
+                          ),
+                        ),
                       if (itemsToDisplay.isNotEmpty || isFetchingMore)
                         SliverToBoxAdapter(
                           child: Center(
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 16.0),
-                              child: _buildShopShowMoreSection(itemState, isFetchingMore),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 24.0, horizontal: 16.0),
+                              child: _buildShopShowMoreSection(
+                                  itemState, isFetchingMore),
                             ),
                           ),
                         ),
@@ -372,22 +418,27 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
     );
   }
 
-  Widget _buildShopShowMoreSection(ShopItemState itemState, bool isCurrentlyFetchingMore) {
+  Widget _buildShopShowMoreSection(
+      ShopItemState itemState, bool isCurrentlyFetchingMore) {
     if (isCurrentlyFetchingMore) {
       return const SizedBox(
         height: 36,
-        child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: ColorName.primaryColor)),
+        child: Center(
+            child: CircularProgressIndicator(
+                strokeWidth: 2, color: ColorName.primaryColor)),
       );
     } else if (itemState is ShopItemLoaded && itemState.hasMore) {
       return TextButton.icon(
         onPressed: () {
-          log("ShopItemListScreen: 'Show More' TextButton tapped.", name: "ShopItemListScreen");
+          log("ShopItemListScreen: 'Show More' TextButton tapped.",
+              name: "ShopItemListScreen");
           context.read<ShopItemBloc>().add(const LoadMoreShopItems());
         },
-        icon: Icon(Icons.arrow_circle_down_outlined, color: ColorName.primaryColor.withOpacity(0.8), size: 20),
+        icon: Icon(Icons.arrow_circle_down_outlined,
+            color: ColorName.primaryColor.withValues(alpha: 0.8), size: 20),
         label: TextWidget(
           text: "Show More",
-          color: ColorName.primaryColor.withOpacity(0.9),
+          color: ColorName.primaryColor.withValues(alpha: 0.9),
           fontSize: 14,
           weight: FontWeight.w500,
         ),
@@ -400,8 +451,13 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
           overlayColor: Colors.transparent,
         ),
       );
-    } else if (itemState is ShopItemLoaded && !itemState.hasMore && itemState.items.isNotEmpty) {
-      return TextWidget(text: "You've reached the end!", color: Colors.white70.withOpacity(0.8), fontSize: 12);
+    } else if (itemState is ShopItemLoaded &&
+        !itemState.hasMore &&
+        itemState.items.isNotEmpty) {
+      return TextWidget(
+          text: "You've reached the end!",
+          color: Colors.white70.withValues(alpha: 0.8),
+          fontSize: 12);
     }
     return const SizedBox.shrink();
   }

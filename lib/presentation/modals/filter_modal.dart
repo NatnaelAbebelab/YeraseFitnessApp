@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:yerase/presentation/screens/course_list_screen.dart' show FilterOptions;
+import 'package:yerase/presentation/screens/course_list_screen.dart'
+    show FilterOptions;
 import 'package:yerase/presentation/widgets/text_widget.dart';
 import 'package:yerase/gen/colors.gen.dart';
 import 'package:yerase/utils/string_utils.dart';
@@ -31,9 +32,8 @@ class _FilterModalState extends State<FilterModal> {
   void initState() {
     super.initState();
     _tempFilters = widget.currentFilters.copyWith();
-    if (_tempFilters.selectedDurationRange == null) {
-      _tempFilters.selectedDurationRange = RangeValues(_minDuration, _maxDuration);
-    }
+    _tempFilters.selectedDurationRange ??=
+        RangeValues(_minDuration, _maxDuration);
   }
 
   String _formatDurationLabel(double value) {
@@ -49,7 +49,6 @@ class _FilterModalState extends State<FilterModal> {
   Widget build(BuildContext context) {
     final Color onDarkColor = Colors.white;
     final Color onDarkMutedColor = Colors.white70;
-
 
     return DraggableScrollableSheet(
         initialChildSize: 0.7,
@@ -90,14 +89,16 @@ class _FilterModalState extends State<FilterModal> {
                 Expanded(
                   child: ListView(
                     controller: controller,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24, vertical: 16),
                     children: [
                       _buildFilterSectionTitle('Category', onDarkMutedColor),
                       Wrap(
                         spacing: 8.0,
                         runSpacing: 8.0,
                         children: widget.dummyCategories.map((category) {
-                          final bool isSelected = _tempFilters.selectedCategory == category;
+                          final bool isSelected =
+                              _tempFilters.selectedCategory == category;
                           return ChoiceChip(
                             label: Text(capitalizeWords(category)),
                             selected: isSelected,
@@ -112,65 +113,92 @@ class _FilterModalState extends State<FilterModal> {
                             backgroundColor: Colors.grey.shade800,
                             selectedColor: ColorName.primaryColor,
                             labelStyle: TextStyle(
-                                color: isSelected ? ColorName.darkColor : onDarkMutedColor,
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal
-                            ),
+                                color: isSelected
+                                    ? ColorName.darkColor
+                                    : onDarkMutedColor,
+                                fontWeight: isSelected
+                                    ? FontWeight.bold
+                                    : FontWeight.normal),
                             checkmarkColor: ColorName.darkColor,
-                            shape: StadiumBorder(side: BorderSide(color: isSelected ? ColorName.primaryColor : Colors.grey.shade700)),
+                            shape: StadiumBorder(
+                                side: BorderSide(
+                                    color: isSelected
+                                        ? ColorName.primaryColor
+                                        : Colors.grey.shade700)),
                           );
                         }).toList(),
                       ),
                       const SizedBox(height: 24),
-
                       _buildFilterSectionTitle('Duration', onDarkMutedColor),
                       RangeSlider(
-                        values: _tempFilters.selectedDurationRange ?? RangeValues(_minDuration, _maxDuration),
+                        values: _tempFilters.selectedDurationRange ??
+                            RangeValues(_minDuration, _maxDuration),
                         min: _minDuration,
                         max: _maxDuration,
                         divisions: (_maxDuration - _minDuration) ~/ 15,
                         labels: RangeLabels(
-                          _formatDurationLabel(_tempFilters.selectedDurationRange?.start ?? _minDuration),
-                          _formatDurationLabel(_tempFilters.selectedDurationRange?.end ?? _maxDuration),
+                          _formatDurationLabel(
+                              _tempFilters.selectedDurationRange?.start ??
+                                  _minDuration),
+                          _formatDurationLabel(
+                              _tempFilters.selectedDurationRange?.end ??
+                                  _maxDuration),
                         ),
                         onChanged: (RangeValues values) {
                           setState(() {
-                            _tempFilters = _tempFilters.copyWith(selectedDurationRange: values);
+                            _tempFilters = _tempFilters.copyWith(
+                                selectedDurationRange: values);
                           });
                         },
                         activeColor: ColorName.primaryColor,
-                        inactiveColor: ColorName.primaryColor.withOpacity(0.3),
+                        inactiveColor:
+                            ColorName.primaryColor.withValues(alpha: 0.3),
                       ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(_formatDurationLabel(_tempFilters.selectedDurationRange?.start ?? _minDuration), style: TextStyle(color: onDarkMutedColor, fontSize: 12)),
-                          Text(_formatDurationLabel(_tempFilters.selectedDurationRange?.end ?? _maxDuration), style: TextStyle(color: onDarkMutedColor, fontSize: 12)),
+                          Text(
+                              _formatDurationLabel(
+                                  _tempFilters.selectedDurationRange?.start ??
+                                      _minDuration),
+                              style: TextStyle(
+                                  color: onDarkMutedColor, fontSize: 12)),
+                          Text(
+                              _formatDurationLabel(
+                                  _tempFilters.selectedDurationRange?.end ??
+                                      _maxDuration),
+                              style: TextStyle(
+                                  color: onDarkMutedColor, fontSize: 12)),
                         ],
                       ),
                       const SizedBox(height: 24),
-
-                      _buildFilterSectionTitle('Certification', onDarkMutedColor),
+                      _buildFilterSectionTitle(
+                          'Certification', onDarkMutedColor),
                       SwitchListTile(
-                        title: TextWidget(text:'Offers Certification', color: onDarkColor, fontSize: 16),
+                        title: TextWidget(
+                            text: 'Offers Certification',
+                            color: onDarkColor,
+                            fontSize: 16),
                         value: _tempFilters.wantsCertification ?? false,
                         onChanged: (bool value) {
                           setState(() {
-                            _tempFilters = _tempFilters.copyWith(wantsCertification: value);
+                            _tempFilters = _tempFilters.copyWith(
+                                wantsCertification: value);
                           });
                         },
-                        activeColor: ColorName.primaryColor,
+                        activeThumbColor: ColorName.primaryColor,
                         inactiveTrackColor: Colors.grey.shade700,
                         tileColor: Colors.transparent,
                         contentPadding: EdgeInsets.zero,
                       ),
                       const SizedBox(height: 24),
-
                       _buildFilterSectionTitle('Language', onDarkMutedColor),
                       Wrap(
                         spacing: 8.0,
                         runSpacing: 8.0,
                         children: widget.dummyLanguages.map((language) {
-                          final bool isSelected = _tempFilters.selectedLanguage == language;
+                          final bool isSelected =
+                              _tempFilters.selectedLanguage == language;
                           return ChoiceChip(
                             label: Text(language),
                             selected: isSelected,
@@ -185,11 +213,18 @@ class _FilterModalState extends State<FilterModal> {
                             backgroundColor: Colors.grey.shade800,
                             selectedColor: ColorName.primaryColor,
                             labelStyle: TextStyle(
-                                color: isSelected ? ColorName.darkColor : onDarkMutedColor,
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal
-                            ),
+                                color: isSelected
+                                    ? ColorName.darkColor
+                                    : onDarkMutedColor,
+                                fontWeight: isSelected
+                                    ? FontWeight.bold
+                                    : FontWeight.normal),
                             checkmarkColor: ColorName.darkColor,
-                            shape: StadiumBorder(side: BorderSide(color: isSelected ? ColorName.primaryColor : Colors.grey.shade700)),
+                            shape: StadiumBorder(
+                                side: BorderSide(
+                                    color: isSelected
+                                        ? ColorName.primaryColor
+                                        : Colors.grey.shade700)),
                           );
                         }).toList(),
                       ),
@@ -206,16 +241,20 @@ class _FilterModalState extends State<FilterModal> {
                           onPressed: () {
                             setState(() {
                               _tempFilters = FilterOptions();
-                              _tempFilters.selectedDurationRange ??= RangeValues(_minDuration, _maxDuration);
+                              _tempFilters.selectedDurationRange ??=
+                                  RangeValues(_minDuration, _maxDuration);
                             });
                           },
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 14),
-                            side: BorderSide(color: Colors.white70.withOpacity(0.5)),
+                            side: BorderSide(
+                                color: Colors.white70.withValues(alpha: 0.5)),
                             foregroundColor: onDarkMutedColor,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12)),
                           ),
-                          child: const Text('Reset', style: TextStyle(fontWeight: FontWeight.bold)),
+                          child: const Text('Reset',
+                              style: TextStyle(fontWeight: FontWeight.bold)),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -229,9 +268,11 @@ class _FilterModalState extends State<FilterModal> {
                             backgroundColor: ColorName.primaryColor,
                             foregroundColor: ColorName.darkColor,
                             padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12)),
                           ),
-                          child: const Text('Apply Filters', style: TextStyle(fontWeight: FontWeight.bold)),
+                          child: const Text('Apply Filters',
+                              style: TextStyle(fontWeight: FontWeight.bold)),
                         ),
                       ),
                     ],

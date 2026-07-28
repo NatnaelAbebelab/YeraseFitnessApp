@@ -37,10 +37,13 @@ class AudiobookListItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isPlaying = isActive && playbackStatus == PlaybackUiStatus.playing;
+    final bool isPlaying =
+        isActive && playbackStatus == PlaybackUiStatus.playing;
     final bool isPaused = isActive && playbackStatus == PlaybackUiStatus.paused;
-    final bool isLoading = isActive && playbackStatus == PlaybackUiStatus.loading;
-    final bool isCompleted = isActive && playbackStatus == PlaybackUiStatus.completed;
+    final bool isLoading =
+        isActive && playbackStatus == PlaybackUiStatus.loading;
+    final bool isCompleted =
+        isActive && playbackStatus == PlaybackUiStatus.completed;
 
     IconData iconData;
     Color iconColor = Colors.white70;
@@ -48,7 +51,7 @@ class AudiobookListItemWidget extends StatelessWidget {
 
     if (isLoading) {
       iconData = Icons.hourglass_empty_rounded;
-      iconColor = ColorName.primaryColor.withOpacity(0.7);
+      iconColor = ColorName.primaryColor.withValues(alpha: 0.7);
     } else if (isPlaying) {
       iconData = Icons.pause_circle_filled_rounded;
       iconColor = ColorName.primaryColor;
@@ -68,13 +71,17 @@ class AudiobookListItemWidget extends StatelessWidget {
 
     return Card(
       key: ValueKey(audiobook.id),
-      color: isActive ? ColorName.darkColor.withOpacity(0.9) : ColorName.darkColor.withOpacity(0.7),
+      color: isActive
+          ? ColorName.darkColor.withValues(alpha: 0.9)
+          : ColorName.darkColor.withValues(alpha: 0.7),
       elevation: isActive ? 5 : 2,
       margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 0),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
         side: BorderSide(
-          color: isActive ? ColorName.primaryColor.withOpacity(0.5) : Colors.transparent,
+          color: isActive
+              ? ColorName.primaryColor.withValues(alpha: 0.5)
+              : Colors.transparent,
           width: 1,
         ),
       ),
@@ -93,10 +100,12 @@ class AudiobookListItemWidget extends StatelessWidget {
                   child: CachedNetworkImage(
                     imageUrl: thumbnailUrl,
                     fit: BoxFit.cover,
-                    placeholder: (context, url) => Container(color: Colors.grey[850]),
+                    placeholder: (context, url) =>
+                        Container(color: Colors.grey[850]),
                     errorWidget: (context, url, error) => Container(
                       color: Colors.grey[800],
-                      child: const Icon(Icons.music_note_rounded, color: Colors.white30, size: 40),
+                      child: const Icon(Icons.music_note_rounded,
+                          color: Colors.white30, size: 40),
                     ),
                   ),
                 ),
@@ -116,7 +125,8 @@ class AudiobookListItemWidget extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 3.0),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8.0, vertical: 3.0),
                       decoration: BoxDecoration(
                         color: ColorName.primaryColor,
                         borderRadius: BorderRadius.circular(12.0),
@@ -130,8 +140,9 @@ class AudiobookListItemWidget extends StatelessWidget {
                     ),
                     const SizedBox(height: 5),
                     TextWidget(
-                      text: 'Duration: ${_formatAudioDurationListItem(Duration(seconds: audiobook.duration))}',
-                      color: Colors.white.withOpacity(0.55),
+                      text:
+                          'Duration: ${_formatAudioDurationListItem(Duration(seconds: audiobook.duration))}',
+                      color: Colors.white.withValues(alpha: 0.55),
                       fontSize: 12.5,
                     ),
                   ],
@@ -143,7 +154,8 @@ class AudiobookListItemWidget extends StatelessWidget {
                   padding: const EdgeInsets.all(8),
                   width: iconSize + 4,
                   height: iconSize + 4,
-                  child: const CircularProgressIndicator(strokeWidth: 2.5, color: ColorName.primaryColor),
+                  child: const CircularProgressIndicator(
+                      strokeWidth: 2.5, color: ColorName.primaryColor),
                 )
               else
                 IconButton(

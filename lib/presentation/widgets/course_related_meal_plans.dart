@@ -61,7 +61,9 @@ class MealPlansSectionWidget extends StatelessWidget {
     required BuildContext context,
     required MealPlan mealPlan,
   }) {
-    final String course = mealPlan.courseName.isNotEmpty == true ? mealPlan.courseName : "General";
+    final String course = mealPlan.courseName.isNotEmpty == true
+        ? mealPlan.courseName
+        : "General";
 
     return SizedBox(
       width: 200,
@@ -85,12 +87,15 @@ class MealPlansSectionWidget extends StatelessWidget {
                     placeholder: (context, url) => Container(
                       color: Colors.grey[300],
                       child: const Center(
-                        child: CircularProgressIndicator(strokeWidth: 2, color: ColorName.primaryColor),
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: ColorName.primaryColor),
                       ),
                     ),
                     errorWidget: (context, url, error) => Container(
                       color: Colors.grey[200],
-                      child: Center(child: Icon(Icons.broken_image_outlined, color: Colors.grey[600], size: 40)),
+                      child: Center(
+                          child: Icon(Icons.broken_image_outlined,
+                              color: Colors.grey[600], size: 40)),
                     ),
                   ),
                 ),
@@ -98,18 +103,18 @@ class MealPlansSectionWidget extends StatelessWidget {
                   top: 8.0,
                   right: 8.0,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                        color: ColorName.primaryColor.withOpacity(0.85),
+                        color: ColorName.primaryColor.withValues(alpha: 0.85),
                         borderRadius: BorderRadius.circular(8),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
+                            color: Colors.black.withValues(alpha: 0.2),
                             blurRadius: 3,
                             offset: const Offset(0, 1),
                           )
-                        ]
-                    ),
+                        ]),
                     child: TextWidget(
                       text: capitalizeWords(course),
                       fontSize: 10,
@@ -144,7 +149,7 @@ class MealPlansSectionWidget extends StatelessWidget {
                         TextWidget(
                           text: mealPlan.overview.capitalizeFirstLetter(),
                           fontSize: 12,
-                          color: Colors.black.withOpacity(0.7),
+                          color: Colors.black.withValues(alpha: 0.7),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -156,13 +161,14 @@ class MealPlansSectionWidget extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.restaurant_menu_outlined, size: 16, color: ColorName.primaryColor),
+                            const Icon(Icons.restaurant_menu_outlined,
+                                size: 16, color: ColorName.primaryColor),
                             const SizedBox(width: 5),
                             TextWidget(
                               text: '${mealPlan.recipeCount} recipes',
                               fontSize: 12,
                               weight: FontWeight.w500,
-                              color: Colors.black.withOpacity(0.8),
+                              color: Colors.black.withValues(alpha: 0.8),
                             ),
                           ],
                         ),

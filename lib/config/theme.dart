@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:yerase/gen/colors.gen.dart';
 
-themeData() {
+ThemeData themeData() {
   return ThemeData(
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(

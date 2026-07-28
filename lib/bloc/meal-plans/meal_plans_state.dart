@@ -27,15 +27,6 @@ class MealPlansLoaded extends MealPlanState {
   List<Object?> get props => [mealPlans];
 }
 
-class MealPlanLoaded extends MealPlanState {
-  final MealPlan mealPlan;
-
-  const MealPlanLoaded({required this.mealPlan});
-
-  @override
-  List<Object?> get props => [mealPlan];
-}
-
 class MealPlanError extends MealPlanState {
   final String message;
 

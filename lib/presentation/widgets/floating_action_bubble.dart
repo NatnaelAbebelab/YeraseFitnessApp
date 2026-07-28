@@ -29,8 +29,8 @@ class BubbleMenu extends StatelessWidget {
       shape: const StadiumBorder(),
       padding: const EdgeInsets.only(top: 11, bottom: 13, left: 32, right: 32),
       color: item.bubbleColor,
-      splashColor: Colors.grey.withOpacity(0.1),
-      highlightColor: Colors.grey.withOpacity(0.1),
+      splashColor: Colors.grey.withValues(alpha: 0.1),
+      highlightColor: Colors.grey.withValues(alpha: 0.1),
       elevation: 2,
       highlightElevation: 2,
       disabledColor: item.bubbleColor,
@@ -68,7 +68,7 @@ class FloatingActionBubble extends AnimatedWidget {
     required this.onPress,
     required this.iconColor,
     required this.backGroundColor,
-    required Animation animation,
+    required Animation<double> animation,
     this.heroTag,
     this.iconData,
     this.animatedIconData,
@@ -84,7 +84,7 @@ class FloatingActionBubble extends AnimatedWidget {
   final Color iconColor;
   final Color backGroundColor;
 
-  get _animation => listenable;
+  Animation<double> get _animation => listenable as Animation<double>;
 
   Widget buildItem(BuildContext context, int index) {
     final screenWidth = MediaQuery.of(context).size.width;

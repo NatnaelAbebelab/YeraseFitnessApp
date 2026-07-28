@@ -21,15 +21,14 @@ class SignupScreen extends StatefulWidget {
   State<SignupScreen> createState() => _SignupScreenState();
 }
 
-class _SignupScreenState extends State<SignupScreen> with SingleTickerProviderStateMixin {
+class _SignupScreenState extends State<SignupScreen>
+    with SingleTickerProviderStateMixin {
   final emailController = TextEditingController();
   final phoneNumberController = TextEditingController();
   final passwordController = TextEditingController();
   final firstNameController = TextEditingController();
   final lastNameController = TextEditingController();
   final signupFormKey = GlobalKey<FormState>();
-
-  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -113,7 +112,9 @@ class _SignupScreenState extends State<SignupScreen> with SingleTickerProviderSt
                 validator: (value) {
                   if (value!.isEmpty) {
                     return 'Email is required';
-                  } else if (!RegExp(r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$").hasMatch(value)) {
+                  } else if (!RegExp(
+                          r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")
+                      .hasMatch(value)) {
                     return 'Please enter a valid email';
                   }
                   return null;
@@ -135,12 +136,16 @@ class _SignupScreenState extends State<SignupScreen> with SingleTickerProviderSt
 
                   final normalized = value.replaceAll(RegExp(r'[\s\-]'), '');
 
-                  if (normalized.startsWith('09') || normalized.startsWith('07')) {
-                    if (normalized.length != 10 || !RegExp(r'^\d{10}$').hasMatch(normalized)) {
+                  if (normalized.startsWith('09') ||
+                      normalized.startsWith('07')) {
+                    if (normalized.length != 10 ||
+                        !RegExp(r'^\d{10}$').hasMatch(normalized)) {
                       return 'Phone number must start with 09 or 07 and be exactly 10 digits';
                     }
-                  } else if (normalized.startsWith('+2519') || normalized.startsWith('+2517')) {
-                    if (normalized.length != 13 || !RegExp(r'^\+251[79]\d{8}$').hasMatch(normalized)) {
+                  } else if (normalized.startsWith('+2519') ||
+                      normalized.startsWith('+2517')) {
+                    if (normalized.length != 13 ||
+                        !RegExp(r'^\+251[79]\d{8}$').hasMatch(normalized)) {
                       return 'Phone number must start with +2519 or +2517 and be exactly 13 characters';
                     }
                   } else {

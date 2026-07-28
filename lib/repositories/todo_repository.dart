@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:dartz/dartz.dart';
 import 'package:http_interceptor/http_interceptor.dart';
 import 'package:yerase/core/exceptions/failure.dart';
+import '../core/constants/url_constants.dart';
 import '../data/todo_model.dart';
 
 class TodoRepository {
@@ -12,7 +13,7 @@ class TodoRepository {
 
   Future<Either<Failure, List<TodoModel>>> getAllTodos() async {
     try {
-      final response = await client.get(Uri.parse(''));
+      final response = await client.get(Uri.parse(getAllTodosUrl));
 
       if (response.statusCode == 200) {
         final dynamic responseData = jsonDecode(response.body);
@@ -49,7 +50,7 @@ class TodoRepository {
 
   Future<Either<Failure, TodoModel>> addTodo(TodoModel todo) async {
     try {
-      final Uri url = Uri.parse('');
+      final Uri url = Uri.parse(addTodoUrl);
       final body = jsonEncode(todo.toMap());
 
       final response = await client.post(
@@ -82,7 +83,7 @@ class TodoRepository {
       return Left(Failure('Failed to update todo: Todo ID is missing.'));
     }
     try {
-      final Uri url = Uri.parse('');
+      final Uri url = Uri.parse(updateTodoUrl);
       final body = jsonEncode(todo.toMap());
 
       final response = await client.put(
@@ -115,7 +116,7 @@ class TodoRepository {
       return Left(Failure('Failed to delete todo: Todo ID is missing.'));
     }
     try {
-      final Uri url = Uri.parse('');
+      final Uri url = Uri.parse('$deleteTodoUrl$todoId');
 
       final response = await client.delete(url);
       if (response.statusCode == 200 || response.statusCode == 204) {

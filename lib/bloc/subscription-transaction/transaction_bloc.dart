@@ -46,7 +46,7 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
           String errorMessage;
           try {
             final String reasonMessage = failure.reason;
-            errorMessage = reasonMessage ?? 'Unknown profile fetch error';
+            errorMessage = reasonMessage;
             log('[TransactionBloc] Failed to fetch user profile: $errorMessage');
           } catch (e) {
             log('[TransactionBloc] Error while retrieving failure reason: $e');

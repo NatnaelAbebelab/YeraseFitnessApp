@@ -10,7 +10,8 @@ import 'package:yerase/gen/colors.gen.dart';
 import 'package:yerase/presentation/widgets/text_widget.dart';
 import '../../bloc/auth/auth_bloc.dart';
 import '../widgets/confirmation_dialog_bottom_sheet.dart';
-import '../widgets/floating_action_bubble.dart' show Bubble, FloatingActionBubble;
+import '../widgets/floating_action_bubble.dart'
+    show Bubble, FloatingActionBubble;
 
 class ScaffoldWithNavBar extends StatefulWidget {
   final Widget child;
@@ -23,20 +24,20 @@ class ScaffoldWithNavBar extends StatefulWidget {
 
 class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
     with SingleTickerProviderStateMixin {
-  int selectedDrawerindex = 0;
   late Animation<double> _animation;
   late AnimationController _animationController;
 
   @override
   void initState() {
     super.initState();
+    context.read<AuthBloc>().add(CheckAuthStatus());
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 260),
     );
 
     final curvedAnimation =
-    CurvedAnimation(curve: Curves.easeInOut, parent: _animationController);
+        CurvedAnimation(curve: Curves.easeInOut, parent: _animationController);
     _animation = Tween<double>(begin: 0, end: 1).animate(curvedAnimation);
   }
 
@@ -61,30 +62,46 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
     return 0;
   }
 
-  void _onItemTapped(int index) {    if (index == 3) {
-    _animationController.isCompleted
-        ? _animationController.reverse()
-        : _animationController.forward();
-    return;
+  int _calculateDrawerIndex(BuildContext context) {
+    final String location = GoRouterState.of(context).uri.toString();
+
+    if (location.startsWith(RouteName.courses)) return 0;
+    if (location.startsWith(RouteName.mealplans)) return 1;
+    if (location.startsWith(RouteName.audioBooks)) return 2;
+    if (location.startsWith(RouteName.items)) return 3;
+    if (location.startsWith(RouteName.cartScreen)) return 4;
+    if (location.startsWith(RouteName.wishlistScreen)) return 5;
+    if (location.startsWith(RouteName.paymentMethods)) return 6;
+    if (location.startsWith(RouteName.todo)) return 7;
+    if (location.startsWith(RouteName.profile)) return 8;
+    return -1;
   }
 
-  if (_animationController.isAnimating || _animationController.isCompleted) {
-    _animationController.reverse();
-  }
+  void _onItemTapped(int index) {
+    if (index == 3) {
+      _animationController.isCompleted
+          ? _animationController.reverse()
+          : _animationController.forward();
+      return;
+    }
 
-  if (index == _calculateSelectedIndex(context)) return;
+    if (_animationController.isAnimating || _animationController.isCompleted) {
+      _animationController.reverse();
+    }
 
-  switch (index) {
-    case 0:
-      context.goNamed('shell_home');
-      break;
-    case 1:
-      context.goNamed('shell_courses');
-      break;
-    case 2:
-      context.goNamed('shell_items');
-      break;
-  }
+    if (index == _calculateSelectedIndex(context)) return;
+
+    switch (index) {
+      case 0:
+        context.goNamed(RouteName.shellHome);
+        break;
+      case 1:
+        context.goNamed(RouteName.shellCourses);
+        break;
+      case 2:
+        context.goNamed(RouteName.shellItems);
+        break;
+    }
   }
 
   void _showLogoutConfirmationDialog(BuildContext context) {
@@ -98,8 +115,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
       actions: [
         BottomSheetAction(
           text: 'CANCEL',
-          onPressed: () {
-          },
+          onPressed: () {},
           isPrimary: false,
         ),
         BottomSheetAction(
@@ -121,7 +137,6 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
       body: Stack(
         children: [
           widget.child,
-
           Positioned(
             bottom: 0,
             right: 0,
@@ -133,7 +148,8 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                   iconColor: Colors.black,
                   bubbleColor: ColorName.primaryColor,
                   icon: Icons.list_alt_sharp,
-                  titleStyle: const TextStyle(fontSize: 16, color: Colors.black),
+                  titleStyle:
+                      const TextStyle(fontSize: 16, color: Colors.black),
                   onPress: () {
                     _animationController.reverse();
                     context.pushNamed(RouteName.todo);
@@ -144,7 +160,8 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                   iconColor: Colors.black,
                   bubbleColor: ColorName.primaryColor,
                   icon: Icons.calculate_outlined,
-                  titleStyle: const TextStyle(fontSize: 16, color: Colors.black),
+                  titleStyle:
+                      const TextStyle(fontSize: 16, color: Colors.black),
                   onPress: () {
                     context.pushNamed(RouteName.calorieCalculator); //myProgress
                     _animationController.reverse();
@@ -190,14 +207,16 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                 const SizedBox(height: 40),
                 */
               _buildDrawerButton(
+                context,
                 0,
                 Icons.video_library_outlined,
                 'Courses',
                 onTab: () {
-                  context.goNamed('shell_courses');
+                  context.goNamed(RouteName.shellCourses);
                 },
               ),
               _buildDrawerButton(
+                context,
                 1,
                 Icons.restaurant_menu_outlined,
                 'Meal Plans',
@@ -206,6 +225,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                 },
               ),
               _buildDrawerButton(
+                context,
                 2,
                 Icons.headset_mic_outlined,
                 'Audiobooks',
@@ -214,14 +234,16 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                 },
               ),
               _buildDrawerButton(
+                context,
                 3,
                 Icons.shopping_bag_outlined,
                 'Shop',
                 onTab: () {
-                  context.goNamed('shell_items');
+                  context.goNamed(RouteName.shellItems);
                 },
               ),
               _buildDrawerButton(
+                context,
                 4,
                 Icons.shopping_cart_outlined,
                 'My Cart',
@@ -230,6 +252,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                 },
               ),
               _buildDrawerButton(
+                context,
                 5,
                 Icons.favorite_border,
                 'My Wishlist',
@@ -238,6 +261,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                 },
               ),
               _buildDrawerButton(
+                context,
                 6,
                 Icons.payment_outlined,
                 'Payment Methods',
@@ -246,6 +270,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                 },
               ),
               _buildDrawerButton(
+                context,
                 7,
                 Icons.playlist_add_check,
                 'Todo list',
@@ -254,6 +279,7 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
                 },
               ),
               _buildDrawerButton(
+                context,
                 8,
                 Icons.settings_outlined,
                 'Profile & Settings',
@@ -309,12 +335,10 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
         index: currentIndex,
         items: [
           CurvedNavigationBarItem(
-            child: Icon(
-              Icons.home_outlined,
-              //color: currentIndex == 0 ? ColorName.primaryColor : Colors.black,
-              color: ColorName.darkColor,
-              size: 28
-            ),
+            child: Icon(Icons.home_outlined,
+                //color: currentIndex == 0 ? ColorName.primaryColor : Colors.black,
+                color: ColorName.darkColor,
+                size: 28),
             label: currentIndex == 0 ? 'Home' : null,
             labelStyle: const TextStyle(
               fontSize: 14,
@@ -322,12 +346,10 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
             ),
           ),
           CurvedNavigationBarItem(
-            child: Icon(
-              Icons.video_library_outlined,
-              //color: currentIndex == 1 ? ColorName.primaryColor : Colors.black,
-              color: ColorName.darkColor,
-              size: 28
-            ),
+            child: Icon(Icons.video_library_outlined,
+                //color: currentIndex == 1 ? ColorName.primaryColor : Colors.black,
+                color: ColorName.darkColor,
+                size: 28),
             label: currentIndex == 1 ? 'Courses' : null,
             labelStyle: const TextStyle(
               fontSize: 14,
@@ -335,12 +357,10 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
             ),
           ),
           CurvedNavigationBarItem(
-            child: Icon(
-              Icons.shopping_bag_outlined,
-              //color: currentIndex == 2 ? ColorName.primaryColor : Colors.black,
-              color: ColorName.darkColor,
-              size: 28
-            ),
+            child: Icon(Icons.shopping_bag_outlined,
+                //color: currentIndex == 2 ? ColorName.primaryColor : Colors.black,
+                color: ColorName.darkColor,
+                size: 28),
             label: currentIndex == 2 ? 'Shop' : null,
             labelStyle: const TextStyle(
               fontSize: 14,
@@ -357,22 +377,20 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
     );
   }
 
-  Widget _buildDrawerButton(int index, IconData icon, String text,
+  Widget _buildDrawerButton(BuildContext context, int index, IconData icon, String text,
       {required Function() onTab}) {
+    final int currentDrawerIndex = _calculateDrawerIndex(context);
     return InkWell(
       onTap: () {
         context.pop();
-        setState(() {
-          selectedDrawerindex = index;
-        });
         onTab();
       },
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 5),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: index == selectedDrawerindex
-              ? ColorName.primaryColor.withOpacity(0.9)
+          color: index == currentDrawerIndex
+              ? ColorName.primaryColor.withValues(alpha: 0.9)
               : null,
           borderRadius: BorderRadius.circular(10),
         ),
@@ -381,13 +399,13 @@ class _ScaffoldWithNavBarState extends State<ScaffoldWithNavBar>
             Icon(
               icon,
               size: 24,
-              color: selectedDrawerindex == index ? Colors.black : Colors.white,
+              color: currentDrawerIndex == index ? Colors.black : Colors.white,
             ),
             const SizedBox(width: 20),
             TextWidget(
               text: text,
-              color: selectedDrawerindex == index ? Colors.black : Colors.white,
-              weight: selectedDrawerindex == index
+              color: currentDrawerIndex == index ? Colors.black : Colors.white,
+              weight: currentDrawerIndex == index
                   ? FontWeight.w600
                   : FontWeight.normal,
               fontSize: 16,

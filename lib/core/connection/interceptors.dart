@@ -4,7 +4,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 
-import 'package:http/http.dart';
 import 'package:http_interceptor/http_interceptor.dart';
 import 'package:yerase/core/settings/settings.dart';
 // If you have UrlConstants.dart:
@@ -27,7 +26,8 @@ class AuthInterceptor implements InterceptorContract {
     bool shouldSkipToken() {
       final requestPath = request.url.path;
       // Ensure the comparison is robust, e.g. exact match or startsWith
-      return pathsWithoutToken.any((excludedPath) => requestPath == excludedPath || requestPath.startsWith(excludedPath));
+      return pathsWithoutToken.any((excludedPath) =>
+          requestPath == excludedPath || requestPath.startsWith(excludedPath));
     }
 
     if (!shouldSkipToken()) {
@@ -44,23 +44,28 @@ class AuthInterceptor implements InterceptorContract {
     }
 
     // Set Content-Type for JSON requests if not already set and not a MultipartRequest
-    if (request is! MultipartRequest && !request.headers.containsKey('Content-Type')) {
-      if (request is Request && request.body.isNotEmpty && (request.body.startsWith('{') || request.body.startsWith('['))) {
+    if (request is! MultipartRequest &&
+        !request.headers.containsKey('Content-Type')) {
+      if (request is Request &&
+          request.body.isNotEmpty &&
+          (request.body.startsWith('{') || request.body.startsWith('['))) {
         request.headers['Content-Type'] = 'application/json';
       }
     }
     log('AuthInterceptor: Request prepared for ${request.method} ${request.url}');
     log('AuthInterceptor: Request Headers: ${request.headers}');
-    if (request is Request && request.body.isNotEmpty && request is! MultipartRequest) {
+    if (request is Request &&
+        request.body.isNotEmpty &&
+        request is! MultipartRequest) {
       log('AuthInterceptor: Request Body: ${request.body.substring(0, request.body.length > 500 ? 500 : request.body.length)}'); // Log truncated body
     }
-
 
     return request;
   }
 
   @override
-  Future<BaseResponse> interceptResponse({required BaseResponse response}) async {
+  Future<BaseResponse> interceptResponse(
+      {required BaseResponse response}) async {
     log("AuthInterceptor: Response Status: ${response.statusCode} for ${response.request?.method} ${response.request?.url}");
     if (response is Response) {
       try {
@@ -88,9 +93,9 @@ class AuthRetryPolicy extends RetryPolicy {
   final Client _tokenRefreshClient = Client();
 
   // Define your refreshUrl directly or from constants
-  final String refreshUrl = "https://dev.yerasefitness.com/api/v1/users/api/token/refresh/";
+  final String refreshUrl =
+      "https://dev.yerasefitness.com/api/v1/users/api/token/refresh/";
   // final String refreshUrl = UrlConstants.refreshTokenUrl;
-
 
   @override
   int get maxRetryAttempts => 1; // For non-Multipart requests
@@ -102,8 +107,11 @@ class AuthRetryPolicy extends RetryPolicy {
     final Uri refreshUri = Uri.parse(refreshUrl);
     if (response.request?.url.path == refreshUri.path) {
       log("AuthRetryPolicy: Request is for refresh token endpoint itself. Status: ${response.statusCode}. Not retrying.");
-      if (_isRefreshingToken && _refreshCompleter != null && !_refreshCompleter!.isCompleted) {
-        _refreshCompleter!.complete(false); // Signal failure to other awaiters if this was the refresh call
+      if (_isRefreshingToken &&
+          _refreshCompleter != null &&
+          !_refreshCompleter!.isCompleted) {
+        _refreshCompleter!.complete(
+            false); // Signal failure to other awaiters if this was the refresh call
       }
       _isRefreshingToken = false; // Reset flag
       return false; // Never retry the refresh token call itself via this policy
@@ -117,18 +125,21 @@ class AuthRetryPolicy extends RetryPolicy {
         return await _refreshCompleter!.future.then((refreshedSuccessfully) {
           // If it's a multipart request, even if refresh was successful, repository must create a new request.
           // For non-multipart, if refresh was successful, the original request can be retried by the interceptor.
-          return response.request is MultipartRequest ? false : refreshedSuccessfully;
+          return response.request is MultipartRequest
+              ? false
+              : refreshedSuccessfully;
         });
       }
 
       _isRefreshingToken = true;
-      _refreshCompleter = Completer<bool>(); // New completer for this refresh cycle
+      _refreshCompleter =
+          Completer<bool>(); // New completer for this refresh cycle
 
       log("AuthRetryPolicy: Attempting token refresh.");
       final bool refreshedSuccessfully = await _refreshToken();
-      _isRefreshingToken = false; // Reset flag *before* completing the completer
+      _isRefreshingToken =
+          false; // Reset flag *before* completing the completer
       _refreshCompleter!.complete(refreshedSuccessfully);
-
 
       if (refreshedSuccessfully) {
         log("AuthRetryPolicy: Token refresh successful.");
@@ -161,16 +172,19 @@ class AuthRetryPolicy extends RetryPolicy {
       final response = await _tokenRefreshClient.post(
         Uri.parse(refreshUrl),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'refresh': currentRefreshToken}), // Common for Django SimpleJWT
+        body: jsonEncode(
+            {'refresh': currentRefreshToken}), // Common for Django SimpleJWT
       );
 
       log("AuthRetryPolicy (_refreshToken): Refresh response status: ${response.statusCode}");
       // log("AuthRetryPolicy (_refreshToken): Refresh response body: ${response.body}"); // Be careful with logging full tokens
 
-      if (response.statusCode == 200 || response.statusCode == 201) { // 201 can also be success for token creation
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        // 201 can also be success for token creation
         final data = jsonDecode(response.body);
         final newAccessToken = data['access']; // Common for Django SimpleJWT
-        final newRefreshToken = data['refresh']; // Common if token rotation is on
+        final newRefreshToken =
+            data['refresh']; // Common if token rotation is on
 
         if (newAccessToken is String) {
           await Settings.setAccessToken(newAccessToken);

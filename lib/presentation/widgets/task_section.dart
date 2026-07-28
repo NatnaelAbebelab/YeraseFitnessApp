@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:yerase/data/todo_model.dart';
 
-class TaskSection extends StatelessWidget {  // Use public name if in separate file
+class TaskSection extends StatelessWidget {
+  // Use public name if in separate file
   final String title;
   final List<TodoModel> tasks;
   final void Function(TodoModel) onEdit;
@@ -9,13 +10,13 @@ class TaskSection extends StatelessWidget {  // Use public name if in separate f
   final void Function(TodoModel) onDelete;
 
   const TaskSection({
-    Key? key,
+    super.key,
     required this.title,
     required this.tasks,
     required this.onEdit,
     required this.onToggle,
     required this.onDelete,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +64,8 @@ class TaskSection extends StatelessWidget {  // Use public name if in separate f
                       onChanged: (_) => onToggle(todo),
                     ),
                     title: Text(todo.name),
-                    subtitle: Text(todo.createdAt.toLocal().toString().split(' ')[0]),
+                    subtitle:
+                        Text(todo.createdAt.toLocal().toString().split(' ')[0]),
                   ),
                 );
               },

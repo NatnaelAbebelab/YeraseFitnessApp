@@ -31,7 +31,7 @@ class CourseDetailBloc extends Bloc<CourseDetailEvent, CourseDetailState> {
     result.fold(
           (failure) {
         log('Error fetching course details: ${failure.reason}', name: 'CourseDetailBloc', error: failure.reason);
-        emit(CourseDetailError(reason: failure.reason ?? 'Failed to load course details'));
+        emit(CourseDetailError(reason: failure.reason));
       },
           (detailedCourseData) {
         log('Successfully loaded course details for "${detailedCourseData.title}"', name: 'CourseDetailBloc');

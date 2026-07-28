@@ -144,7 +144,6 @@ class CourseRepository {
         }
       } else if (response.statusCode == 404){
         log('HTTP Error in getCourseDetails: ${response.statusCode} - ${response.body}', name: 'CourseRepository');
-        final responseData = jsonDecode(response.body) as Map<String, dynamic>; // Try to parse error
         return Left(Failure('Course not found.'));
       } else {
         log('HTTP Error in getCourseDetails: ${response.statusCode} - ${response.body}', name: 'CourseRepository');

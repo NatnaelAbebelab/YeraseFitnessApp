@@ -37,7 +37,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
         flexibleSpace: ClipRRect(
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-            child: Container(color: ColorName.darkColor.withOpacity(0.6)),
+            child: Container(color: ColorName.darkColor.withValues(alpha: 0.6)),
           ),
         ),
         title: const TextWidget(
@@ -54,7 +54,8 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
             builder: (context, state) {
               if (state is PaymentMethodsLoading) {
                 return const Center(
-                  child: CircularProgressIndicator(color: ColorName.primaryColor),
+                  child:
+                      CircularProgressIndicator(color: ColorName.primaryColor),
                 );
               }
               if (state is PaymentMethodsError) {
@@ -66,7 +67,9 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                 }
                 return RefreshIndicator(
                   onRefresh: () async {
-                    context.read<PaymentMethodsBloc>().add(FetchPaymentMethods());
+                    context
+                        .read<PaymentMethodsBloc>()
+                        .add(FetchPaymentMethods());
                   },
                   color: ColorName.primaryColor,
                   backgroundColor: ColorName.darkColor,
@@ -86,7 +89,8 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                 );
               }
               return const Center(
-                child: TextWidget(text: 'Loading payment methods...', color: Colors.white70),
+                child: TextWidget(
+                    text: 'Loading payment methods...', color: Colors.white70),
               );
             },
           ),
@@ -102,10 +106,10 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 16.0),
-      color: ColorName.darkColor.withOpacity(0.85),
+      color: ColorName.darkColor.withValues(alpha: 0.85),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.white.withOpacity(0.1)),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
       ),
       elevation: 2,
       child: Padding(
@@ -123,24 +127,25 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                 borderRadius: BorderRadius.circular(8),
                 child: (iconUrl != null)
                     ? CachedNetworkImage(
-                  imageUrl: iconUrl,
-                  fit: BoxFit.contain,
-                  //fit: BoxFit.cover,
-                  placeholder: (context, url) => const Padding(
-                    padding: EdgeInsets.all(8.0),
-                    child: CircularProgressIndicator(strokeWidth: 2, color: ColorName.darkColor),
-                  ),
-                  errorWidget: (context, url, error) => const Icon(
-                    Icons.business,
-                    color: ColorName.darkColor,
-                    size: 30,
-                  ),
-                )
+                        imageUrl: iconUrl,
+                        fit: BoxFit.contain,
+                        //fit: BoxFit.cover,
+                        placeholder: (context, url) => const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: ColorName.darkColor),
+                        ),
+                        errorWidget: (context, url, error) => const Icon(
+                          Icons.business,
+                          color: ColorName.darkColor,
+                          size: 30,
+                        ),
+                      )
                     : const Icon(
-                  Icons.business,
-                  color: ColorName.darkColor,
-                  size: 30,
-                ),
+                        Icons.business,
+                        color: ColorName.darkColor,
+                        size: 30,
+                      ),
               ),
             ),
             const SizedBox(width: 16),
@@ -174,7 +179,8 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
     );
   }
 
-  Widget _buildDetailRow({required String label, required String value, bool canCopy = false}) {
+  Widget _buildDetailRow(
+      {required String label, required String value, bool canCopy = false}) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -226,8 +232,10 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
           const SizedBox(height: 16),
           ElevatedButton.icon(
             icon: const Icon(Icons.refresh, size: 18),
-            label: const TextWidget(text:"Try Again", fontSize: 14, color: Colors.black87),
-            style: ElevatedButton.styleFrom(backgroundColor: ColorName.primaryColor.withOpacity(0.9)),
+            label: const TextWidget(
+                text: "Try Again", fontSize: 14, color: Colors.black87),
+            style: ElevatedButton.styleFrom(
+                backgroundColor: ColorName.primaryColor.withValues(alpha: 0.9)),
             onPressed: () {
               context.read<PaymentMethodsBloc>().add(FetchPaymentMethods());
             },
@@ -259,7 +267,8 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
               onPressed: () {
                 context.read<PaymentMethodsBloc>().add(FetchPaymentMethods());
               },
-              style: ElevatedButton.styleFrom(backgroundColor: ColorName.primaryColor),
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: ColorName.primaryColor),
             )
           ],
         ),
