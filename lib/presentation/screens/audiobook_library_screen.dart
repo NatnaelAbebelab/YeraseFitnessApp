@@ -206,8 +206,9 @@ class _AudiobookLibraryViewState extends State<_AudiobookLibraryView> {
           name: "AudiobookLibraryScreen");
       setStateIfMounted(() {
         _accessStatus = _ScreenAudiobookAccessStatus.loadingCriticalData;
-        if (_screenInfoMessage.isEmpty)
+        if (_screenInfoMessage.isEmpty) {
           _screenInfoMessage = "Loading user details...";
+        }
       });
       return;
     }
@@ -370,8 +371,7 @@ class _AudiobookLibraryViewState extends State<_AudiobookLibraryView> {
                 setStateIfMounted(() {
                   _isLoadingAuth = false;
                   _accessStatus = _ScreenAudiobookAccessStatus.authError;
-                  _screenInfoMessage =
-                      authState.message;
+                  _screenInfoMessage = authState.message;
                 });
                 _determineAccessStatus();
               } else if (authState is AuthStateInitial ||

@@ -84,7 +84,9 @@ class _MealPlanListScreenState extends State<MealPlanListScreen> {
   String? _getCourseIdFromName(String? courseName) {
     if (courseName == null ||
         courseName.isEmpty ||
-        _fetchedCoursesForFilter.isEmpty) return null;
+        _fetchedCoursesForFilter.isEmpty) {
+      return null;
+    }
     try {
       final selectedCourse = _fetchedCoursesForFilter
           .firstWhere((course) => course.title == courseName);
@@ -256,9 +258,7 @@ class _MealPlanListScreenState extends State<MealPlanListScreen> {
               setState(() => _isUiLoadingMore = false);
             }
             if (state is MealPlanError) {
-              app_snackbar.showSnackBar(
-                  context, state.message,
-                  isError: true);
+              app_snackbar.showSnackBar(context, state.message, isError: true);
             }
             if (state is MealPlansLoaded) {
               log("MealPlanListScreen: MealPlansLoaded with ${state.mealPlans.length} plans. CanLoadMore: ${context.read<MealPlanBloc>().canCurrentlyLoadMoreMealPlans}",

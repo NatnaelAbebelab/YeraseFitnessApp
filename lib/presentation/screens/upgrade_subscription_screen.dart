@@ -253,7 +253,7 @@ class _UpgradeSubscriptionScreenState extends State<UpgradeSubscriptionScreen> {
                             log("[UpgradeScreen OnTap] Current Active Plan ID from state: $currentPlanIdFromState");
                             log("[UpgradeScreen OnTap] isUserSubscribedAndActive: $isUserSubscribedAndActive");
                             log("[UpgradeScreen OnTap] isActuallyAnUpgrade: $isActuallyAnUpgrade");
-                            log("[UpgradeScreen OnTap] subscriptionRecordIdFromState to be passed: ${subscriptionRecordIdFromState}");
+                            log("[UpgradeScreen OnTap] subscriptionRecordIdFromState to be passed: $subscriptionRecordIdFromState");
 
                             _launchInteractivePackageSubscriptionFlow(
                               context,

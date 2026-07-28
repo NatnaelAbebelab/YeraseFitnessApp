@@ -282,7 +282,9 @@ class _MealPlanDetailScreenState extends State<MealPlanDetailScreen> {
       final entityLower = e.trim().toLowerCase();
       if (entityLower == 'meal plan' ||
           entityLower == 'mealplan' ||
-          entityLower == 'meal plans') return true;
+          entityLower == 'meal plans') {
+        return true;
+      }
       if (entityLower.contains(',')) {
         return entityLower.split(',').map((s) => s.trim().toLowerCase()).any(
             (splitEntity) =>

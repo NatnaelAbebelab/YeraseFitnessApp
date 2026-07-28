@@ -617,10 +617,11 @@ class _SubscriptionDetailScreenState extends State<SubscriptionDetailScreen> {
     if (now.isBefore(startDate)) return 0.0;
     if (now.isAfter(endDate) || sub.isEffectivelyActiveForDisplay) {
       final totalDurationDays = endDate.difference(startDate).inDays;
-      if (totalDurationDays <= 0)
+      if (totalDurationDays <= 0) {
         return (now.isAfter(endDate) || now.isAtSameMomentAs(endDate))
             ? 1.0
             : 0.0;
+      }
       final daysPassed = now.difference(startDate).inDays;
       return (daysPassed / totalDurationDays).clamp(0.0, 1.0);
     }

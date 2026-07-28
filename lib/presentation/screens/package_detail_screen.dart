@@ -411,10 +411,11 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
             }
           });
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted)
+            if (mounted) {
               context
                   .read<PackageSubscriptionBloc>()
                   .add(ResetPackageSubscriptionState());
+            }
           });
         } else if (state is PackageSubscriptionFailure) {
           log("BlocListener: PackageSubscriptionFailure received - ${state.errorMessage}");
@@ -467,7 +468,7 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
                           Center(
                             child: TextWidget(
                               text: widget.packagePlan.overview
-                                      .capitalizeFirstLetter(),
+                                  .capitalizeFirstLetter(),
                               fontSize: 15,
                               color: Colors.white.withValues(alpha: 0.9),
                               lineHeight: 1.5,
@@ -501,9 +502,8 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
                           if (widget.packagePlan.offers
                                   .where((o) => o.trim().isNotEmpty)
                                   .isNotEmpty &&
-                              widget.packagePlan.parsedEntities.any(
-                                  (entity) => knownEntities
-                                      .contains(entity.toLowerCase())))
+                              widget.packagePlan.parsedEntities.any((entity) =>
+                                  knownEntities.contains(entity.toLowerCase())))
                             Padding(
                               padding:
                                   const EdgeInsets.symmetric(vertical: 12.0),
@@ -512,9 +512,8 @@ class _PackageDetailScreenState extends State<PackageDetailScreen> {
                                   thickness: 1),
                             ),
                           ...knownEntities.map((entityKey) {
-                            bool isIncluded =
-                                widget.packagePlan.parsedEntities
-                                    .contains(entityKey.toLowerCase());
+                            bool isIncluded = widget.packagePlan.parsedEntities
+                                .contains(entityKey.toLowerCase());
                             String displayText = entityKey
                                 .split(' ')
                                 .map((word) => word.isNotEmpty

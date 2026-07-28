@@ -346,7 +346,9 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         final entityLower = e.trim().toLowerCase();
         if (entityLower == 'meal plan' ||
             entityLower == 'mealplan' ||
-            entityLower == 'meal plans') return true;
+            entityLower == 'meal plans') {
+          return true;
+        }
         if (entityLower.contains(',')) {
           return entityLower.split(',').map((s) => s.trim().toLowerCase()).any(
               (splitEntity) =>
@@ -901,8 +903,9 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
             _tempActiveSubscriptionDetailFromBloc != null &&
             !_tempActiveSubscriptionDetailFromBloc!.package.entity.any((e) {
               final entityLower = e.trim().toLowerCase();
-              if (entityLower == 'course' || entityLower == 'courses')
+              if (entityLower == 'course' || entityLower == 'courses') {
                 return true;
+              }
               if (entityLower.contains(',')) {
                 return entityLower
                         .split(',')

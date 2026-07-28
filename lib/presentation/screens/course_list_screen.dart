@@ -135,7 +135,9 @@ class _CourseListScreenState extends State<CourseListScreen> {
   String? _getCategoryIdFromName(String? categoryName) {
     if (categoryName == null ||
         categoryName.isEmpty ||
-        _availableFilterCategories.isEmpty) return null;
+        _availableFilterCategories.isEmpty) {
+      return null;
+    }
     try {
       final selectedCatModel = _availableFilterCategories
           .firstWhere((cat) => cat.name == categoryName);

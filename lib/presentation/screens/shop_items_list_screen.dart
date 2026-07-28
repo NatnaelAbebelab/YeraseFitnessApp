@@ -101,7 +101,9 @@ class _ShopItemListScreenState extends State<ShopItemListScreen> {
   String? _getShopCategoryIdFromName(String? categoryName) {
     if (categoryName == null ||
         categoryName.isEmpty ||
-        _availableShopFilterCategories.isEmpty) return null;
+        _availableShopFilterCategories.isEmpty) {
+      return null;
+    }
     try {
       final selectedCatModel = _availableShopFilterCategories
           .firstWhere((cat) => cat.name == categoryName);

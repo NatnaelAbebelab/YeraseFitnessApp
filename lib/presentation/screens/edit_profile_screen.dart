@@ -451,12 +451,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 keyboardType: TextInputType.numberWithOptions(
                     decimal: isDouble, signed: false),
                 validator: (value) {
-                  if (value == null || value.isEmpty)
+                  if (value == null || value.isEmpty) {
                     return 'Please enter $label';
+                  }
                   if ((isDouble
                           ? double.tryParse(value)
                           : int.tryParse(value)) ==
-                      null) return 'Please enter a valid number';
+                      null) {
+                    return 'Please enter a valid number';
+                  }
                   return null;
                 },
               ),

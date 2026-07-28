@@ -65,8 +65,9 @@ class _MealPlanFilterModalState extends State<MealPlanFilterModal> {
     }
 
     if (safeMinPossible < 0) safeMinPossible = 0;
-    if (safeMaxPossible <= safeMinPossible)
+    if (safeMaxPossible <= safeMinPossible) {
       safeMaxPossible = safeMinPossible + 1;
+    }
 
     final int divisions =
         ((safeMaxPossible - safeMinPossible).abs().toInt()).clamp(1, 200);
